@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BorsaOS v5.9</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none}
+body{background:#050505;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+.laptop-bezel{width:100vw;height:100vh;background:#111;padding:4px;display:flex;flex-direction:column;border:1px solid #222}
+.laptop-screen{background:#0a0c0a;color:#d1d5db;flex:1;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;position:relative;border:1px solid #1f291e}
+
+.taskbar{height:36px;background:#000;border-top:1px solid #1a2e1a;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:13px;flex-shrink:0}
+.start-btn{color:#a3e635;font-weight:bold;cursor:pointer}
+.taskbar-clock{color:#a3e635;font-family:monospace;font-weight:bold;font-size:14px;background:#111e11;padding:3px 8px;border-radius:4px;border:1px solid #224422}
+
+header{background:#0f140f;padding:10px 14px;border-bottom:1px solid #1a2e1a;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.stat-box{font-size:11px;color:#859985;text-transform:uppercase}
+.stat-value{font-size:16px;font-weight:bold}
+.wallet{color:#a3e635}
+
+.main-container{display:flex;flex:1;overflow:hidden;width:100%;min-height:0}
+.asset-list-container{width:40%;background:#0c100c;border-right:1px solid #1a2e1a;display:flex;flex-direction:column;flex-shrink:0}
+.tabs{display:flex;background:#0f140f;border-bottom:1px solid #1a2e1a;overflow-x:auto;flex-shrink:0}
+.tab-btn{padding:10px 6px;background:none;border:none;color:#9ca3af;font-weight:bold;cursor:pointer;font-size:11px;flex:1;text-align:center}
+.tab-btn.active{color:#a3e635;border-bottom:3px solid #a3e635;background:#0c100c}
+
+.asset-list{flex:1;overflow-y:auto}
+.asset-item{padding:9px 12px;border-bottom:1px solid #141c14;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.asset-item:hover,.asset-item.selected{background:#141f14}
+.asset-left{display:flex;align-items:center;gap:8px;overflow:hidden}
+.star-btn{color:#4b5563;font-size:14px;cursor:pointer}
+.star-btn.starred{color:#facc15}
+.asset-name{font-weight:bold;font-size:12px;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset-price{text-align:right;font-weight:bold;font-size:12px;flex-shrink:0}
+.price-up{color:#a3e635}
+.price-down{color:#f87171}
+
+.content-panel{width:60%;padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;background:#080a08;flex:1;min-height:0}
+.chart-card,.trade-card,.inventory-card,.hub-card,.research-card{background:#0f140f;border:1px solid #1a2e1a;border-radius:8px;padding:10px;flex-shrink:0}
+
+canvas{width:100%;height:130px;background:#050805;border-radius:6px;margin-top:6px;border:1px solid #1a2e1a}
+
+.chart-controls{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chart-btn{padding:4px 10px;font-size:11px;border-radius:4px;border:1px solid #224422;background:#0c100c;color:#859985;cursor:pointer}
+.chart-btn.active{background:#1a2e1a;color:#a3e635;border-color:#a3e635}
+
+.trade-card{display:flex;flex-direction:column;gap:8px;padding:12px}
+.trade-info{font-size:13px;display:flex;justify-content:space-between;font-weight:500}
+.trade-inputs{display:flex;align-items:center;gap:6px;width:100%}
+input[type="number"]{background:#050705;border:1px solid #224422;color:#a3e635;padding:8px 4px;border-radius:6px;width:55px;text-align:center;font-weight:bold;outline:none;font-size:13px}
+.btn{padding:9px 6px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;flex:1;text-align:center;white-space:nowrap}
+.btn-buy{background:#84cc16;color:#050705}
+.btn-max{background:#0284c7;color:white}
+.btn-sell{background:#ef4444;color:white}
+
+.hub-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.manager-box{background:#050705;border:1px solid #1a2e1a;border-radius:6px;padding:10px}
+.section-title{font-size:12px;font-weight:bold;color:#a3e635;margin-bottom:6px;display:flex;justify-content:space-between}
+.manager-card-mini{font-size:11px;display:flex;align-items:center;gap:8px;margin-top:4px}
+.xp-bar{width:100%;background:#111;height:6px;border-radius:3px;overflow:hidden;margin-top:4px}
+.xp-fill{background:#0284c7;height:100%;width:0%;transition:0.3s}
+
+.inventory-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;max-height:90px;overflow-y:auto}
+.inventory-item{background:#050705;border:1px solid #1a2e1a;padding:6px 8px;border-radius:6px;font-size:10px;border-left:3px solid #a3e635;cursor:pointer}
+
+.research-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;font-size:11px}
+.research-item{background:#050705;padding:6px;border-radius:4px;border:1px solid #1a2e1a;text-align:center}
+.research-label{color:#859985;font-size:10px}
+.research-value{font-weight:bold;color:#e5e7eb;margin-top:2px}
+
+.modal-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:100;backdrop-filter:blur(4px)}
+.modal{background:#0f140f;padding:18px;border-radius:10px;border:1px solid #a3e635;width:92%;max-width:480px;max-height:85vh;overflow-y:auto;text-align:center}
+.modal h2{margin-bottom:10px;color:#a3e635;font-size:18px}
+.modal-list{text-align:left;background:#050705;padding:8px;border-radius:6px;margin:6px 0;font-size:11px;max-height:120px;overflow-y:auto;border:1px solid #1a2e1a}
+.modal-buttons{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn-modal{background:#a3e635;color:#050705;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:12px}
+.btn-modal.finish{background:#ef4444;color:white}
+.btn-modal.secondary{background:#334155;color:#fff}
+
+.mgr-select-card{background:#050705;border:1px solid #1a2e1a;padding:10px;border-radius:6px;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.mgr-select-card.active-mgr{border-color:#a3e635;background:#091209}
+
+.achievement-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1a2e1a;font-size:12px}
+.achievement-item.unlocked{color:#a3e635}
+.achievement-item.locked{color:#4b5563}
+
+.start-screen{position:absolute;inset:0;background:#0a0c0a;z-index:200;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+.start-screen h1{color:#a3e635;font-size:28px}
+.start-screen p{color:#859985;font-size:13px;max-width:380px;text-align:center;line-height:1.5}
+.start-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:#050705}
+::-webkit-scrollbar-thumb{background:#1a2e1a;border-radius:4px}
+input{user-select:text}.xo{z-index:500}#x-ban{display:none;background:#1a2e1a;color:#facc15;font-size:12px;padding:6px 12px;text-align:center;border-bottom:1px solid #a3e635}#x-ban.x{background:#3b1010;color:#fca5a5}
+</style>
+</head>
+<body>
+<div class="laptop-bezel">
+<div class="laptop-screen" id="main-screen">
+
+<div id="start-screen" class="start-screen">
+    <h1>❖ BorsaOS v5.9</h1>
+    <p>Piyasa dönemleri, sektörler, krizler, mülkler, banka ve online skor tablosu.</p>
+    <div class="start-btns">
+        <button class="btn-modal" id="btn-new-game">Yeni Oyun</button>
+        <button class="btn-modal secondary" id="btn-continue" style="display:none">Devam Et</button>
+        <button class="btn-modal secondary" data-x="lb">🥇 Skor Tablosu</button>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:#4b5563">Kayıtlar otomatik tutulur</div>
+</div>
+
+<header>
+    <div><h2 style="color:#a3e635;font-size:15px">❖ BorsaOS v5.9 Holding</h2></div>
+    <div style="display:flex;gap:12px;align-items:center">
+        <div class="stat-box"><span id="x-reg" style="color:#facc15"></span></div><div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
+        <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
+        <button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" id="btn-achievements">🏆</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="port">📊</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="bank">🏦</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="lb">🥇</button>
+    </div>
+</header>
+
+<div id="x-ban"></div>
+<div class="main-container">
+    <!-- LEFT - ENGLISH -->
+    <div class="asset-list-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="stocks">Stocks</button>
+            <button class="tab-btn" data-tab="crypto">Crypto & AI</button>
+            <button class="tab-btn" data-tab="commodities">Commodities</button>
+            <button class="tab-btn" data-tab="mulk">🏠 Mülkler</button>
+            <button class="tab-btn" style="color:#facc15" id="btn-bot-tab">🤖 Bots</button>
+        </div>
+        <div id="asset-list" class="asset-list"></div>
+    </div>
+
+    <!-- RIGHT - TURKISH -->
+    <div class="content-panel">
+        <div class="chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                    <h3 id="selected-title" style="color:#fff;font-size:14px">-</h3>
+                    <span id="selected-price" style="font-size:16px;font-weight:bold;color:#a3e635">$0.00</span>
+                </div>
+                <div id="selected-change" class="asset-price" style="font-size:12px">%0.00</div>
+            </div>
+            <canvas id="priceChart"></canvas>
+            <div class="chart-controls">
+                <button class="chart-btn active" data-len="30">30</button>
+                <button class="chart-btn" data-len="60">60</button>
+                <button class="chart-btn" data-len="90">90</button>
+                <span style="font-size:10px;color:#859985;margin-left:6px">SMA(7) • Yüksek / Düşük işaretli</span>
+            </div>
+        </div>
+
+        <div class="research-card">
+            <div class="section-title"><span>📊 ARAŞTIRMA</span></div>
+            <div class="research-grid">
+                <div class="research-item"><div class="research-label">Son 5 Değişim</div><div class="research-value" id="res-change5">-</div></div>
+                <div class="research-item"><div class="research-label">Risk Skoru</div><div class="research-value" id="res-risk">-</div></div>
+                <div class="research-item"><div class="research-label">Ort. Alış</div><div class="research-value" id="res-avg">-</div></div>
+                <div class="research-item"><div class="research-label">Potansiyel</div><div class="research-value" id="res-potential">-</div></div>
+            </div>
+        </div>
+
+        <div class="trade-card">
+            <div class="trade-info">
+                <div>Sahip Olunan: <b id="owned-amount" style="color:#a3e635">0</b></div>
+                <div style="color:#859985" id="buy-price-info">Ort. Alış: Yok</div>
+            </div>
+            <div class="trade-inputs">
+                <input type="number" id="trade-count" value="1" min="1">
+                <button class="btn btn-buy" id="btn-buy">AL</button>
+                <button class="btn btn-max" id="btn-max">MAX</button>
+                <button class="btn btn-sell" id="btn-sell">SAT</button>
+            </div>
+        </div>
+
+        <div class="trade-card" id="x-upc" style="display:none;gap:8px">
+    <div id="x-uptxt" style="font-size:11px;color:#859985;line-height:1.6"></div>
+    <button class="btn btn-buy" id="x-up" data-x="up"></button>
+</div>
+<div class="hub-card">
+            <div class="hub-grid">
+                <div class="manager-box">
+                    <div class="section-title"><span>🕴️ YÖNETİCİ</span> <span style="color:#0284c7;cursor:pointer" id="btn-change-mgr">Değiştir</span></div>
+                    <div class="manager-card-mini">
+                        <span style="font-size:20px" id="mgr-icon">👤</span>
+                        <div style="flex:1;overflow:hidden">
+                            <b id="mgr-name" style="white-space:nowrap;font-size:12px">Intern Mehmet</b> (Seviye <span id="mgr-lvl">1</span>)<br>
+                            <span style="font-size:10px;color:#859985" id="mgr-desc">Bonus: +%2</span>
+                            <div class="xp-bar"><div id="mgr-xp" class="xp-fill"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="inventory-card">
+            <h4 style="color:#a3e635;margin-bottom:6px;font-size:11px;text-transform:uppercase">Portföy & Mülkler</h4>
+            <div id="inventory-list" class="inventory-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- DAY END -->
+<div id="day-end-modal" class="modal-overlay">
+    <div class="modal">
+        <h2 id="modal-day-title">GÜN 1 ÖZETİ</h2>
+        <div style="font-size:12px;text-align:left;background:#050705;padding:10px;border-radius:6px;margin-bottom:8px;border:1px solid #1a2e1a;line-height:1.7">
+            💰 <b>Temettü & Kira Geliri:</b> <span id="day-dividend" style="color:#a3e635">+$0.00</span><br>
+            🤖 <b>Bot Kârı:</b> <span id="day-bot-profit" style="color:#a3e635">+$0.00</span><br>
+            👔 <b>Yönetici Bonusu:</b> <span id="day-mgr-bonus" style="color:#a3e635">+$0.00</span>
+        </div>
+        <div style="text-align:left;font-weight:bold;color:#facc15;font-size:11px">🏆 Günlük Rozetler:</div>
+        <div id="day-achievements-list" class="modal-list" style="border-color:#facc15"></div>
+        <div style="text-align:left;font-weight:bold;color:#a3e635;font-size:11px;margin-top:4px">Alınanlar:</div>
+        <div id="day-bought-list" class="modal-list"></div>
+        <div style="text-align:left;font-weight:bold;color:#ef4444;font-size:11px">Satılanlar:</div>
+        <div id="day-sold-list" class="modal-list"></div>
+        <div style="margin-top:8px;font-size:13px">Net Kâr: <b id="day-profit">$0.00</b></div>
+        <div class="modal-buttons">
+            <button class="btn-modal" id="btn-next-day">Sonraki Gün</button>
+            <button class="btn-modal finish" id="btn-finish">Bitir</button>
+        </div>
+    </div>
+</div>
+
+<!-- MANAGER -->
+<div id="manager-modal" class="modal-overlay">
+    <div class="modal">
+        <h2>🕴️ YÖNETİCİ OFİSİ</h2>
+        <p style="font-size:11px;color:#859985;margin-bottom:10px">Ucuzdan pahalıya sıralı. İşe al, aktif et, seviye yükselt.</p>
+        <div id="manager-select-list"></div>
+        <button class="btn-modal secondary" style="margin-top:8px" id="btn-close-mgr">Kapat</button>
+    </div>
+</div>
+
+<!-- BOT -->
+<div id="bot-modal" class="modal-overlay">
+    <div class="modal">
+        <h2>🤖 BOT MERKEZİ</h2>
+        <p style="font-size:11px;color:#859985;margin-bottom:10px">Botlar dengelendi. Ucuzdan pahalıya sıralı. Yüksek seviye botlar artık gerçekten güçlü.</p>
+        <div id="bot-status-container"></div>
+        <button class="btn-modal secondary" style="margin-top:8px" id="btn-close-bot">Kapat</button>
+    </div>
+</div>
+
+<!-- ACHIEVEMENTS -->
+<div id="achievements-modal" class="modal-overlay">
+    <div class="modal">
+        <h2>🏆 KALICI BAŞARILAR</h2>
+        <div id="achievements-list" class="modal-list" style="max-height:280px"></div>
+        <button class="btn-modal secondary" style="margin-top:10px" id="btn-close-ach">Kapat</button>
+    </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="game-over-modal" class="modal-overlay">
+    <div class="modal">
+        <h2 style="color:#ef4444">OYUN BİTTİ</h2>
+        <h3 id="final-title" style="color:#a3e635;margin-bottom:8px;font-size:14px">Unvan: </h3>
+        <p style="font-size:12px">Toplam Bakiye: <b id="final-balance" style="color:#fff"></b></p>
+        <div style="text-align:left;margin-top:8px;color:#859985;font-size:11px">İmparatorluk Envanteri:</div>
+        <div id="all-time-list" class="modal-list"></div>
+        <div id="x-sub" style="margin-top:8px"><input id="x-name" maxlength="16" placeholder="İsmin" style="background:#050705;border:1px solid #224422;color:#a3e635;padding:8px;border-radius:6px;width:55%;outline:none"> <button class="btn-modal" data-x="sub">Skora Gönder</button></div>
+        <div id="x-lbe" class="modal-list" style="max-height:190px;margin-top:8px"></div>
+        <button class="btn-modal" style="margin-top:10px" id="btn-replay">Tekrar Oyna</button>
+    </div>
+</div>
+
+</div>
+
+<div class="taskbar">
+    <div class="start-btn" id="btn-save-manual">❖ BorsaOS v5.9</div>
+    <div class="taskbar-clock" id="taskbar-clock">08:00</div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   BorsaOS v5.9
+   - Gelişmiş grafik (30/60/90 + yüksek/düşük işaret)
+   - Dengeli bot sistemi (yüksek seviye botlar artık güçlü)
+   - Manager & Bot ucuzdan pahalıya sıralı
+   - Genişletilmiş ses efektleri
+   ============================================================ */
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === "buy") {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+    } else if (type === "sell") {
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.1);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+        osc.start(now); osc.stop(now + 0.14);
+    } else if (type === "success") {
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.setValueAtTime(800, now + 0.08);
+        osc.frequency.setValueAtTime(1000, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "levelup") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(900, now + 0.3);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now); osc.stop(now + 0.4);
+    } else if (type === "dayend") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.setValueAtTime(450, now + 0.15);
+        osc.frequency.setValueAtTime(600, now + 0.3);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc.start(now); osc.stop(now + 0.5);
+    } else if (type === "error") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now); osc.stop(now + 0.2);
+    } else if (type === "click") {
+        osc.frequency.setValueAtTime(800, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+        osc.start(now); osc.stop(now + 0.05);
+    } else if (type === "news") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(350, now);
+        osc.frequency.setValueAtTime(500, now + 0.1);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "high") {
+        osc.frequency.setValueAtTime(900, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+    }
+}
+
+let balance = 10000;
+let selectedAssetId = "Sabanci";
+let currentTab = "stocks";
+let starredAssets = [];
+let timeMinutes = 480;
+let gameDay = 1;
+let isPaused = false;
+let clockInterval = null;
+let gameStarted = false;
+let chartLength = 30;
+let dailyStats = { bought: {}, sold: {}, profit: 0 };
+let allTimeStats = { bought: {} };
+
+/* Managers - ucuzdan pahalıya sıralı */
+const managers = [
+    { id: "m1",  name: "Intern Mehmet",       cost: 0,      hired: true,  level: 1, xp: 0, maxXp: 100, baseBonus: 0.02, icon: "👨‍💼", desc: "Temel destek." },
+    { id: "m12", name: "Old School Hasan",    cost: 18000,  hired: false, level: 1, xp: 0, maxXp: 220, baseBonus: 0.05, icon: "📜", desc: "Klasik yöntemler." },
+    { id: "m2",  name: "Expert Aylin",        cost: 15000,  hired: false, level: 1, xp: 0, maxXp: 200, baseBonus: 0.06, icon: "👩‍💼", desc: "Gelir uzmanı." },
+    { id: "m6",  name: "Silent Elif",         cost: 22000,  hired: false, level: 1, xp: 0, maxXp: 250, baseBonus: 0.07, icon: "🕊️", desc: "Sakin stratejist." },
+    { id: "m10", name: "Commodity Burak",     cost: 28000,  hired: false, level: 1, xp: 0, maxXp: 280, baseBonus: 0.08, icon: "🏗️", desc: "Emtia uzmanı." },
+    { id: "m4",  name: "Crypto Leyla",        cost: 35000,  hired: false, level: 1, xp: 0, maxXp: 300, baseBonus: 0.09, icon: "👩‍💻", desc: "Kripto uzmanı." },
+    { id: "m9",  name: "Risk Master Zeynep",  cost: 45000,  hired: false, level: 1, xp: 0, maxXp: 350, baseBonus: 0.10, icon: "⚖️", desc: "Risk yönetimi." },
+    { id: "m3",  name: "Jordan",              cost: 50000,  hired: false, level: 1, xp: 0, maxXp: 400, baseBonus: 0.12, icon: "🕴️", desc: "Efsane trader." },
+    { id: "m13", name: "Night Owl Emre",      cost: 60000,  hired: false, level: 1, xp: 0, maxXp: 450, baseBonus: 0.13, icon: "🦉", desc: "Gece işlemleri." },
+    { id: "m5",  name: "Aggressive Can",      cost: 75000,  hired: false, level: 1, xp: 0, maxXp: 500, baseBonus: 0.15, icon: "🔥", desc: "Yüksek risk." },
+    { id: "m7",  name: "Wall Street Ali",     cost: 90000,  hired: false, level: 1, xp: 0, maxXp: 550, baseBonus: 0.16, icon: "🏛️", desc: "Kurumsal güç." },
+    { id: "m14", name: "Global Mira",         cost: 110000, hired: false, level: 1, xp: 0, maxXp: 650, baseBonus: 0.17, icon: "🌍", desc: "Uluslararası piyasa." },
+    { id: "m8",  name: "Quant Deniz",         cost: 120000, hired: false, level: 1, xp: 0, maxXp: 600, baseBonus: 0.18, icon: "🧮", desc: "Algoritma ustası." },
+    { id: "m11", name: "AI Architect Selin",  cost: 150000, hired: false, level: 1, xp: 0, maxXp: 700, baseBonus: 0.20, icon: "🤖", desc: "Yapay zeka stratejisti." },
+    { id: "m15", name: "Legend Atlas",        cost: 250000, hired: false, level: 1, xp: 0, maxXp: 900, baseBonus: 0.25, icon: "👑", desc: "Efsanevi yönetici." }
+].sort((a, b) => a.cost - b.cost);
+
+let activeManagerId = "m1";
+
+/* Bots - DENGELENMİŞ + ucuzdan pahalıya */
+let ownedBot = null;
+const botTypes = {
+    basic:     { id: "basic",     name: "Basic Bot",        cost: 5000,   dailyMin: 80,    dailyMax: 450  },
+    sniper:    { id: "sniper",    name: "Sniper Bot",       cost: 12000,  dailyMin: 200,   dailyMax: 900  },
+    scalper:   { id: "scalper",   name: "Scalper X",        cost: 18000,  dailyMin: 300,   dailyMax: 1200 },
+    pro:       { id: "pro",       name: "Pro AlgoBot",      cost: 25000,  dailyMin: 500,   dailyMax: 1800 },
+    grid:      { id: "grid",      name: "Grid Master",      cost: 35000,  dailyMin: 700,   dailyMax: 2200 },
+    momentum:  { id: "momentum",  name: "Momentum Hunter",  cost: 45000,  dailyMin: 900,   dailyMax: 2800 },
+    whale:     { id: "whale",     name: "Whale Tracker",    cost: 60000,  dailyMin: 1200,  dailyMax: 3500 },
+    quantum:   { id: "quantum",   name: "Quantum AI Bot",   cost: 80000,  dailyMin: 1800,  dailyMax: 4500 },
+    sentiment: { id: "sentiment", name: "Sentiment AI",     cost: 100000, dailyMin: 2200,  dailyMax: 5500 },
+    arbitrage: { id: "arbitrage", name: "Arbitrage Pro",    cost: 130000, dailyMin: 2800,  dailyMax: 7000 },
+    neural:    { id: "neural",    name: "Neural Net Bot",   cost: 180000, dailyMin: 3500,  dailyMax: 9000 },
+    phoenix:   { id: "phoenix",   name: "Phoenix Rebirth",  cost: 250000, dailyMin: 5000,  dailyMax: 12000 },
+    omega:     { id: "omega",     name: "Omega Core",       cost: 400000, dailyMin: 8000,  dailyMax: 18000 }
+};
+
+const permanentAchievements = {
+    firstTrade:  { id: "firstTrade",  name: "İlk İşlem",            desc: "İlk alım veya satım yap", unlocked: false },
+    balance50k:  { id: "balance50k",  name: "50K Kulübü",           desc: "Bakiyen 50.000$ olsun", unlocked: false },
+    balance250k: { id: "balance250k", name: "Holding Patronu",      desc: "Bakiyen 250.000$ olsun", unlocked: false },
+    balance1m:   { id: "balance1m",   name: "Wall Street İmparatoru", desc: "Bakiyen 1.000.000$ olsun", unlocked: false },
+    buyLuxury:   { id: "buyLuxury",   name: "Lüks Yaşam",           desc: "Lamborghini, Ferrari veya Bugatti al", unlocked: false },
+    hireManager: { id: "hireManager", name: "Ekip Kurucu",          desc: "İlk manager işe al", unlocked: false },
+    ownBot:      { id: "ownBot",      name: "Otomasyon",            desc: "Bir bot satın al", unlocked: false },
+    day10:       { id: "day10",       name: "Dayanıklı",            desc: "10. güne ulaş", unlocked: false },
+    profit5k:    { id: "profit5k",    name: "Büyük Av",             desc: "Tek günde 5.000$+ kâr et", unlocked: false },
+    legendMgr:   { id: "legendMgr",   name: "Efsane Yöneticisi",    desc: "Legend Atlas'ı işe al", unlocked: false }
+};
+
+function createAsset(name, category, price, rent) {
+    return {
+        id: name,
+        name: name,
+        category: category,
+        price: price,
+        history: Array(40).fill(price),
+        owned: 0,
+        avgBuyPrice: 0,
+        rentRate: rent || 0
+    };
+}
+
+const assets = [];
+
+const rawStocks = [
+    {n:"BİM",p:180},{n:"Sabanci",p:95},{n:"Koc",p:210},{n:"Garanti",p:110},{n:"THY",p:310},
+    {n:"Ulker",p:140},{n:"Arcelik",p:160},{n:"Aselsan",p:65},{n:"Baykar",p:450},{n:"OsmanTus",p:25},
+    {n:"Apple",p:220},{n:"Microsoft",p:420},{n:"Amazon",p:180},{n:"Tesla",p:210},{n:"Nvidia",p:130},
+    {n:"Meta",p:500},{n:"Netflix",p:680},{n:"Intel",p:30},{n:"AMD",p:150},{n:"Sony",p:85},
+    {n:"Samsung",p:1300},{n:"Toyota",p:200},{n:"Ford",p:12},{n:"BMW",p:90},{n:"Mercedes",p:70},
+    {n:"Coca-Cola",p:65},{n:"Pepsi",p:170},{n:"McDonald's",p:290},{n:"Nike",p:80},{n:"Adidas",p:220},
+    {n:"Boeing",p:160},{n:"Airbus",p:140},{n:"Pfizer",p:28},{n:"J&J",p:160},{n:"Visa",p:270},
+    {n:"Mastercard",p:480},{n:"Disney",p:95},{n:"EA",p:140},{n:"Take-Two",p:155},{n:"Ubisoft",p:15},
+    {n:"NASA",p:350},{n:"SpaceX",p:890},{n:"OpenAI Stock",p:420},{n:"Palantir",p:55},
+    {n:"Berkshire",p:410},{n:"JPMorgan",p:165},{n:"Goldman",p:380},{n:"BlackRock",p:720},
+    {n:"TSMC",p:145},{n:"ASML",p:680},{n:"Shopify",p:75},{n:"Snowflake",p:140},
+    {n:"Cloudflare",p:85},{n:"Datadog",p:110},{n:"CrowdStrike",p:280},{n:"Zoom",p:65}
+];
+rawStocks.forEach(item => assets.push(createAsset(item.n, "stocks", item.p)));
+
+const cryptoList = [
+    {n:"Bitcoin",p:65000},{n:"Ethereum",p:3400},{n:"Solana",p:150},{n:"Ripple (XRP)",p:1.20},
+    {n:"Cardano",p:0.85},{n:"Dogecoin",p:0.40},{n:"Shiba Inu",p:0.15},{n:"Alphabet (Gemini)",p:170},
+    {n:"OpenAI (ChatGPT)",p:250},{n:"Claude AI",p:180},{n:"Midjourney",p:90},{n:"Perplexity",p:110},
+    {n:"DeepSeek",p:45},{n:"Avalanche",p:35},{n:"Polkadot",p:7.5},{n:"Chainlink",p:14},
+    {n:"Uniswap",p:9},{n:"Aave",p:95},{n:"Render",p:8},{n:"Fetch.ai",p:1.8},
+    {n:"Bittensor",p:420},{n:"Near Protocol",p:5.5},{n:"Sui",p:1.9},{n:"Aptos",p:9.5},
+    {n:"Grok AI Token",p:12},{n:"xAI Coin",p:28}
+];
+cryptoList.forEach(item => assets.push(createAsset(item.n, "crypto", item.p)));
+
+const commList = [
+    {n:"Gold (Gram)",p:3000,rent:0},{n:"Silver",p:35,rent:0},{n:"Oil (Barrel)",p:85,rent:0},
+    {n:"Zoned Land",p:25000,rent:250},{n:"Farmland",p:10000,rent:80},
+    {n:"Fiat Doblo",p:8000,rent:100},{n:"TOGG T10X",p:40000,rent:300},{n:"BMW M5",p:90000,rent:600},
+    {n:"Porsche 911",p:120000,rent:800},{n:"Lamborghini",p:250000,rent:1500},{n:"Ferrari",p:300000,rent:1800},
+    {n:"Luxury Yacht",p:450000,rent:2500},{n:"Bugatti",p:500000,rent:3000},{n:"SpaceX Rocket",p:1000000,rent:10000},
+    {n:"Copper",p:4.2,rent:0},{n:"Platinum",p:980,rent:0},{n:"Palladium",p:1100,rent:0},
+    {n:"Wheat",p:6.5,rent:0},{n:"Coffee",p:1.8,rent:0},{n:"Private Jet",p:800000,rent:5000},
+    {n:"Island Resort",p:2500000,rent:15000},{n:"Data Center",p:1200000,rent:8000}
+];
+commList.forEach(item => assets.push(createAsset(item.n, item.rent ? "mulk" : "commodities", item.p, item.rent)));
+
+function fmt(val) {
+    return Number(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatTime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+}
+function getSelected() {
+    for (let i = 0; i < assets.length; i++) {
+        if (assets[i].id === selectedAssetId) return assets[i];
+    }
+    return null;
+}
+
+function _saveGame() {
+    if (!gameStarted) return;
+    const saveData = {
+        balance, selectedAssetId, currentTab, starredAssets, timeMinutes, gameDay,
+        managers, activeManagerId, ownedBot, permanentAchievements, allTimeStats, chartLength,
+        assets: assets.map(a => ({
+            id: a.id, price: a.price, history: a.history, owned: a.owned, avgBuyPrice: a.avgBuyPrice
+        })),
+        version: "5.8"
+    };
+    localStorage.setItem("borsaOS_save_v58", JSON.stringify(saveData));
+}
+
+function _loadGame() {
+    const raw = localStorage.getItem("borsaOS_save_v58");
+    if (!raw) return false;
+    try {
+        const data = JSON.parse(raw);
+        balance = data.balance;
+        selectedAssetId = data.selectedAssetId;
+        currentTab = data.currentTab;
+        starredAssets = data.starredAssets || [];
+        timeMinutes = data.timeMinutes;
+        gameDay = data.gameDay;
+        chartLength = data.chartLength || 30;
+        if (data.managers) {
+            for (let i = 0; i < managers.length; i++) {
+                for (let j = 0; j < data.managers.length; j++) {
+                    if (managers[i].id === data.managers[j].id) {
+                        managers[i].hired = data.managers[j].hired;
+                        managers[i].level = data.managers[j].level;
+                        managers[i].xp = data.managers[j].xp;
+                        managers[i].maxXp = data.managers[j].maxXp;
+                    }
+                }
+            }
+        }
+        activeManagerId = data.activeManagerId || "m1";
+        ownedBot = data.ownedBot;
+        if (data.permanentAchievements) {
+            for (const key in data.permanentAchievements) {
+                if (permanentAchievements[key]) {
+                    permanentAchievements[key].unlocked = data.permanentAchievements[key].unlocked;
+                }
+            }
+        }
+        allTimeStats = data.allTimeStats || { bought: {} };
+        if (data.assets) {
+            for (let k = 0; k < data.assets.length; k++) {
+                const sa = data.assets[k];
+                for (let m = 0; m < assets.length; m++) {
+                    if (assets[m].id === sa.id) {
+                        assets[m].price = sa.price;
+                        assets[m].history = sa.history;
+                        assets[m].owned = sa.owned;
+                        assets[m].avgBuyPrice = sa.avgBuyPrice;
+                    }
+                }
+            }
+        }
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+function checkPermanentAchievements() {
+    if (!permanentAchievements.firstTrade.unlocked && Object.keys(allTimeStats.bought).length > 0) unlockAchievement("firstTrade");
+    if (!permanentAchievements.balance50k.unlocked && balance >= 50000) unlockAchievement("balance50k");
+    if (!permanentAchievements.balance250k.unlocked && balance >= 250000) unlockAchievement("balance250k");
+    if (!permanentAchievements.balance1m.unlocked && balance >= 1000000) unlockAchievement("balance1m");
+    if (!permanentAchievements.buyLuxury.unlocked) {
+        const luxury = ["Lamborghini", "Ferrari", "Bugatti"];
+        for (let i = 0; i < assets.length; i++) {
+            if (luxury.indexOf(assets[i].id) !== -1 && assets[i].owned > 0) {
+                unlockAchievement("buyLuxury");
+                break;
+            }
+        }
+    }
+    let hiredCount = 0;
+    for (let k = 0; k < managers.length; k++) if (managers[k].hired) hiredCount++;
+    if (!permanentAchievements.hireManager.unlocked && hiredCount > 1) unlockAchievement("hireManager");
+    if (!permanentAchievements.ownBot.unlocked && ownedBot) unlockAchievement("ownBot");
+    if (!permanentAchievements.day10.unlocked && gameDay >= 10) unlockAchievement("day10");
+    if (!permanentAchievements.profit5k.unlocked && dailyStats.profit >= 5000) unlockAchievement("profit5k");
+    if (!permanentAchievements.legendMgr.unlocked) {
+        for (let x = 0; x < managers.length; x++) {
+            if (managers[x].id === "m15" && managers[x].hired) {
+                unlockAchievement("legendMgr");
+                break;
+            }
+        }
+    }
+}
+
+function unlockAchievement(id) {
+    if (permanentAchievements[id] && !permanentAchievements[id].unlocked) {
+        permanentAchievements[id].unlocked = true;
+        playSound("levelup");
+        alert("🏆 Başarı açıldı: " + permanentAchievements[id].name);
+        saveGame();
+    }
+}
+
+function addXPToActiveManager(xpAmount) {
+    let mgr = null;
+    for (let i = 0; i < managers.length; i++) {
+        if (managers[i].id === activeManagerId) { mgr = managers[i]; break; }
+    }
+    if (!mgr) return;
+    mgr.xp += xpAmount;
+    if (mgr.xp >= mgr.maxXp) {
+        mgr.xp -= mgr.maxXp;
+        mgr.level += 1;
+        mgr.maxXp = Math.floor(mgr.maxXp * 1.5);
+        playSound("levelup");
+        alert("🎉 " + mgr.name + " Seviye " + mgr.level + " oldu!");
+    }
+    updateManagerUI();
+}
+
+function startGameLoop() {
+    if (clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(function () {
+        if (isPaused || !gameStarted) return;
+        timeMinutes += 1;
+        document.getElementById("taskbar-clock").textContent = formatTime(timeMinutes);
+
+        if (timeMinutes % 8 === 0) { xTick();
+            for (let i = 0; i < assets.length; i++) {
+                const asset = assets[i];
+                const changePercent = xChg(asset);
+                let newPrice = asset.price * (1 + changePercent);
+                if (newPrice < 0.05) newPrice = 0.05;
+                asset.price = parseFloat(newPrice.toFixed(2));
+                asset.history.push(asset.price);
+                if (asset.history.length > 100) asset.history.shift();
+            }
+            updateUI();
+            drawChart();
+            updateResearchPanel();
+            checkPermanentAchievements();
+        }
+        if (timeMinutes >= 22 * 60) endDay();
+        if (timeMinutes % 60 === 0) saveGame();
+    }, 130);
+}
+
+function renderAssetList() {
+    const listEl = document.getElementById("asset-list");
+    listEl.innerHTML = "";
+    for (let i = 0; i < assets.length; i++) {
+        const asset = assets[i];
+        if (asset.category !== currentTab) continue;
+        const isUp = asset.price >= asset.history[asset.history.length - 2];
+        const isStarred = starredAssets.indexOf(asset.id) !== -1;
+        const item = document.createElement("div");
+        item.className = "asset-item" + (asset.id === selectedAssetId ? " selected" : "");
+        item.setAttribute("data-id", asset.id);
+
+        const left = document.createElement("div");
+        left.className = "asset-left";
+        const star = document.createElement("span");
+        star.className = "star-btn" + (isStarred ? " starred" : "");
+        star.textContent = "★";
+        star.setAttribute("data-star", asset.id);
+        left.appendChild(star);
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "asset-name";
+        nameSpan.textContent = asset.name;
+        left.appendChild(nameSpan);
+
+        const priceSpan = document.createElement("span");
+        priceSpan.className = "asset-price " + (isUp ? "price-up" : "price-down");
+        priceSpan.textContent = "$" + fmt(asset.price);
+
+        item.appendChild(left);
+        item.appendChild(priceSpan);
+        listEl.appendChild(item);
+    }
+}
+
+function updateUI() {
+    renderAssetList();
+    balance = Math.round(balance * 100) / 100;
+    document.getElementById("wallet-balance").textContent = "$" + fmt(balance);
+    document.getElementById("day-counter").textContent = String(gameDay);
+
+    const selected = getSelected();
+    if (selected) {
+        document.getElementById("selected-title").textContent = selected.name;
+        document.getElementById("selected-price").textContent = "$" + fmt(selected.price);
+        document.getElementById("owned-amount").textContent = String(selected.owned);
+        const avgStr = selected.owned > 0 ? "$" + fmt(selected.avgBuyPrice) : "Yok";
+        document.getElementById("buy-price-info").textContent = "Ort. Alış: " + avgStr;
+
+        const startPrice = selected.history[0];
+        const change = ((selected.price - startPrice) / startPrice * 100).toFixed(2);
+        const changeEl = document.getElementById("selected-change");
+        changeEl.textContent = "%" + (change >= 0 ? "+" : "") + change;
+        changeEl.className = "asset-price " + (change >= 0 ? "price-up" : "price-down");
+    }
+
+    const invList = document.getElementById("inventory-list");
+    invList.innerHTML = "";
+    let hasOwned = false;
+    for (let i = 0; i < assets.length; i++) {
+        if (assets[i].owned > 0) {
+            hasOwned = true;
+            const item = document.createElement("div");
+            item.className = "inventory-item";
+            item.setAttribute("data-id", assets[i].id);
+            item.innerHTML = "<b>" + assets[i].name + "</b><br>" + assets[i].owned + " adet";
+            invList.appendChild(item);
+        }
+    }
+    if (!hasOwned) invList.innerHTML = '<div style="color:#4b5563;font-size:10px">Henüz varlık yok.</div>';
+    updateManagerUI();
+    checkPermanentAchievements(); xUI();
+}
+
+function updateManagerUI() {
+    let mgr = null;
+    for (let i = 0; i < managers.length; i++) {
+        if (managers[i].id === activeManagerId) { mgr = managers[i]; break; }
+    }
+    if (!mgr) return;
+    document.getElementById("mgr-name").textContent = mgr.name;
+    document.getElementById("mgr-lvl").textContent = String(mgr.level);
+    document.getElementById("mgr-icon").textContent = mgr.icon;
+    const totalBonusPct = ((mgr.baseBonus * mgr.level) * 100).toFixed(0);
+    document.getElementById("mgr-desc").textContent = "Bonus: +%" + totalBonusPct;
+    const xpPct = (mgr.xp / mgr.maxXp) * 100;
+    document.getElementById("mgr-xp").style.width = xpPct + "%";
+}
+
+function updateResearchPanel() {
+    const asset = getSelected();
+    if (!asset) return;
+    const hist = asset.history;
+    const returns = [];
+    for (let i = 1; i < hist.length; i++) returns.push((hist[i] - hist[i - 1]) / hist[i - 1]);
+    let avgReturn = 0;
+    for (let r = 0; r < returns.length; r++) avgReturn += returns[r];
+    avgReturn = returns.length ? avgReturn / returns.length : 0;
+    let variance = 0;
+    for (let v = 0; v < returns.length; v++) variance += Math.pow(returns[v] - avgReturn, 2);
+    variance = returns.length ? variance / returns.length : 0;
+    const volatility = Math.sqrt(variance) * 100;
+
+    const last5 = hist.slice(-6);
+    const change5 = last5.length > 1 ? ((last5[last5.length - 1] - last5[0]) / last5[0] * 100) : 0;
+
+    let risk = "Düşük";
+    if (volatility > 2.5) risk = "Orta";
+    if (volatility > 4.5) risk = "Yüksek";
+    if (volatility > 7) risk = "Çok Yüksek";
+
+    const chEl = document.getElementById("res-change5");
+    chEl.textContent = (change5 >= 0 ? "+" : "") + change5.toFixed(2) + "%";
+    chEl.style.color = change5 >= 0 ? "#a3e635" : "#f87171";
+    document.getElementById("res-risk").textContent = risk;
+    document.getElementById("res-avg").textContent = asset.owned > 0 ? "$" + fmt(asset.avgBuyPrice) : "-";
+    document.getElementById("res-potential").textContent = asset.owned > 0 ? ((asset.price - asset.avgBuyPrice) / asset.avgBuyPrice * 100).toFixed(1) + "%" : "-";
+}
+
+function _drawChart() {
+    const canvas = document.getElementById("priceChart");
+    const ctx = canvas.getContext("2d");
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const asset = getSelected();
+    if (!asset) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let data = asset.history.slice(-chartLength);
+    if (data.length < 2) data = asset.history;
+
+    const max = Math.max.apply(null, data);
+    const min = Math.min.apply(null, data);
+    const pad = 12;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
+
+    // Grid
+    ctx.strokeStyle = "#0f1a0f";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < canvas.width; gx += 16) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+    }
+    for (let gy = 0; gy < canvas.height; gy += 16) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+    }
+
+    // SMA 7
+    const sma = [];
+    for (let i = 0; i < data.length; i++) {
+        if (i < 6) { sma.push(null); continue; }
+        let sum = 0;
+        for (let j = 0; j < 7; j++) sum += data[i - j];
+        sma.push(sum / 7);
+    }
+
+    // Area fill
+    ctx.beginPath();
+    for (let a = 0; a < data.length; a++) {
+        const x = pad + (a / (data.length - 1)) * w;
+        const y = canvas.height - pad - ((data[a] - min) / (max - min || 1)) * h;
+        if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(pad + w, canvas.height - pad);
+    ctx.lineTo(pad, canvas.height - pad);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, "rgba(163,230,53,0.18)");
+    grad.addColorStop(1, "rgba(163,230,53,0.01)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Price line
+    ctx.lineWidth = 2.2;
+    for (let p = 1; p < data.length; p++) {
+        ctx.beginPath();
+        const x1 = pad + ((p - 1) / (data.length - 1)) * w;
+        const y1 = canvas.height - pad - ((data[p - 1] - min) / (max - min || 1)) * h;
+        const x2 = pad + (p / (data.length - 1)) * w;
+        const y2 = canvas.height - pad - ((data[p] - min) / (max - min || 1)) * h;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = data[p] >= data[p - 1] ? "#a3e635" : "#f87171";
+        ctx.stroke();
+    }
+
+    // SMA line
+    ctx.beginPath();
+    ctx.strokeStyle = "#0284c7";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    let started = false;
+    for (let s = 0; s < sma.length; s++) {
+        if (sma[s] === null) continue;
+        const sx = pad + (s / (data.length - 1)) * w;
+        const sy = canvas.height - pad - ((sma[s] - min) / (max - min || 1)) * h;
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // High / Low markers
+    let highIdx = 0, lowIdx = 0;
+    for (let i = 1; i < data.length; i++) {
+        if (data[i] > data[highIdx]) highIdx = i;
+        if (data[i] < data[lowIdx]) lowIdx = i;
+    }
+    const highX = pad + (highIdx / (data.length - 1)) * w;
+    const highY = canvas.height - pad - ((data[highIdx] - min) / (max - min || 1)) * h;
+    const lowX = pad + (lowIdx / (data.length - 1)) * w;
+    const lowY = canvas.height - pad - ((data[lowIdx] - min) / (max - min || 1)) * h;
+
+    ctx.fillStyle = "#a3e635";
+    ctx.beginPath();
+    ctx.arc(highX, highY, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f87171";
+    ctx.beginPath();
+    ctx.arc(lowX, lowY, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Current price marker
+    const lastY = canvas.height - pad - ((data[data.length - 1] - min) / (max - min || 1)) * h;
+    ctx.beginPath();
+    ctx.arc(pad + w, lastY, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#a3e635";
+    ctx.fill();
+}
+
+function _trade(type) {
+    const count = parseInt(document.getElementById("trade-count").value, 10) || 0;
+    const asset = getSelected();
+    if (!asset || count <= 0) return;
+    const totalCost = asset.price * count;
+
+    if (type === "buy") {
+        if (balance >= totalCost) {
+            balance -= totalCost;
+            asset.avgBuyPrice = ((asset.owned * asset.avgBuyPrice) + totalCost) / (asset.owned + count);
+            asset.owned += count;
+            dailyStats.bought[asset.name] = (dailyStats.bought[asset.name] || 0) + count;
+            allTimeStats.bought[asset.name] = (allTimeStats.bought[asset.name] || 0) + count;
+            addXPToActiveManager(5);
+            playSound("buy");
+            saveGame();
+        } else {
+            playSound("error");
+            alert("Yetersiz bakiye!");
+        }
+    } else if (type === "sell") {
+        if (asset.owned >= count) {
+            const profit = (asset.price - asset.avgBuyPrice) * count;
+            dailyStats.profit += profit;
+            balance += totalCost;
+            asset.owned -= count;
+            dailyStats.sold[asset.name] = (dailyStats.sold[asset.name] || 0) + count;
+            if (asset.owned === 0) asset.avgBuyPrice = 0;
+            addXPToActiveManager(5);
+            playSound("sell");
+            saveGame();
+        } else {
+            playSound("error");
+            alert("Yeterli miktar yok!");
+        }
+    }
+    updateUI();
+    updateResearchPanel();
+}
+
+function _tradeMax() {
+    const asset = getSelected();
+    if (!asset) return;
+    const maxAffordable = Math.floor(balance / asset.price);
+    if (maxAffordable <= 0) {
+        playSound("error");
+        alert("Yetersiz bakiye!");
+        return;
+    }
+    document.getElementById("trade-count").value = maxAffordable;
+    trade("buy");
+}
+
+function _endDay() {
+    isPaused = true;
+    playSound("dayend");
+
+    let totalDividend = 0;
+    for (let i = 0; i < assets.length; i++) {
+        if (assets[i].category === "stocks" && assets[i].owned > 0) {
+            totalDividend += (assets[i].owned * assets[i].price) * 0.015;
+        }
+    }
+    let totalRent = 0;
+    for (let j = 0; j < assets.length; j++) {
+        if (assets[j].category === "mulk" && assets[j].owned > 0) {
+            totalRent += assets[j].owned * xRent(assets[j]);
+        }
+    }
+
+    let botProfit = 0;
+    if (ownedBot && botTypes[ownedBot]) {
+        const botSpec = botTypes[ownedBot];
+        botProfit = xBot(botSpec);
+    }
+
+    let activeMgr = null;
+    for (let m = 0; m < managers.length; m++) {
+        if (managers[m].id === activeManagerId) { activeMgr = managers[m]; break; }
+    }
+    const mgrBonusMultiplier = activeMgr ? (activeMgr.baseBonus * activeMgr.level) : 0;
+    const subTotal = totalDividend + totalRent;
+    const mgrBonusAmt = subTotal * mgrBonusMultiplier;
+    balance += subTotal + mgrBonusAmt + botProfit; xDayEnd();
+
+    document.getElementById("modal-day-title").textContent = "GÜN " + gameDay + " ÖZETİ";
+    document.getElementById("day-dividend").textContent = "+$" + fmt(subTotal);
+    document.getElementById("day-bot-profit").textContent = (botProfit >= 0 ? "+" : "") + "$" + fmt(botProfit);
+    document.getElementById("day-mgr-bonus").textContent = "+$" + fmt(mgrBonusAmt);
+
+    let achHTML = "";
+    if (dailyStats.profit > 1000) achHTML += "🔥 <b>Market Kaplanı:</b> Günü +$1.000 üzeri kârla kapattın!<br>";
+    if (ownedBot) achHTML += "🤖 <b>Otomasyon Ustası:</b> Bot aktif gelir üretti.<br>";
+    if (subTotal > 500) achHTML += "💰 <b>Pasif Gelir:</b> Temettü + Kira güzel geldi.<br>";
+    if (achHTML === "") achHTML = "Bugün özel rozet yok.";
+    document.getElementById("day-achievements-list").innerHTML = achHTML;
+
+    let bHTML = "";
+    for (const bk in dailyStats.bought) bHTML += "• " + bk + " " + dailyStats.bought[bk] + "x<br>";
+    document.getElementById("day-bought-list").innerHTML = bHTML || "Hiçbir şey alınmadı.";
+
+    let sHTML = "";
+    for (const sk in dailyStats.sold) sHTML += "• " + sk + " " + dailyStats.sold[sk] + "x<br>";
+    document.getElementById("day-sold-list").innerHTML = sHTML || "Hiçbir şey satılmadı.";
+
+    const profitEl = document.getElementById("day-profit");
+    profitEl.textContent = "$" + fmt(dailyStats.profit);
+    profitEl.style.color = dailyStats.profit >= 0 ? "#a3e635" : "#ef4444";
+
+    document.getElementById("day-end-modal").style.display = "flex";
+    checkPermanentAchievements();
+    saveGame();
+}
+
+function startNewDay() {
+    dailyStats = { bought: {}, sold: {}, profit: 0 };
+    timeMinutes = 480;
+    gameDay++; xNewDay();
+    document.getElementById("day-end-modal").style.display = "none";
+    isPaused = false;
+    updateUI();
+    saveGame();
+    playSound("click");
+}
+
+function openManagerModal() {
+    isPaused = true;
+    playSound("click");
+    const listEl = document.getElementById("manager-select-list");
+    listEl.innerHTML = "";
+    for (let i = 0; i < managers.length; i++) {
+        const m = managers[i];
+        const isActive = m.id === activeManagerId;
+        const card = document.createElement("div");
+        card.className = "mgr-select-card" + (isActive ? " active-mgr" : "");
+        const left = document.createElement("div");
+        left.innerHTML = "<b>" + m.icon + " " + m.name + "</b> (Seviye " + m.level + ")<br><span style='font-size:10px;color:#859985'>" + m.desc + " | Bonus: +%" + ((m.baseBonus * m.level) * 100).toFixed(0) + "</span>";
+        const right = document.createElement("div");
+        if (!m.hired) {
+            const hireBtn = document.createElement("button");
+            hireBtn.className = "btn btn-buy";
+            hireBtn.textContent = "İşe Al ($" + fmt(m.cost) + ")";
+            hireBtn.setAttribute("data-hire", m.id);
+            right.appendChild(hireBtn);
+        } else if (isActive) {
+            right.innerHTML = '<b style="color:#a3e635;font-size:11px">AKTİF</b>';
+        } else {
+            const selBtn = document.createElement("button");
+            selBtn.className = "btn btn-max";
+            selBtn.textContent = "Seç";
+            selBtn.setAttribute("data-select", m.id);
+            right.appendChild(selBtn);
+        }
+        card.appendChild(left);
+        card.appendChild(right);
+        listEl.appendChild(card);
+    }
+    document.getElementById("manager-modal").style.display = "flex";
+}
+
+function openBotModal() {
+    isPaused = true;
+    playSound("click");
+    const container = document.getElementById("bot-status-container");
+    container.innerHTML = "";
+
+    // Ucuzdan pahalıya sıralı göster
+    const sortedBots = Object.keys(botTypes).sort((a, b) => botTypes[a].cost - botTypes[b].cost);
+
+    for (let i = 0; i < sortedBots.length; i++) {
+        const key = sortedBots[i];
+        const spec = botTypes[key];
+        const isOwned = ownedBot === key;
+        const card = document.createElement("div");
+        card.style.cssText = "background:#050705;border:1px solid #1a2e1a;padding:10px;border-radius:6px;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center";
+        if (isOwned) {
+            card.style.borderColor = "#a3e635";
+            card.style.background = "#091209";
+        }
+        const left = document.createElement("div");
+        left.innerHTML = '<b style="font-size:13px;color:#fff">🤖 ' + spec.name + '</b><br><span style="font-size:10px;color:#859985">Günlük: $' + fmt(spec.dailyMin) + ' – $' + fmt(spec.dailyMax) + '</span>';
+        const right = document.createElement("div");
+        if (isOwned) {
+            right.innerHTML = '<b style="color:#a3e635;font-size:11px">KULLANIMDA</b>';
+        } else {
+            const buyBtn = document.createElement("button");
+            buyBtn.className = "btn btn-buy";
+            buyBtn.textContent = (ownedBot ? "Değiştir" : "Satın Al") + " ($" + fmt(spec.cost) + ")";
+            buyBtn.setAttribute("data-bot", key);
+            right.appendChild(buyBtn);
+        }
+        card.appendChild(left);
+        card.appendChild(right);
+        container.appendChild(card);
+    }
+    document.getElementById("bot-modal").style.display = "flex";
+}
+
+function openAchievementsModal() {
+    isPaused = true;
+    playSound("click");
+    const list = document.getElementById("achievements-list");
+    list.innerHTML = "";
+    for (const key in permanentAchievements) {
+        const ach = permanentAchievements[key];
+        const div = document.createElement("div");
+        div.className = "achievement-item " + (ach.unlocked ? "unlocked" : "locked");
+        div.innerHTML = '<span style="font-size:18px">' + (ach.unlocked ? "🏆" : "🔒") + '</span><div><b>' + ach.name + '</b><br><span style="font-size:10px;opacity:0.8">' + ach.desc + '</span></div>';
+        list.appendChild(div);
+    }
+    document.getElementById("achievements-modal").style.display = "flex";
+}
+
+function _finishGame() {
+    document.getElementById("day-end-modal").style.display = "none";
+    let title = "Çaylak Trader";
+    if (balance > 1000000) title = "Wall Street İmparatoru";
+    else if (balance > 250000) title = "Holding Patronu";
+    else if (balance > 50000) title = "Piyasa Kaplanı";
+    document.getElementById("final-title").textContent = "Unvan: " + title;
+    document.getElementById("final-balance").textContent = "$" + fmt(balance);
+    let aHTML = "";
+    for (const k in allTimeStats.bought) aHTML += "• " + k + " (" + allTimeStats.bought[k] + " adet)<br>";
+    document.getElementById("all-time-list").innerHTML = aHTML || "Hiç yatırım yapılmadı.";
+    document.getElementById("game-over-modal").style.display = "flex";
+    playSound("dayend");
+    localStorage.removeItem("borsaOS_save_v58");
+}
+
+function bindEvents() {
+    document.getElementById("btn-new-game").addEventListener("click", function () {
+        localStorage.removeItem("borsaOS_save_v58");
+        document.getElementById("start-screen").style.display = "none";
+        gameStarted = true;
+        isPaused = false;
+        updateUI();
+        drawChart();
+        updateResearchPanel();
+        startGameLoop();
+        playSound("success");
+    });
+
+    document.getElementById("btn-continue").addEventListener("click", function () {
+        if (loadGame()) {
+            document.getElementById("start-screen").style.display = "none";
+            gameStarted = true;
+            isPaused = false;
+            updateUI();
+            drawChart();
+            updateResearchPanel();
+            startGameLoop();
+            playSound("success");
+        }
+    });
+
+    const tabBtns = document.querySelectorAll(".tab-btn[data-tab]");
+    for (let t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener("click", function () {
+            currentTab = this.getAttribute("data-tab");
+            const all = document.querySelectorAll(".tab-btn");
+            for (let a = 0; a < all.length; a++) all[a].classList.remove("active");
+            this.classList.add("active");
+            renderAssetList();
+            playSound("click");
+        });
+    }
+
+    // Chart length buttons
+    const chartBtns = document.querySelectorAll(".chart-btn");
+    for (let c = 0; c < chartBtns.length; c++) {
+        chartBtns[c].addEventListener("click", function () {
+            chartLength = parseInt(this.getAttribute("data-len"), 10);
+            for (let b = 0; b < chartBtns.length; b++) chartBtns[b].classList.remove("active");
+            this.classList.add("active");
+            drawChart();
+            playSound("click");
+        });
+    }
+
+    document.getElementById("btn-bot-tab").addEventListener("click", openBotModal);
+    document.getElementById("btn-change-mgr").addEventListener("click", openManagerModal);
+    document.getElementById("btn-achievements").addEventListener("click", openAchievementsModal);
+    document.getElementById("btn-close-mgr").addEventListener("click", function () {
+        document.getElementById("manager-modal").style.display = "none";
+        isPaused = false;
+        playSound("click");
+    });
+    document.getElementById("btn-close-bot").addEventListener("click", function () {
+        document.getElementById("bot-modal").style.display = "none";
+        isPaused = false;
+        playSound("click");
+    });
+    document.getElementById("btn-close-ach").addEventListener("click", function () {
+        document.getElementById("achievements-modal").style.display = "none";
+        isPaused = false;
+        playSound("click");
+    });
+
+    document.getElementById("btn-buy").addEventListener("click", function () { trade("buy"); });
+    document.getElementById("btn-sell").addEventListener("click", function () { trade("sell"); });
+    document.getElementById("btn-max").addEventListener("click", tradeMax);
+    document.getElementById("btn-next-day").addEventListener("click", startNewDay);
+    document.getElementById("btn-finish").addEventListener("click", finishGame);
+    document.getElementById("btn-replay").addEventListener("click", function () { location.reload(); });
+    document.getElementById("btn-save-manual").addEventListener("click", function () {
+        saveGame();
+        playSound("success");
+        alert("Oyun kaydedildi!");
+    });
+
+    document.getElementById("asset-list").addEventListener("click", function (e) {
+        const star = e.target.closest("[data-star]");
+        if (star) {
+            e.stopPropagation();
+            const id = star.getAttribute("data-star");
+            const idx = starredAssets.indexOf(id);
+            if (idx !== -1) starredAssets.splice(idx, 1);
+            else {
+                if (starredAssets.length >= 3) {
+                    playSound("error");
+                    alert("En fazla 3 favori ekleyebilirsin!");
+                    return;
+                }
+                starredAssets.push(id);
+            }
+            renderAssetList();
+            playSound("click");
+            return;
+        }
+        const item = e.target.closest(".asset-item");
+        if (item) {
+            selectedAssetId = item.getAttribute("data-id");
+            updateUI();
+            drawChart();
+            updateResearchPanel();
+            playSound("click");
+        }
+    });
+
+    document.getElementById("inventory-list").addEventListener("click", function (e) {
+        const item = e.target.closest(".inventory-item");
+        if (item) {
+            selectedAssetId = item.getAttribute("data-id");
+            const asset = getSelected();
+            if (asset) {
+                currentTab = asset.category;
+                const tabs = document.querySelectorAll(".tab-btn[data-tab]");
+                for (let i = 0; i < tabs.length; i++) {
+                    tabs[i].classList.remove("active");
+                    if (tabs[i].getAttribute("data-tab") === currentTab) tabs[i].classList.add("active");
+                }
+            }
+            updateUI();
+            drawChart();
+            updateResearchPanel();
+        }
+    });
+
+    document.getElementById("manager-select-list").addEventListener("click", function (e) {
+        const hire = e.target.closest("[data-hire]");
+        if (hire) {
+            const id = hire.getAttribute("data-hire");
+            let m = null;
+            for (let i = 0; i < managers.length; i++) if (managers[i].id === id) m = managers[i];
+            if (m && balance >= m.cost) {
+                balance -= m.cost;
+                m.hired = true;
+                activeManagerId = id;
+                openManagerModal();
+                updateUI();
+                playSound("success");
+                saveGame();
+            } else {
+                playSound("error");
+                alert("Yetersiz bakiye!");
+            }
+            return;
+        }
+        const sel = e.target.closest("[data-select]");
+        if (sel) {
+            activeManagerId = sel.getAttribute("data-select");
+            openManagerModal();
+            updateUI();
+            playSound("click");
+        }
+    });
+
+    document.getElementById("bot-status-container").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-bot]");
+        if (btn) {
+            const type = btn.getAttribute("data-bot");
+            const spec = botTypes[type];
+            if (balance >= spec.cost) {
+                balance -= spec.cost;
+                ownedBot = type;
+                openBotModal();
+                updateUI();
+                playSound("success");
+                saveGame();
+            } else {
+                playSound("error");
+                alert("Yetersiz bakiye!");
+            }
+        }
+    });
+}
+
+/* ===== v5.9 EKLENTİ: dönemler, sektörler, krizler, emirler, banka, mum grafik, skor tablosu ===== */
+const API_BASE = ""; // siteyi Vercel'e yüklersen boş kalsın; başka yerden açacaksan "https://senin-site.vercel.app"
+const XK = "borsaOS_x59", xr = Math.random, xg = () => (xr() + xr() + xr() - 1.5) * 2;
+const fresh = () => ({ reg: xReg(), evs: [], debt: 0, dep: 0, up: {}, nw: [], fee: 0, bd: 0, bid: null, bl: 1, final: 0, di: 0, dd: 0 });
+function xReg() { const q = xr(); return { t: q < .4 ? "bull" : q < .7 ? "bear" : "flat", left: 3 + Math.floor(xr() * 3) }; }
+let X = fresh(), SH = {}, XM = null, bt;
+const RGN = { bull: "🐂 Boğa", bear: "🐻 Ayı", flat: "➖ Yatay" }, RG = { bull: .0007, bear: -.0007, flat: 0 };
+const FEE = { stocks: .002, crypto: .004, commodities: .001, mulk: .001 }, TAX = .10;
+const SECN = { tech: "Teknoloji", fin: "Finans", auto: "Otomotiv", cons: "Tüketici", aero: "Havacılık", ai: "Yapay Zeka", met: "Madenler", en: "Enerji", agr: "Tarım", cry: "Kripto", prop: "Gayrimenkul" };
+const SECL = {
+  tech: "Apple,Microsoft,Amazon,Nvidia,Meta,Netflix,Intel,AMD,Sony,Samsung,TSMC,ASML,Shopify,Snowflake,Cloudflare,Datadog,CrowdStrike,Zoom,Palantir,OpenAI Stock",
+  fin: "Garanti,Sabanci,Koc,Visa,Mastercard,Berkshire,JPMorgan,Goldman,BlackRock", auto: "Tesla,Toyota,Ford,BMW,Mercedes",
+  cons: "BİM,Ulker,Arcelik,Coca-Cola,Pepsi,McDonald's,Nike,Adidas,Disney,EA,Take-Two,Ubisoft,Pfizer,J&J,OsmanTus",
+  aero: "THY,Aselsan,Baykar,Boeing,Airbus,NASA,SpaceX",
+  ai: "Alphabet (Gemini),OpenAI (ChatGPT),Claude AI,Midjourney,Perplexity,DeepSeek,Render,Fetch.ai,Bittensor,Grok AI Token,xAI Coin",
+  met: "Gold (Gram),Silver,Copper,Platinum,Palladium", en: "Oil (Barrel)", agr: "Wheat,Coffee"
+};
+// volatilite (tick başına) ve rejim hassasiyeti (beta) — madenler "güvenli liman": kriz/ayıda tersine hareket eder
+const SV = { tech: .013, fin: .009, auto: .012, cons: .007, aero: .010, ai: .019, met: .008, en: .014, agr: .010, cry: .020, prop: .003 };
+const SB = { tech: 1.2, fin: 1, auto: 1, cons: .5, aero: 1, ai: 1.6, met: -.3, en: 1, agr: .3, cry: 1.8, prop: .3 };
+const VO = { Dogecoin: .035, "Shiba Inu": .035, Bitcoin: .015, Ethereum: .017 };
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+function xMap() {
+  if (XM) return XM; XM = {}; const idx = {};
+  for (const s in SECL) SECL[s].split(",").forEach(n => idx[n] = s);
+  assets.forEach(a => { const s = idx[a.id] || (a.category === "crypto" ? "cry" : a.category === "mulk" ? "prop" : a.category === "commodities" ? "met" : "cons"); XM[a.id] = { s, v: VO[a.id] || SV[s], b: SB[s] }; });
+  return XM;
+}
+function xNW() { let s = balance + X.dep - X.debt; assets.forEach(a => s += a.owned * a.price); return s; }
+function xTick() { SH = {}; for (const s in SV) SH[s] = xg(); X.nw.push(xNW()); if (X.nw.length > 150) X.nw.shift(); }
+function xChg(a) {
+  const m = xMap()[a.id]; let d = RG[X.reg.t] * m.b;
+  X.evs.forEach(e => { if (!e.delay && (e.s === "all" || e.s === m.s)) d += e.d * (e.s === "all" ? m.b : 1); });
+  let c = d + m.v * (.6 * SH[m.s] + .8 * xg()); if (m.s === "aero") c -= .3 * m.v * SH.en;
+  c = Math.max(-.2, Math.min(.2, c));
+  return c;
+}
+function xBan(m, c) { const b = document.getElementById("x-ban"); b.textContent = m; b.className = c || ""; b.style.display = "block"; playSound("news"); clearTimeout(bt); bt = setTimeout(() => b.style.display = "none", 7000); }
+function doTrade(a, t, n, quiet) {
+  const g = a.price * n, f = g * FEE[a.category];
+  if (t === "buy") {
+    if (balance < g + f) { if (!quiet) { playSound("error"); alert("Yetersiz bakiye!"); } return false; }
+    balance -= g + f; a.avgBuyPrice = (a.owned * a.avgBuyPrice + g) / (a.owned + n); a.owned += n;
+    dailyStats.bought[a.name] = (dailyStats.bought[a.name] || 0) + n; allTimeStats.bought[a.name] = (allTimeStats.bought[a.name] || 0) + n;
+    dailyStats.profit -= f; X.fee += f;
+  } else {
+    if (a.owned < n) { if (!quiet) { playSound("error"); alert("Yeterli miktar yok!"); } return false; }
+    const p = (a.price - a.avgBuyPrice) * n, tax = p > 0 ? p * TAX : 0;
+    balance += g - f - tax; dailyStats.profit += p - f - tax; X.fee += f + tax; a.owned -= n;
+    dailyStats.sold[a.name] = (dailyStats.sold[a.name] || 0) + n; if (!a.owned) a.avgBuyPrice = 0;
+  }
+  addXPToActiveManager(5); playSound(t); saveGame(); return true;
+}
+function trade(type) { const n = parseInt(document.getElementById("trade-count").value, 10) || 0, a = getSelected(); if (!a || n <= 0) return; doTrade(a, type, n); updateUI(); updateResearchPanel(); }
+function tradeMax() {
+  const a = getSelected(); if (!a) return; const n = Math.floor(balance / (a.price * (1 + FEE[a.category])));
+  if (n <= 0) { playSound("error"); alert("Yetersiz bakiye!"); return; }
+  document.getElementById("trade-count").value = n; trade("buy");
+}
+function xNewDay() {
+  X.fee = 0;
+  if (--X.reg.left <= 0) { X.reg = xReg(); xBan("📈 Yeni piyasa dönemi: " + RGN[X.reg.t] + " (" + X.reg.left + " gün)"); }
+  X.evs.forEach(e => { if (e.delay > 0) { if (--e.delay === 0) xBan(e.msg, "x"); } else e.left--; });
+  X.evs = X.evs.filter(e => e.left > 0);
+  const q = xr();
+  if (q < .06) { X.evs.push({ s: "all", d: -.003, left: 1, delay: 0 }); xBan("💥 PİYASA ÇÖKÜŞÜ! Her şey düşüyor, madenler güvenli liman.", "x"); }
+  else if (q < .14) {
+    const k = Object.keys(SV).filter(s => s !== "prop"), s = k[Math.floor(xr() * k.length)];
+    X.evs.push({ s, d: .004, left: 1, delay: 0 }, { s, d: -.005, left: 1, delay: 1, msg: "💥 " + SECN[s] + " balonu patladı!" });
+    xBan("🫧 " + SECN[s] + " sektöründe balon şişiyor! (Yarın patlayabilir)");
+  }
+}
+function xRent(a) { return a.rentRate * (1 + .25 * (X.up[a.id] || 0)); }
+function xBot(sp) {
+  if (X.bid !== ownedBot) { X.bid = ownedBot; X.bd = 0; }
+  const lv = Math.min(5, 1 + Math.floor(X.bd / 5)); X.bd++; X.bl = lv;
+  const crash = X.evs.some(e => !e.delay && e.s === "all"), loss = crash ? .6 : X.reg.t === "bear" ? .3 : .08;
+  if (xr() < loss) return -Math.floor(sp.dailyMin * (.5 + xr()));
+  return Math.floor((sp.dailyMin + xr() * (sp.dailyMax - sp.dailyMin)) * { bull: 1.3, flat: 1, bear: .6 }[X.reg.t] * (1 + .1 * (lv - 1)));
+}
+function xDayEnd() { X.di = X.debt * .012; X.dd = X.dep * .004; X.debt += X.di; X.dep += X.dd; X.nw.push(xNW()); if (xNW() < 0) X.bk = 1; }
+function endDay() {
+  _endDay(); const e = document.getElementById("day-achievements-list"), z = e.innerHTML === "Bugün özel rozet yok.";
+  e.innerHTML = (z ? "" : e.innerHTML + "<br>") + "💸 Komisyon+vergi: $" + fmt(X.fee) + (X.debt || X.dep || X.di ? "<br>🏦 Borç faizi: −$" + fmt(X.di) + " · Mevduat: +$" + fmt(X.dd) : "") + (ownedBot ? "<br>🤖 Bot Lv" + X.bl : "") + "<br>📊 Dönem: " + RGN[X.reg.t];
+  if (X.bk) { alert("💀 İFLAS! Net varlığın negatif."); finishGame(); }
+}
+function saveGame() { _saveGame(); if (gameStarted) localStorage.setItem(XK, JSON.stringify(X)); }
+function loadGame() { const ok = _loadGame(); if (ok) { try { X = Object.assign(fresh(), JSON.parse(localStorage.getItem(XK) || "{}")); } catch (e) { } } return ok; }
+/* ---- Grafik: çizgi (orijinal) + mum/hacim/RSI + alış fiyatı çizgisi ---- */
+function xBuy(c, cv, a, yf) {
+  if (a.owned <= 0) return; const y = yf(a.avgBuyPrice); if (y < 0 || y > cv.height) return;
+  c.strokeStyle = "#38bdf8"; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(0, y); c.lineTo(cv.width, y); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#38bdf8"; c.font = "9px sans-serif"; c.fillText("Alış $" + fmt(a.avgBuyPrice), 4, y - 2);
+}
+function drawChart() {
+  _drawChart(); const cv = document.getElementById("priceChart"), a = getSelected(); if (!a) return;
+  const d = a.history.slice(-chartLength), mn = Math.min(...d), mx = Math.max(...d);
+  xBuy(cv.getContext("2d"), cv, a, v => cv.height - 12 - ((v - mn) / (mx - mn || 1)) * (cv.height - 24));
+}
+/* ---- Arayüz ---- */
+function xCost(a) { const l = X.up[a.id] || 0; return Math.ceil(a.price * .06 * (l + 1) * Math.max(1, a.owned)); }
+function xUI() {
+  const a = getSelected(), c = document.getElementById("x-upc"); if (!c) return;
+  const ok = a && a.category === "mulk"; c.style.display = ok ? "block" : "none";
+  if (ok) {
+    const l = X.up[a.id] || 0, r = a.rentRate * (1 + .25 * l);
+    document.getElementById("x-uptxt").innerHTML = "🏠 <b>" + esc(a.name) + "</b> — Seviye <b>" + l + "/5</b><br>Günlük kira: $" + fmt(r) + " / adet" + (l < 5 ? " → $" + fmt(a.rentRate * (1 + .25 * (l + 1))) : " (maks.)") + (a.owned ? "" : "<br><span style='color:#f87171'>Yükseltmek için önce satın al.</span>");
+    document.getElementById("x-up").textContent = l >= 5 ? "⭐ Maksimum seviye" : "⬆ Seviye Yükselt ($" + fmt(xCost(a)) + ")";
+    document.getElementById("selected-title").textContent = a.name + " ⭐Lv" + l;
+  }
+  document.getElementById("x-reg").textContent = RGN[X.reg.t] + " · " + X.reg.left + "g";
+}
+function xModal(id, h) {
+  let o = document.getElementById(id); if (!o) { o = document.createElement("div"); o.id = id; o.className = "modal-overlay xo"; document.getElementById("main-screen").appendChild(o); }
+  o.innerHTML = '<div class="modal">' + h + '<div class="modal-buttons"><button class="btn-modal secondary" data-x="close">Kapat</button></div></div>'; o.style.display = "flex"; isPaused = true; return o;
+}
+const xRow = (l, vs, k) => '<div style="margin-top:8px;font-size:11px;color:#859985">' + l + '</div><div class="modal-buttons" style="margin-top:4px">' + vs.map(v => '<button class="btn-modal secondary" data-x="' + k + '" data-v="' + v + '">' + (v === "all" ? "Hepsi" : "$" + fmt(v).replace(".00", "")) + "</button>").join("") + "</div>";
+function xBank() {
+  const lim = Math.max(0, Math.max(5000, xNW() * 2) - X.debt);
+  xModal("x-bank", "<h2>🏦 Banka</h2><div style='font-size:12px;text-align:left;line-height:1.8'>Nakit: <b>$" + fmt(balance) + "</b><br>Borç: <b style='color:#f87171'>$" + fmt(X.debt) + "</b> (günlük %1.2)<br>Mevduat: <b style='color:#a3e635'>$" + fmt(X.dep) + "</b> (günlük %0.4)<br>Kalan kredi limiti: $" + fmt(lim) + "<br><span style='color:#859985;font-size:10px'>Net varlık eksiye düşerse iflas edersin.</span></div>" +
+    xRow("Kredi Al", [5000, 25000, 100000], "loan") + xRow("Borç Öde", [1000, 10000, "all"], "pay") + xRow("Mevduata Yatır", [1000, 10000, "all"], "dep") + xRow("Mevduattan Çek", [1000, 10000, "all"], "wd"));
+}
+function xPort() {
+  const own = assets.filter(a => a.owned > 0).map(a => ({ a, v: a.owned * a.price, p: (a.price / a.avgBuyPrice - 1) * 100 })), nw = xNW();
+  let tot = 0, cost = 0; own.forEach(o => { tot += o.v; cost += o.a.owned * o.a.avgBuyPrice; });
+  const srt = own.slice().sort((x, y) => y.p - x.p), pl = tot - cost;
+  const rows = own.map((o, i) => '<div style="display:flex;justify-content:space-between"><span><i style="color:hsl(' + i * 47 + ',70%,55%);font-style:normal">●</i> ' + esc(o.a.name) + " x" + o.a.owned + '</span><span class="' + (o.p >= 0 ? "price-up" : "price-down") + '">$' + fmt(o.v) + " (" + (o.p >= 0 ? "+" : "") + o.p.toFixed(1) + "%)</span></div>").join("") || "Varlık yok.";
+  xModal("x-port", "<h2>📊 Portföy</h2><div style='font-size:12px;text-align:left;line-height:1.7'>Net varlık: <b style='color:#a3e635'>$" + fmt(nw) + "</b><br>Varlık değeri: $" + fmt(tot) + " · Toplam K/Z: <b class='" + (pl >= 0 ? "price-up" : "price-down") + "'>" + (pl >= 0 ? "+" : "") + "$" + fmt(pl) + "</b>" + (srt.length ? "<br>🥇 " + esc(srt[0].a.name) + " (" + srt[0].p.toFixed(1) + "%) · 🥶 " + esc(srt[srt.length - 1].a.name) + " (" + srt[srt.length - 1].p.toFixed(1) + "%)" : "") + (ownedBot ? "<br>🤖 " + botTypes[ownedBot].name + " Lv" + X.bl : "") + "</div><canvas id='x-pie' width='120' height='120' style='width:120px;height:120px;margin:8px auto;display:block'></canvas><div style='font-size:10px;color:#859985;text-align:left'>Net varlık geçmişi</div><canvas id='x-nwc' style='height:90px'></canvas><div class='modal-list'>" + rows + "</div>");
+  const p = document.getElementById("x-pie").getContext("2d"), parts = own.map((o, i) => [o.v, "hsl(" + i * 47 + ",70%,55%)"]).concat([[Math.max(0, balance + X.dep), "#475569"]]), sum = parts.reduce((s, q) => s + q[0], 0) || 1; let ang = -Math.PI / 2;
+  parts.forEach(q => { const d = q[0] / sum * Math.PI * 2; p.fillStyle = q[1]; p.beginPath(); p.moveTo(60, 60); p.arc(60, 60, 58, ang, ang + d); p.fill(); ang += d; });
+  const cv = document.getElementById("x-nwc"); cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; const c = cv.getContext("2d"), d = X.nw.length > 1 ? X.nw : [nw, nw], mn = Math.min(...d), mx = Math.max(...d);
+  c.strokeStyle = "#a3e635"; c.lineWidth = 2; c.beginPath(); d.forEach((v, i) => { const x = 8 + i / (d.length - 1) * (cv.width - 16), y = cv.height - 8 - (v - mn) / (mx - mn || 1) * (cv.height - 16); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+}
+/* ---- Online skor tablosu ---- */
+async function xLoad() { if (location.protocol === "file:" && !API_BASE) return null; try { return (await (await fetch(API_BASE + "/api/scores")).json()).scores || null; } catch (e) { return null; } }
+const xList = s => s ? s.length ? '<ol style="padding-left:24px;text-align:left;font-size:12px;line-height:1.8">' + s.map(e => "<li><b>" + esc(e.name) + "</b> — $" + fmt(e.score) + "</li>").join("") + "</ol>" : "Henüz skor yok." : "⚠️ Skor tablosuna ulaşılamadı (siteyi Vercel'e yüklemen gerekir).";
+function xLB() { xModal("x-lbm", "<h2>🥇 Skor Tablosu — İlk 10</h2><div id='x-lbl'>Yükleniyor…</div>"); xLoad().then(s => document.getElementById("x-lbl").innerHTML = xList(s)); }
+async function xSub() {
+  const n = document.getElementById("x-name").value.trim(), m = document.getElementById("x-lbe");
+  if (!/^[\p{L}\p{N} _.-]{2,16}$/u.test(n)) { m.textContent = "İsim 2-16 karakter olmalı (harf/rakam)."; return; }
+  if (X.final <= 0) { m.textContent = "Skor 0 veya altı gönderilemez."; return; }
+  try {
+    const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: n, score: X.final }) }), j = await r.json(); if (!r.ok) throw 0;
+    localStorage.setItem("bos_name", n); document.getElementById("x-sub").style.display = "none"; m.innerHTML = "✅ Skorun gönderildi!" + xList(j.scores); playSound("success");
+  } catch (e) { m.textContent = "⚠️ Gönderilemedi (sunucuya ulaşılamıyor)."; }
+}
+function finishGame() { // oyun sonu: her şey satılır, borç ödenir, kalan = skor
+  assets.forEach(a => { balance += a.owned * a.price; a.owned = 0; a.avgBuyPrice = 0; }); balance += X.dep - X.debt; X.dep = X.debt = 0; X.final = Math.round(balance * 100) / 100;
+  _finishGame(); localStorage.removeItem(XK); document.getElementById("final-balance").textContent = "$" + fmt(X.final) + " (tasfiye sonrası net varlık)";
+  document.getElementById("x-sub").style.display = X.final > 0 ? "block" : "none"; xLoad().then(s => document.getElementById("x-lbe").innerHTML = xList(s));
+}
+function xAct(k, v, t) {
+  playSound("click"); const a = getSelected(), err = () => playSound("error");
+  if (k === "close") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
+  if (k === "bank") return xBank(); if (k === "port") return xPort(); if (k === "lb") return xLB(); if (k === "sub") return xSub();
+  if (k === "up") {
+    const l = X.up[a.id] || 0, c = xCost(a); if (a.category !== "mulk" || !a.owned || l >= 5 || balance < c) return err(); balance -= c; X.up[a.id] = l + 1; playSound("levelup");
+  } else {
+    const all = v === "all", q = +v;
+    if (k === "loan") { if (q > Math.max(0, Math.max(5000, xNW() * 2) - X.debt)) return err(); balance += q; X.debt += q; }
+    else if (k === "pay") { const m = Math.min(all ? Infinity : q, balance, X.debt); balance -= m; X.debt -= m; }
+    else if (k === "dep") { const m = Math.min(all ? Infinity : q, balance); balance -= m; X.dep += m; }
+    else if (k === "wd") { const m = Math.min(all ? Infinity : q, X.dep); X.dep -= m; balance += m; }
+    updateUI(); saveGame(); return xBank();
+  }
+  updateUI(); saveGame();
+}
+function xInit() {
+  document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
+  document.getElementById("btn-new-game").addEventListener("click", () => { X = fresh(); localStorage.removeItem(XK); updateUI(); drawChart(); });
+  document.getElementById("x-name").value = localStorage.getItem("bos_name") || "";
+}
+
+function init() { bindEvents(); xInit();
+    if (localStorage.getItem("borsaOS_save_v58")) {
+        document.getElementById("btn-continue").style.display = "inline-block";
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+} else {
+    init();
+}
+})();
+</script>
+</body>
+</html>
