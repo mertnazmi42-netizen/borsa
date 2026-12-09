@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BorsaOS v5.9</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none}
-body{background:#050505;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-.laptop-bezel{width:100vw;height:100vh;background:#111;padding:4px;display:flex;flex-direction:column;border:1px solid #222}
+body{background:#050505;display:flex;justify-content:center;align-items:center;height:var(--vh,100vh);overflow:hidden}
+.laptop-bezel{width:100vw;height:var(--vh,100vh);background:#111;padding:4px;display:flex;flex-direction:column;border:1px solid #222}
 .laptop-screen{background:#0a0c0a;color:#d1d5db;flex:1;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;position:relative;border:1px solid #1f291e}
 
 .taskbar{height:36px;background:#000;border-top:1px solid #1a2e1a;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:13px;flex-shrink:0}
@@ -94,12 +94,26 @@ input[type="number"]{background:#050705;border:1px solid #224422;color:#a3e635;p
 ::-webkit-scrollbar-track{background:#050705}
 ::-webkit-scrollbar-thumb{background:#1a2e1a;border-radius:4px}
 input{user-select:text}.xo{z-index:500}#x-ban{display:none;background:#1a2e1a;color:#facc15;font-size:12px;padding:6px 12px;text-align:center;border-bottom:1px solid #a3e635}#x-ban.x{background:#3b1010;color:#fca5a5}
+#x-af input{background:#050705;border:1px solid #224422;color:#a3e635;padding:10px;border-radius:6px;outline:none;font-size:14px}
 </style>
 </head>
 <body>
 <div class="laptop-bezel">
 <div class="laptop-screen" id="main-screen">
 
+<div id="x-auth" class="start-screen" style="z-index:600;display:none;overflow:auto">
+ <h1 style="color:#a3e635;font-size:22px">❖ BorsaOS Holding</h1>
+ <div id="x-af" style="display:flex;flex-direction:column;gap:8px;width:min(320px,86%)">
+  <div id="x-ah" style="color:#a3e635;font-weight:bold;font-size:16px">Giriş Yap</div>
+  <input id="x-em" placeholder="Gmail (gerçek olmak zorunda değil)" autocapitalize="none" autocomplete="off">
+  <input id="x-pw" type="password" placeholder="Şifre">
+  <input id="x-pw2" type="password" placeholder="Şifre (tekrar)" style="display:none">
+  <input id="x-un" placeholder="Kullanıcı ismi" maxlength="16" style="display:none">
+  <button class="btn-modal" id="x-ab" data-x="auth">Giriş Yap</button>
+  <div id="x-am" style="color:#f87171;font-size:12px;min-height:16px"></div>
+  <div style="font-size:12px;color:#859985"><span id="x-at">Hesabın yok mu?</span> <span data-x="swap" id="x-as" style="color:#38bdf8;cursor:pointer">Kayıt ol</span></div>
+ </div>
+</div>
 <div id="start-screen" class="start-screen">
     <h1>❖ BorsaOS v5.9</h1>
     <p>Piyasa dönemleri, sektörler, krizler, mülkler, banka ve online skor tablosu.</p>
@@ -263,7 +277,7 @@ input{user-select:text}.xo{z-index:500}#x-ban{display:none;background:#1a2e1a;co
         <p style="font-size:12px">Toplam Bakiye: <b id="final-balance" style="color:#fff"></b></p>
         <div style="text-align:left;margin-top:8px;color:#859985;font-size:11px">İmparatorluk Envanteri:</div>
         <div id="all-time-list" class="modal-list"></div>
-        <div id="x-sub" style="margin-top:8px"><input id="x-name" maxlength="16" placeholder="İsmin" style="background:#050705;border:1px solid #224422;color:#a3e635;padding:8px;border-radius:6px;width:55%;outline:none"> <button class="btn-modal" data-x="sub">Skora Gönder</button></div>
+        <div id="x-fs" style="margin-top:8px;color:#a3e635;font-size:13px"></div>
         <div id="x-lbe" class="modal-list" style="max-height:190px;margin-top:8px"></div>
         <button class="btn-modal" style="margin-top:10px" id="btn-replay">Tekrar Oyna</button>
     </div>
@@ -1364,7 +1378,7 @@ function endDay() {
   e.innerHTML = (z ? "" : e.innerHTML + "<br>") + "💸 Komisyon+vergi: $" + fmt(X.fee) + (X.debt || X.dep || X.di ? "<br>🏦 Borç faizi: −$" + fmt(X.di) + " · Mevduat: +$" + fmt(X.dd) : "") + (ownedBot ? "<br>🤖 Bot Lv" + X.bl : "") + "<br>📊 Dönem: " + RGN[X.reg.t];
   if (X.bk) { alert("💀 İFLAS! Net varlığın negatif."); finishGame(); }
 }
-function saveGame() { _saveGame(); if (gameStarted) localStorage.setItem(XK, JSON.stringify(X)); }
+function saveGame() { _saveGame(); if (gameStarted) { localStorage.setItem(XK, JSON.stringify(X)); xSync(); } }
 function loadGame() { const ok = _loadGame(); if (ok) { try { X = Object.assign(fresh(), JSON.parse(localStorage.getItem(XK) || "{}")); } catch (e) { } } return ok; }
 /* ---- Grafik: çizgi (orijinal) + mum/hacim/RSI + alış fiyatı çizgisi ---- */
 function xBuy(c, cv, a, yf) {
@@ -1414,25 +1428,18 @@ function xPort() {
 /* ---- Online skor tablosu ---- */
 async function xLoad() { if (location.protocol === "file:" && !API_BASE) return null; try { return (await (await fetch(API_BASE + "/api/scores")).json()).scores || null; } catch (e) { return null; } }
 const xList = s => s ? s.length ? '<ol style="padding-left:24px;text-align:left;font-size:12px;line-height:1.8">' + s.map(e => "<li><b>" + esc(e.name) + "</b> — $" + fmt(e.score) + "</li>").join("") + "</ol>" : "Henüz skor yok." : "⚠️ Skor tablosuna ulaşılamadı (siteyi Vercel'e yüklemen gerekir).";
-function xLB() { xModal("x-lbm", "<h2>🥇 Skor Tablosu — İlk 10</h2><div id='x-lbl'>Yükleniyor…</div>"); xLoad().then(s => document.getElementById("x-lbl").innerHTML = xList(s)); }
-async function xSub() {
-  const n = document.getElementById("x-name").value.trim(), m = document.getElementById("x-lbe");
-  if (!/^[\p{L}\p{N} _.-]{2,16}$/u.test(n)) { m.textContent = "İsim 2-16 karakter olmalı (harf/rakam)."; return; }
-  if (X.final <= 0) { m.textContent = "Skor 0 veya altı gönderilemez."; return; }
-  try {
-    const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: n, score: X.final }) }), j = await r.json(); if (!r.ok) throw 0;
-    localStorage.setItem("bos_name", n); document.getElementById("x-sub").style.display = "none"; m.innerHTML = "✅ Skorun gönderildi!" + xList(j.scores); playSound("success");
-  } catch (e) { m.textContent = "⚠️ Gönderilemedi (sunucuya ulaşılamıyor)."; }
-}
+function xLB() { xModal("x-lbm", "<h2>🥇 Skor Tablosu — İlk 10</h2><div id='x-lbl'>Yükleniyor…</div><div style='font-size:11px;color:#859985;margin-top:8px'>👤 " + esc(localStorage.getItem("bos_user") || "-") + " · Skorun (varlık − borç): $" + fmt(xNW()) + " <span data-x='out' style='color:#f87171;cursor:pointer'>[Çıkış]</span></div>"); xLoad().then(s => document.getElementById("x-lbl").innerHTML = xList(s)); }
 function finishGame() { // oyun sonu: her şey satılır, borç ödenir, kalan = skor
   assets.forEach(a => { balance += a.owned * a.price; a.owned = 0; a.avgBuyPrice = 0; }); balance += X.dep - X.debt; X.dep = X.debt = 0; X.final = Math.round(balance * 100) / 100;
   _finishGame(); localStorage.removeItem(XK); document.getElementById("final-balance").textContent = "$" + fmt(X.final) + " (tasfiye sonrası net varlık)";
-  document.getElementById("x-sub").style.display = X.final > 0 ? "block" : "none"; xLoad().then(s => document.getElementById("x-lbe").innerHTML = xList(s));
+  document.getElementById("x-fs").textContent = "🏁 Final skorun: $" + fmt(X.final); localStorage.removeItem("bos_ts");
+  const sh = l => document.getElementById("x-lbe").innerHTML = xList(l);
+  if (TOK()) xApi({ a: "finish", tok: TOK(), score: X.final }).then(j => sh(j.scores)).catch(() => xLoad().then(sh)); else xLoad().then(sh);
 }
 function xAct(k, v, t) {
   playSound("click"); const a = getSelected(), err = () => playSound("error");
   if (k === "close") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
-  if (k === "bank") return xBank(); if (k === "port") return xPort(); if (k === "lb") return xLB(); if (k === "sub") return xSub();
+  if (k === "bank") return xBank(); if (k === "port") return xPort(); if (k === "lb") return xLB(); if (k === "auth") return xAuth(); if (k === "swap") return xSwap(); if (k === "out") { localStorage.removeItem("bos_tok"); localStorage.removeItem("bos_user"); return location.reload(); }
   if (k === "up") {
     const l = X.up[a.id] || 0, c = xCost(a); if (a.category !== "mulk" || !a.owned || l >= 5 || balance < c) return err(); balance -= c; X.up[a.id] = l + 1; playSound("levelup");
   } else {
@@ -1445,10 +1452,40 @@ function xAct(k, v, t) {
   }
   updateUI(); saveGame();
 }
+/* ---- Hesap + bulut kayıt ---- */
+const SAVE = "borsaOS_save_v58", TOK = () => localStorage.getItem("bos_tok"), $v = id => document.getElementById(id).value.trim();
+let xAM = "login", st;
+async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Hata"); return j; }
+function xApply(s, ts) { s.main ? localStorage.setItem(SAVE, s.main) : localStorage.removeItem(SAVE); s.x ? localStorage.setItem(XK, s.x) : localStorage.removeItem(XK); localStorage.setItem("bos_ts", ts); }
+function xSwap() {
+  const reg = xAM === "login"; xAM = reg ? "reg" : "login";
+  ["x-pw2", "x-un"].forEach(i => document.getElementById(i).style.display = reg ? "block" : "none");
+  document.getElementById("x-ah").textContent = document.getElementById("x-ab").textContent = reg ? "Kayıt Ol" : "Giriş Yap";
+  document.getElementById("x-at").textContent = reg ? "Hesabın var mı?" : "Hesabın yok mu?"; document.getElementById("x-as").textContent = reg ? "Giriş yap" : "Kayıt ol"; document.getElementById("x-am").textContent = "";
+}
+async function xAuth() {
+  const m = document.getElementById("x-am"), em = $v("x-em"), pw = document.getElementById("x-pw").value; m.textContent = "";
+  try {
+    let j;
+    if (xAM === "login") j = await xApi({ a: "login", email: em, pw });
+    else { if (pw !== document.getElementById("x-pw2").value) { m.textContent = "Şifreler aynı değil."; return; } j = await xApi({ a: "register", email: em, pw, name: $v("x-un") }); }
+    if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts"); }
+    localStorage.setItem("bos_tok", j.token); localStorage.setItem("bos_user", j.name);
+    if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) xApply(j.state, j.ts);
+    location.reload();
+  } catch (e) { m.textContent = e.message === "Failed to fetch" ? "Sunucuya ulaşılamıyor." : e.message; }
+}
+function xSync(now) { // bulut kayıt + canlı skor (varlık − borç)
+  if (!TOK() || !gameStarted) return; clearTimeout(st);
+  st = setTimeout(async () => { const ts = Date.now(); try { await xApi({ a: "save", tok: TOK(), score: xNW(), ts, state: { main: localStorage.getItem(SAVE), x: localStorage.getItem(XK) } }); localStorage.setItem("bos_ts", ts); } catch (e) { } }, now ? 0 : 12000);
+}
 function xInit() {
   document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
   document.getElementById("btn-new-game").addEventListener("click", () => { X = fresh(); localStorage.removeItem(XK); updateUI(); drawChart(); });
-  document.getElementById("x-name").value = localStorage.getItem("bos_name") || "";
+  const f = () => document.documentElement.style.setProperty("--vh", innerHeight + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) xSync(1); });
+  if (!TOK()) document.getElementById("x-auth").style.display = "flex";
+  else xApi({ a: "load", tok: TOK() }).then(j => { if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) { xApply(j.state, j.ts); location.reload(); } }).catch(e => { if (e.message === "Oturum süresi doldu") { localStorage.removeItem("bos_tok"); document.getElementById("x-auth").style.display = "flex"; } });
 }
 
 function init() { bindEvents(); xInit();
