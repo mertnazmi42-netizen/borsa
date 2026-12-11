@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>❖ BorsaOS v5.9</title>
+<title>BorsaOS v5.9</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none}
 body{background:#050505;display:flex;justify-content:center;align-items:center;height:var(--vh,100vh);overflow:hidden}
@@ -27,9 +27,9 @@ header{background:#0f140f;padding:10px 14px;border-bottom:1px solid #1a2e1a;disp
 
 .asset-list{flex:1;overflow-y:auto}
 .asset-item{padding:9px 12px;border-bottom:1px solid #141c14;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.asset-item:hover,.asset-item.selected{background:#141f14}
+.asset-item{-webkit-tap-highlight-color:transparent;outline:none}.asset-item:hover,.asset-item.selected{background:transparent}.asset-item.selected{box-shadow:inset 3px 0 0 #a3e635}
 .asset-left{display:flex;align-items:center;gap:8px;overflow:hidden}
-.star-btn{color:#4b5563;font-size:14px;cursor:pointer}
+.star-btn{color:#4b5563;font-size:19px;padding:0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .star-btn.starred{color:#facc15}
 .asset-name{font-weight:bold;font-size:12px;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .asset-price{text-align:right;font-weight:bold;font-size:12px;flex-shrink:0}
@@ -1329,7 +1329,7 @@ function xChg(a) {
   c = Math.max(-.2, Math.min(.2, c));
   return c;
 }
-function xBan(m, c) { const b = document.getElementById("x-ban"); b.textContent = m; b.className = c || ""; b.style.display = "block"; playSound("news"); clearTimeout(bt); bt = setTimeout(() => b.style.display = "none", 7000); }
+function xBan() { } // haber bandı kaldırıldı
 function doTrade(a, t, n, quiet) {
   const g = a.price * n, f = g * FEE[a.category];
   if (t === "buy") {
