@@ -31,6 +31,21 @@ async function cloud(email) {
   try { const j = JSON.parse(s); return { state: j.state, ts: j.ts }; } catch (e) { return { state: null, ts: 0 }; }
 }
 
+// ---- Arkadaş kodu: ABC-123 biçiminde 6 haneli ----
+const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+const fmtCode = (c) => { c = String(c || "").toUpperCase().replace(/O/g, "0").replace(/I/g, "1").replace(/[^A-Z0-9]/g, ""); return c.length === 6 ? c.slice(0, 3) + "-" + c.slice(3) : null; };
+async function myCode(s) {
+  const [k] = await redis([["GET", "k:" + s.email]]);
+  if (k) return k;
+  for (let i = 0; i < 8; i++) {
+    let c = ""; for (let j = 0; j < 6; j++) c += CH[crypto.randomInt(CH.length)];
+    c = c.slice(0, 3) + "-" + c.slice(3);
+    const [ok] = await redis([["SET", "c:" + c, s.name + "|" + s.email, "NX"]]);
+    if (ok) { await redis([["SET", "k:" + s.email, c]]); return c; }
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
@@ -69,6 +84,36 @@ module.exports = async (req, res) => {
     }
     const s = await session(b.tok);
     if (!s) return fail(401, "Oturum süresi doldu");
+    if (a === "me") return res.status(200).json({ code: await myCode(s) });
+    if (a === "ping") { // canlı durum: her 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır
+      const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? Math.round(Number(v) * 100) / 100 : 0);
+      const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);
+      await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), day: Math.min(9999, Number(p.day) || 0), top: tp, t: Date.now() })]]);
+      return res.status(200).json({ ok: 1 });
+    }
+    if (a === "addf") {
+      const code = fmtCode(b.code);
+      if (!code) return fail(400, "Kod geçersiz (örnek: 21G-81A)");
+      const [m] = await redis([["GET", "c:" + code]]);
+      if (!m) return fail(404, "Böyle bir kod yok");
+      if (m.slice(m.indexOf("|") + 1) === s.email) return fail(400, "Kendi kodunu ekleyemezsin");
+      const [cnt] = await redis([["SCARD", "fr:" + s.email]]);
+      if (cnt >= 30) return fail(400, "En fazla 30 arkadaş");
+      await redis([["SADD", "fr:" + s.email, m]]);
+      return res.status(200).json({ name: m.slice(0, m.indexOf("|")) });
+    }
+    if (a === "delf") {
+      const [mem] = await redis([["SMEMBERS", "fr:" + s.email]]), m = (mem || []).find((x) => x.startsWith(String(b.name) + "|"));
+      if (m) await redis([["SREM", "fr:" + s.email, m]]);
+      return res.status(200).json({ ok: 1 });
+    }
+    if (a === "friends") {
+      const [mem] = await redis([["SMEMBERS", "fr:" + s.email]]);
+      const list = (mem || []).map((x) => { const i = x.indexOf("|"); return { name: x.slice(0, i), email: x.slice(i + 1) }; });
+      let ps = []; if (list.length) ps = (await redis([["MGET", ...list.map((f) => "p:" + f.email)]]))[0] || [];
+      const now = Date.now();
+      return res.status(200).json({ friends: list.map((f, i) => { let p = null; try { p = JSON.parse(ps[i]); } catch (e) { } return { name: f.name, online: !!p && now - p.t < 40000, t: p ? p.t : 0, p }; }) });
+    }
     const score = Number(b.score);
     if (a === "load") return res.status(200).json(await cloud(s.email));
     if (a === "save" || a === "finish") {
