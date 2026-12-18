@@ -1547,7 +1547,7 @@ async function xSoR(poll) { // aktif sekmeyi yeniler (poll = 5 sn'lik otomatik y
 function xFrUI() {
   const f = SO.d.friends.slice().sort((a, b) => (b.online - a.online) || ((b.p ? b.p.nw : -1e13) - (a.p ? a.p.nw : -1e13)));
   document.getElementById("x-sb").innerHTML = f.length ? f.map(x => { const p = x.p; return `<div class="xr"><div style="display:flex;justify-content:space-between"><b>${x.online ? "🟢" : "⚫"} ${esc(x.name)}</b><span style="color:#a3e635">${p ? xMon(p.nw) : "-"}</span></div>${p ? `<div class="xs">Nakit $${fmt(p.cash)} · Mevduat $${fmt(p.dep)} · Mülk $${fmt(p.prop || 0)} · Borç $${fmt(p.debt)} · Gün ${p.day}${x.online ? "" : " · son: " + xAgo(x.t)}</div><div class="xs">${p.top.length ? p.top.map(q => esc(q[0]) + " $" + fmt(q[1])).join(" · ") : "Varlık yok"}</div>` : `<div class="xs">Henüz veri yok</div>`}<div style="margin-top:4px"><span class="xl" style="margin:0" data-x="s_chat" data-v="${esc(x.name)}">💬 Mesaj ${xBg(x.unread)}</span><span class="xl" style="color:#f87171" data-x="s_del" data-v="${esc(x.name)}">[sil]</span></div></div>`; }).join("")
-    : `<div class="xs">Henüz arkadaşın yok. 🔎 Ara sekmesinden oyuncu kodu (#12EK56P) veya kullanıcı adı ile istek at.</div>`;
+    : `<div class="xs">Henüz arkadaşın yok. 🔎 Ara sekmesinden oyuncu kodu (#1234567) veya kullanıcı adı ile istek at.</div>`;
 }
 function xRqUI() {
   const r = SO.d.requests, s = SO.d.sent, row = (x, b) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.name)}</b><span>${b}</span></div>`;
@@ -1557,7 +1557,7 @@ function xRqUI() {
     (s.length ? s.map(x => row(x, `<span class="xs">⏳ bekliyor</span><span class="xl" style="color:#f87171" data-x="s_can" data-v="${esc(x.name)}">geri çek</span>`)).join("") : `<div class="xs">Bekleyen gönderdiğin istek yok.</div>`);
 }
 function xSeUI() {
-  document.getElementById("x-sb").innerHTML = `<div style="display:flex;gap:6px"><input id="x-q" class="xi" placeholder="Oyuncu kodu (#12EK56P) veya kullanıcı adı" maxlength="40" autocomplete="off" autocapitalize="none"><button class="btn-modal" data-x="s_find">Ara</button></div><div id="x-sr" style="margin-top:8px"></div>`;
+  document.getElementById("x-sb").innerHTML = `<div style="display:flex;gap:6px"><input id="x-q" class="xi" placeholder="Oyuncu kodu (#1234567) veya kullanıcı adı" maxlength="40" autocomplete="off" autocapitalize="none"><button class="btn-modal" data-x="s_find">Ara</button></div><div id="x-sr" style="margin-top:8px"></div>`;
 }
 async function xFind(msg) {
   const q = $v("x-q"); if (!q) return xMsg("Bir oyuncu kodu veya kullanıcı adı yaz");
