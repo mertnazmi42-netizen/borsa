@@ -115,6 +115,16 @@ header{flex-wrap:wrap;gap:6px 10px}
 .xm{max-height:230px;overflow-y:auto;background:#050705;border:1px solid #1a2e1a;border-radius:6px;padding:6px;text-align:left;font-size:12px}
 .xm>div{margin:3px 0;padding:4px 8px;border-radius:8px;max-width:85%;word-break:break-word}.xm>div small{display:block;text-align:right}
 .xm .me{background:#1d3a1d;margin-left:auto}.xm .th{background:#1e293b;margin-right:auto}
+.trade-card{position:relative;overflow:hidden}
+.btn-max{cursor:grab;position:relative;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.2,1.7,.4,1),background .15s,box-shadow .15s}
+.btn-max.drag{cursor:grabbing;box-shadow:0 0 14px #38bdf8;transition:box-shadow .15s,background .15s}
+.btn-max.ml{background:#84cc16;color:#050705;box-shadow:0 0 20px #84cc16}.btn-max.mr{background:#ef4444;box-shadow:0 0 20px #ef4444}
+.trade-card.fb{animation:xfb .8s}.trade-card.fs{animation:xfs .8s}.trade-card.fe{animation:xfe .4s}
+@keyframes xfb{0%{box-shadow:inset 0 0 0 0 #84cc16}30%{box-shadow:inset 0 0 46px 8px #84cc1699}100%{box-shadow:inset 0 0 0 0 #84cc1600}}
+@keyframes xfs{0%{box-shadow:inset 0 0 0 0 #ef4444}30%{box-shadow:inset 0 0 46px 8px #ef444499}100%{box-shadow:inset 0 0 0 0 #ef444400}}
+@keyframes xfe{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.xfl{position:absolute;left:50%;top:38%;font-weight:bold;font-size:16px;pointer-events:none;z-index:3;white-space:nowrap;animation:xfl 1.1s forwards;text-shadow:0 0 8px #000}
+@keyframes xfl{0%{opacity:0;transform:translate(-50%,12px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
 </style>
 </head>
 <body>
@@ -150,9 +160,9 @@ header{flex-wrap:wrap;gap:6px 10px}
 <header>
     <div><h2 style="color:#a3e635;font-size:15px">❖ BorsaOS v5.9 Holding</h2></div>
     <div style="display:flex;gap:12px;align-items:center">
-        <div class="stat-box"><span id="x-reg" style="color:#facc15"></span></div><div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
+        <div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
         <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
-        <button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" id="btn-achievements">🏆</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="port">📊</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="bank">🏦</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="lb">🥇</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="fr" id="x-frb">👥</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="acct">⚙️</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="adm" style="padding:4px 8px;font-size:11px;display:none;color:#facc15">👑</button>
+        <button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" id="btn-achievements">🏆</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="port">📊</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="bank">🏦</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="lb">🥇</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="fr" id="x-frb">👥</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="acct">⚙️</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="inb" id="x-inbb">📢</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="adm" style="padding:4px 8px;font-size:11px;display:none;color:#facc15">👑</button>
     </div>
 </header>
 
@@ -207,9 +217,10 @@ header{flex-wrap:wrap;gap:6px 10px}
             <div class="trade-inputs">
                 <input type="number" id="trade-count" value="1" min="1">
                 <button class="btn btn-buy" id="btn-buy">AL</button>
-                <button class="btn btn-max" id="btn-max">MAX</button>
+                <button class="btn btn-max" id="btn-max">◀ MAX ▶</button>
                 <button class="btn btn-sell" id="btn-sell">SAT</button>
             </div>
+            <div style="text-align:center;font-size:10px;color:#859985">◀ MAX'ı sola kaydır: maksimum AL · sağa kaydır: hepsini SAT ▶</div>
         </div>
 
         <div class="trade-card" id="x-upc" style="display:none;gap:8px">
@@ -1137,7 +1148,9 @@ function _finishGame() {
 }
 
 function bindEvents() {
-    document.addEventListener("input", e => { if (e.target.id === "x-adq") xAdR(); });
+    xMaxInit();
+  document.addEventListener("input", e => { if (e.target.id === "x-adq") xAdR(); });
+  document.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (e.target.id === "x-file-u") xPhoto(f, "user"); else if (e.target.id === "x-file-c") xPhoto(f, "club"); e.target.value = ""; });
   document.getElementById("btn-new-game").addEventListener("click", function () {
         localStorage.removeItem("borsaOS_save_v58");
         document.getElementById("start-screen").style.display = "none";
@@ -1208,7 +1221,6 @@ function bindEvents() {
 
     document.getElementById("btn-buy").addEventListener("click", function () { trade("buy"); });
     document.getElementById("btn-sell").addEventListener("click", function () { trade("sell"); });
-    document.getElementById("btn-max").addEventListener("click", tradeMax);
     document.getElementById("btn-next-day").addEventListener("click", startNewDay);
     document.getElementById("btn-finish").addEventListener("click", finishGame);
     document.getElementById("btn-replay").addEventListener("click", function () { location.reload(); });
@@ -1376,7 +1388,7 @@ function tradeMax() {
 }
 function xNewDay() {
   X.fee = 0;
-  if (--X.reg.left <= 0) { X.reg = xReg(); xBan("📈 Yeni piyasa dönemi: " + RGN[X.reg.t] + " (" + X.reg.left + " gün)"); }
+  if (--X.reg.left <= 0) { X.reg = xReg(); }
   X.evs.forEach(e => { if (e.delay > 0) { if (--e.delay === 0) xBan(e.msg, "x"); } else e.left--; });
   X.evs = X.evs.filter(e => e.left > 0);
   const q = xr();
@@ -1398,7 +1410,7 @@ function xBot(sp) {
 function xDayEnd() { X.di = X.debt * .012; X.dd = X.dep * .004; X.debt += X.di; X.dep += X.dd; X.nw.push(xNW()); if (xNW() < 0) X.bk = 1; }
 function endDay() {
   _endDay(); const e = document.getElementById("day-achievements-list"), z = e.innerHTML === "Bugün özel rozet yok.";
-  e.innerHTML = (z ? "" : e.innerHTML + "<br>") + "💸 Komisyon+vergi: $" + fmt(X.fee) + (X.debt || X.dep || X.di ? "<br>🏦 Borç faizi: −$" + fmt(X.di) + " · Mevduat: +$" + fmt(X.dd) : "") + (ownedBot ? "<br>🤖 Bot Lv" + X.bl : "") + "<br>📊 Dönem: " + RGN[X.reg.t];
+  e.innerHTML = (z ? "" : e.innerHTML + "<br>") + "💸 Komisyon+vergi: $" + fmt(X.fee) + (X.debt || X.dep || X.di ? "<br>🏦 Borç faizi: −$" + fmt(X.di) + " · Mevduat: +$" + fmt(X.dd) : "") + (ownedBot ? "<br>🤖 Bot Lv" + X.bl : "");
   if (X.bk) { alert("💀 İFLAS! Net varlığın negatif."); finishGame(); }
 }
 function saveGame() { _saveGame(); if (gameStarted) { localStorage.setItem(XK, JSON.stringify(X)); xSync(); } }
@@ -1425,7 +1437,6 @@ function xUI() {
     document.getElementById("x-up").textContent = l >= 5 ? "⭐ Maksimum seviye" : "⬆ Seviye Yükselt ($" + fmt(xCost(a)) + ")";
     document.getElementById("selected-title").textContent = a.name + " ⭐Lv" + l;
   }
-  document.getElementById("x-reg").textContent = RGN[X.reg.t] + " · " + X.reg.left + "g";
 }
 function xModal(id, h) {
   let o = document.getElementById(id); if (!o) { o = document.createElement("div"); o.id = id; o.className = "modal-overlay xo"; document.getElementById("main-screen").appendChild(o); }
@@ -1462,7 +1473,7 @@ function finishGame() { // oyun sonu: her şey satılır, borç ödenir, kalan =
 function xAct(k, v, t) {
   playSound("click"); const a = getSelected(), err = () => playSound("error");
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
-  if (xAcc(k, v)) return;
+  if (xAcc(k, v, t)) return;
   if (xSoc(k, v)) return;
   if (k === "fr") return xFr();
   if (k === "cp") { try { navigator.clipboard.writeText(t.textContent); } catch (e) { } t.style.color = "#a3e635"; return; }
@@ -1513,7 +1524,7 @@ function xPing() { // her 15 sn'de kendi durumunu sunucuya bildirir (arkadaş/ku
   if (!TOK() || !gameStarted) return;
   const own = assets.filter(a => a.owned > 0), tp = own.map(a => [a.name, Math.round(a.owned * a.price)]).sort((x, y) => y[1] - x[1]).slice(0, 6),
     prop = own.filter(a => a.category === "mulk").reduce((s, a) => s + a.owned * a.price, 0);
-  xApi({ a: "ping", tok: TOK(), p: { nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(j => xNote(j.req || 0, j.unr || 0)).catch(() => { });
+  xApi({ a: "ping", tok: TOK(), p: { nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(j => { xNote(j.req || 0, j.unr || 0); xInbNote(j.inb || 0); }).catch(() => { });
 }
 setInterval(xPing, 15000);
 
@@ -1550,7 +1561,7 @@ async function xSoR(poll) { // aktif sekmeyi yeniler (poll = 5 sn'lik otomatik y
 }
 function xFrUI() {
   const f = SO.d.friends.slice().sort((a, b) => (b.online - a.online) || ((b.p ? b.p.nw : -1e13) - (a.p ? a.p.nw : -1e13)));
-  document.getElementById("x-sb").innerHTML = f.length ? f.map(x => { const p = x.p; return `<div class="xr"><div style="display:flex;justify-content:space-between"><b>${x.online ? "🟢" : "⚫"} ${esc(x.av || "")} ${esc(x.name)}</b><span style="color:#a3e635">${p ? xMon(p.nw) : "-"}</span></div>${p ? `<div class="xs">Nakit $${fmt(p.cash)} · Mevduat $${fmt(p.dep)} · Mülk $${fmt(p.prop || 0)} · Borç $${fmt(p.debt)} · Gün ${p.day}${x.online ? "" : " · son: " + xAgo(x.t)}</div><div class="xs">${p.top.length ? p.top.map(q => esc(q[0]) + " $" + fmt(q[1])).join(" · ") : "Varlık yok"}</div>` : `<div class="xs">Henüz veri yok</div>`}<div style="margin-top:4px"><span class="xl" style="margin:0" data-x="s_chat" data-v="${esc(x.name)}">💬 Mesaj ${xBg(x.unread)}</span><span class="xl" style="color:#f87171" data-x="s_del" data-v="${esc(x.name)}">[sil]</span></div></div>`; }).join("")
+  document.getElementById("x-sb").innerHTML = f.length ? f.map(x => { const p = x.p; return `<div class="xr"><div style="display:flex;justify-content:space-between"><b>${x.online ? "🟢" : "⚫"} ${xAv(x.av)} ${esc(x.name)}</b><span style="color:#a3e635">${p ? xMon(p.nw) : "-"}</span></div>${p ? `<div class="xs">Nakit $${fmt(p.cash)} · Mevduat $${fmt(p.dep)} · Mülk $${fmt(p.prop || 0)} · Borç $${fmt(p.debt)} · Gün ${p.day}${x.online ? "" : " · son: " + xAgo(x.t)}</div><div class="xs">${p.top.length ? p.top.map(q => esc(q[0]) + " $" + fmt(q[1])).join(" · ") : "Varlık yok"}</div>` : `<div class="xs">Henüz veri yok</div>`}<div style="margin-top:4px"><span class="xl" style="margin:0" data-x="s_chat" data-v="${esc(x.name)}">💬 Mesaj ${xBg(x.unread)}</span><span class="xl" style="color:#f87171" data-x="s_del" data-v="${esc(x.name)}">[sil]</span></div></div>`; }).join("")
     : `<div class="xs">Henüz arkadaşın yok. 🔎 Ara sekmesinden oyuncu kodu (#1234567) veya kullanıcı adı ile istek at.</div>`;
 }
 function xRqUI() {
@@ -1590,7 +1601,7 @@ async function xChatLoad() {
 const xJL = (j, n) => ({ open: "🟢 Herkese açık", invite: "✉️ Yalnızca davetle", closed: "⛔ Katılım kapalı", min: "🏆 Min " + n + " kupa" })[j] || "🟢 Herkese açık";
 function xCSet(m) { // kulüp ayarları (yalnızca operatörler)
   SO.pp = m.pp;
-  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span> <b>⚙️ Kulüp Ayarları</b><div class="xs" style="margin-top:8px">Kulüp adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Kulüp fotoğrafı</div><div style="display:flex;flex-wrap:wrap;gap:4px">` +
+  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span> <b>⚙️ Kulüp Ayarları</b><div class="xs" style="margin-top:8px">Kulüp adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Kulüp fotoğrafı: <span id="x-cpv">${xAv(m.pp, 28)}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><button class="btn-modal" style="padding:4px 8px" data-x="a_gal" data-v="c">🖼️ Galeriden seç</button><input type="file" id="x-file-c" accept="image/*" style="display:none">` +
     m.cavs.map(e => `<button class="btn-modal secondary" style="padding:4px 8px;font-size:18px;${e === m.pp ? "outline:2px solid #a3e635" : ""}" data-x="s_cpp" data-v="${e}">${e}</button>`).join("") +
     `</div><div class="xs" style="margin-top:6px">Katılım</div><select id="x-cs-j" class="xi" style="width:100%">` + ["open", "invite", "closed", "min"].map(j => `<option value="${j}"${j === m.join ? " selected" : ""}>${xJL(j, "…")}</option>`).join("") +
     `</select><div class="xs" style="margin-top:6px">Minimum kupa (kupa = açtığın kalıcı başarı sayısı; "Min kupa" seçiliyse geçerli)</div><input id="x-cs-m" class="xi" style="width:100%" type="number" min="0" max="999" value="${m.min}"><div class="modal-buttons"><button class="btn-modal" data-x="s_csave">💾 Kaydet</button></div>` +
@@ -1601,19 +1612,19 @@ async function xClub(poll) {
   const sb = document.getElementById("x-sb"), m = (await xApi({ a: "cmine", tok: TOK() })).club;
   if (m && SO.cv === "set" && m.mineOp) return xCSet(m);
   if (m && SO.cv !== "rank") {
-    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${esc(m.pp)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "#a3e635" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">💵 Para ${xMon(m.cash)} · 🏠 Mülk ${xMon(m.prop)} · 📈 Diğer varlık ${xMon(m.other)} · 💳 Borç −$${fmt(m.debt)}</div><div class="xs">Kulüp puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
+    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${xAv(m.pp, 24)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "#a3e635" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">💵 Para ${xMon(m.cash)} · 🏠 Mülk ${xMon(m.prop)} · 📈 Diğer varlık ${xMon(m.other)} · 💳 Borç −$${fmt(m.debt)}</div><div class="xs">Kulüp puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
       m.members.map(x => { const n = esc(x.name), badge = x.owner ? "👑 " : x.op ? "🛠️ " : x.sen ? "⭐ " : "", role = x.owner ? "Kurucu" : x.op ? "Operatör" : x.sen ? "Kıdemli üye" : "Üye";
         const ctl = (m.mineOwner && !x.owner ? `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.op ? "member" : "op"}">${x.op ? "−operatör" : "+operatör"}</span>` + (x.op ? "" : `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.sen ? "member" : "sen"}">${x.sen ? "−kıdemli" : "+kıdemli"}</span>`) : "") + (m.mineOp && !x.owner && (m.mineOwner || !x.op) ? `<span class="xl" style="color:#f87171;margin:0 0 0 6px" data-x="s_ckick" data-v="${n}">at</span>` : "");
-        return `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${badge}${x.online ? "🟢" : "⚫"} ${esc(x.av || "")} ${n}</b><br><span class="xs">${role} · 💵 ${xMon(x.cash)} · 🏠 ${xMon(x.prop)} · 💳 −$${fmt(x.debt)}</span><br>${ctl}</span><span style="text-align:right;color:#a3e635">${xMon(x.nw)}</span></div>`; }).join("") +
+        return `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${badge}${x.online ? "🟢" : "⚫"} ${xAv(x.av)} ${n}</b><br><span class="xs">${role} · 💵 ${xMon(x.cash)} · 🏠 ${xMon(x.prop)} · 💳 −$${fmt(x.debt)}</span><br>${ctl}</span><span style="text-align:right;color:#a3e635">${xMon(x.nw)}</span></div>`; }).join("") +
       `</div><div class="modal-buttons"><button class="btn-modal secondary" data-x="s_cv" data-v="rank">🏆 Sıralama</button>${m.mineOp ? `<button class="btn-modal secondary" data-x="s_cv" data-v="set">⚙️ Ayarlar</button>` : ""}<button class="btn-modal finish" data-x="s_cleave">🚪 Ayrıl</button></div>`;
     return;
   }
   if (poll && document.activeElement && document.activeElement.id === "x-cn") return; // yazarken yenileme
   const j = await xApi({ a: "clist", tok: TOK() }), typed = (document.getElementById("x-cn") || {}).value || "";
   sb.innerHTML = (m ? `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span>` : `<div class="xs" style="margin-bottom:4px">Henüz kulübün yok. Kendi kulübünü kur ya da aşağıdan birine katıl (en fazla 20 kişi).</div><div style="display:flex;gap:6px"><input id="x-cn" class="xi" placeholder="Yeni kulüp ismi (3-20)" maxlength="20" autocomplete="off" value="${esc(typed)}"><button class="btn-modal" data-x="s_cmk">Kur</button></div>`) +
-    (!m && j.invites.length ? `<div class="xs" style="margin:10px 0 4px;color:#facc15">✉️ Davetlerin</div>` + j.invites.map(c => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${esc(c.pp)} ${esc(c.name)}</b><span class="xl" style="color:#a3e635" data-x="s_cjoin" data-v="${c.id}">✅ katıl</span></div>`).join("") : "") +
+    (!m && j.invites.length ? `<div class="xs" style="margin:10px 0 4px;color:#facc15">✉️ Davetlerin</div>` + j.invites.map(c => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${xAv(c.pp)} ${esc(c.name)}</b><span class="xl" style="color:#a3e635" data-x="s_cjoin" data-v="${c.id}">✅ katıl</span></div>`).join("") : "") +
     `<div class="xs" style="margin:10px 0 4px">🏆 Kulüp Sıralaması · puan = üyelerin (para + mülk − borç) toplamı</div>` +
-    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:#102010;" : ""}"><span><b>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${esc(c.pp || "")} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:#a3e635">${xMon(c.total)}${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz kulüp yok. İlk kulübü sen kur!</div>`);
+    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:#102010;" : ""}"><span><b>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${xAv(c.pp)} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:#a3e635">${xMon(c.total)}${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz kulüp yok. İlk kulübü sen kur!</div>`);
 }
 function xSoc(k, v) { // "s_" ile başlayan tüm sosyal butonlar
   if (k.slice(0, 2) !== "s_") return false;
@@ -1645,7 +1656,7 @@ document.addEventListener("keydown", e => { // Enter ile gönder / ara / kur
 /* ---- Hesap ayarları · profil fotoğrafı · admin paneli ---- */
 let ME = {}, ADM = [];
 const xTop = (id, h) => { const o = xModal(id, h); o.style.zIndex = 700; return o; };
-const xAcMsg = (t, good) => { const e = document.getElementById("x-acmsg"); if (e) { e.style.color = good ? "#a3e635" : "#f87171"; e.textContent = t || ""; } };
+const xAcMsg = (t, good) => { const e = Array.from(document.querySelectorAll(".xam")).reverse().find(x => x.offsetParent); if (e) { e.style.color = good ? "#a3e635" : "#f87171"; e.textContent = t || ""; } };
 async function xMe() {
   if (!TOK()) return;
   try {
@@ -1655,12 +1666,12 @@ async function xMe() {
   } catch (e) { }
 }
 function xAvPick() {
-  xTop("x-avm", `<h2>🖼️ Profil Fotoğrafı Seç</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0">` + (ME.avs || []).map(e => `<button class="btn-modal secondary" style="font-size:26px;padding:8px;${e === ME.av ? "outline:2px solid #a3e635" : ""}" data-x="a_av" data-v="${e}">${e}</button>`).join("") + `</div>`);
+  xTop("x-avm", `<h2>🖼️ Profil Fotoğrafı Seç</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="modal-buttons"><button class="btn-modal" data-x="a_gal" data-v="u">🖼️ Galeriden seç</button></div><input type="file" id="x-file-u" accept="image/*" style="display:none"><div class="xs" style="margin-top:6px">…ya da bir emoji seç:</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0">` + (ME.avs || []).map(e => `<button class="btn-modal secondary" style="font-size:26px;padding:8px;${e === ME.av ? "outline:2px solid #a3e635" : ""}" data-x="a_av" data-v="${e}">${e}</button>`).join("") + `</div>`);
 }
 function xAcct(msg, good) {
   if (!TOK()) { document.getElementById("x-auth").style.display = "flex"; return; }
   const c = ME.renameCost || 5000, cs = "$" + fmt(c).replace(".00", "");
-  xTop("x-acm", `<h2>⚙️ Hesap Ayarları</h2><div style="text-align:center;font-size:46px">${esc(ME.av || "👤")}</div><div style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:4px">${esc(localStorage.getItem("bos_user") || "")}</div><div id="x-acmsg" style="min-height:14px;font-size:11px;text-align:center"></div>
+  xTop("x-acm", `<h2>⚙️ Hesap Ayarları</h2><div style="text-align:center;font-size:46px">${ME.av ? xAv(ME.av, 64) : "👤"}</div><div style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:4px">${esc(localStorage.getItem("bos_user") || "")}</div><div class="xam" style="min-height:14px;font-size:11px;text-align:center"></div>
     <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_avp">🖼️ Profil Fotoğrafı Değiştir</button></div>
     <div class="xs" style="margin-top:12px;text-align:left">✏️ Kullanıcı adı değiştir — ücret: <b style="color:#facc15">${cs}</b> (oyun bakiyenden düşer)</div>
     <div style="display:flex;gap:6px;margin-top:4px"><input id="x-rn" class="xi" placeholder="Yeni kullanıcı adı (2-16)" maxlength="16" autocomplete="off"><button class="btn-modal" data-x="a_ren">Değiştir</button></div>
@@ -1668,19 +1679,67 @@ function xAcct(msg, good) {
     <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">⚠️ Hesabın, kayıtların, arkadaşlıkların ve kulüp üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
   xAcMsg(msg, good);
 }
+const xAv = (v, z) => { v = v || ""; z = z || 20; return v.slice(0, 4) === "img:" ? `<img src="${API_BASE}/api/scores?ph=${esc(v.slice(4))}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">` : esc(v); };
+const xTm = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+let AD = { tab: "u", sel: new Set(), amt: 5000 };
+function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılıp küçültülür
+  if (!file) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(im.width, im.height); c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 128, 128);
+    xApi({ a: kind === "club" ? "cph" : "setph", tok: TOK(), img: c.toDataURL("image/jpeg", .75) }).then(j => {
+      if (kind === "club") { SO.pp = j.pp; const e = document.getElementById("x-cpv"); if (e) e.innerHTML = xAv(j.pp, 28); xMsg("🖼️ Kulüp fotoğrafı güncellendi", 1); }
+      else { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; xAcct("🖼️ Profil fotoğrafı güncellendi", 1); }
+    }).catch(e => kind === "club" ? xMsg(e.message) : xAcMsg(e.message)); }; im.onerror = () => xAcMsg("Fotoğraf okunamadı"); im.src = r.result; };
+  r.readAsDataURL(file);
+}
 const xAdR = () => {
   const q = ((document.getElementById("x-adq") || {}).value || "").trim().toLowerCase(), el = document.getElementById("x-adl"); if (!el) return;
-  const l = ADM.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q));
-  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${u.online ? "🟢" : "⚫"} ${esc(u.av || "")} ${esc(u.name)}${u.admin ? " 👑" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span></span>${u.admin ? "" : `<span class="xl" style="color:#f87171" data-x="a_adel" data-v="${esc(u.email)}">🗑️ Sil</span>`}</div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
+  const l = ADM.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q)); AD.list = l;
+  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? "🟢" : "⚫"} ${xAv(u.av)} ${esc(u.name)}${u.admin ? " 👑" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span></span>${u.admin ? "" : `<span class="xl" style="color:#f87171" data-x="a_adel" data-v="${esc(u.email)}">🗑️ Sil</span>`}</div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
+  const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
-async function xAdm() {
-  xTop("x-adm", `<h2 style="color:#facc15">👑 Admin Paneli</h2><div id="x-acmsg" style="min-height:14px;font-size:11px"></div><input id="x-adq" class="xi" style="width:100%" placeholder="İsim veya gmail ara…" autocomplete="off"><div class="xs" id="x-adc" style="margin:6px 0">Yükleniyor…</div><div class="modal-list" id="x-adl" style="max-height:320px;text-align:left"></div>`);
-  try { ADM = (await xApi({ a: "alist", tok: TOK() })).users; document.getElementById("x-adc").textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi"; xAdR(); } catch (e) { document.getElementById("x-adc").textContent = e.message; }
+function xAdT() {
+  document.getElementById("x-adt").innerHTML = [["u", "👥 Oyuncular"], ["an", "📢 Duyuru"], ["dm", "✉️ Mesaj"], ["gf", "🎁 Hediye"], ["in", "📥 Gelen"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const el = document.getElementById("x-adb2"), n = AD.sel.size,
+    sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — 👥 Oyuncular sekmesinde kutucukları işaretle.</div>`,
+    ta = (id, ph) => `<textarea id="${id}" class="xi" rows="4" maxlength="500" style="width:100%" placeholder="${ph}"></textarea>`;
+  if (AD.tab === "u") { el.innerHTML = `<input id="x-adq" class="xi" style="width:100%" placeholder="İsim veya gmail ara…" autocomplete="off"><div class="xs" id="x-adc" style="margin:6px 0"></div><div class="xs"><span class="xl" style="margin:0" data-x="a_selall">☑ Listelenenleri seç</span><span class="xl" data-x="a_selnone">☐ Temizle</span></div><div class="modal-list" id="x-adl" style="max-height:260px;text-align:left"></div>`; xAdR(); }
+  else if (AD.tab === "an") el.innerHTML = `<div class="xs" style="margin-bottom:6px">Tüm oyuncuların 📢 kutusuna düşer (ör. "Gizlilik Güncellemesi", "Yeni kampanya").</div><input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Duyuru metni") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_ansend">📢 Herkese Gönder</button></div>`;
+  else if (AD.tab === "dm") el.innerHTML = sel + `<input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Mesaj (ör. Hile yaptığınız için hesabınız silinecek)") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_dmsend">✉️ Seçililere Gönder</button></div>`;
+  else if (AD.tab === "gf") el.innerHTML = sel + `<div class="modal-buttons">` + [3000, 5000, 10000].map(v => `<button class="btn-modal ${AD.amt === v ? "" : "secondary"}" data-x="a_amt" data-v="${v}">+$${fmt(v).replace(".00", "")}</button>`).join("") + `</div><input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)"><div class="modal-buttons"><button class="btn-modal" data-x="a_gfsend">🎁 +$${fmt(AD.amt).replace(".00", "")} Gönder</button></div>`;
+  else { el.innerHTML = `<div class="xs">Yükleniyor…</div>`; xApi({ a: "ainbox", tok: TOK() }).then(j => el.innerHTML = j.msgs.length ? j.msgs.map(m => `<div class="xr"><b>${esc(m.name)}</b> <span class="xs">${esc(m.email)} · ${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0">${esc(m.body)}</div><span class="xl" style="margin:0" data-x="a_reply" data-v="${esc(m.email)}">↩️ Yanıtla</span></div>`).join("") : `<div class="xs">Oyunculardan mesaj yok.</div>`).catch(e => el.innerHTML = esc(e.message)); }
 }
-function xAcc(k, v) {
-  if (k.slice(0, 2) !== "a_" && k !== "acct" && k !== "adm") return false;
+async function xAdm() {
+  xTop("x-adm", `<h2 style="color:#facc15">👑 Admin Paneli</h2><div class="xt" id="x-adt"></div><div class="xam" style="min-height:14px;font-size:11px;margin:4px 0"></div><div id="x-adb2" style="text-align:left"></div>`);
+  xAdT();
+  try { ADM = (await xApi({ a: "alist", tok: TOK() })).users; xAdR(); } catch (e) { xAcMsg(e.message); }
+}
+async function xInb() {
+  xTop("x-inbm", `<h2>📢 Duyurular & Gelen Kutusu</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="xs" style="text-align:left">✉️ Yöneticiye mesaj yaz</div><div style="display:flex;gap:6px"><input id="x-tm" class="xi" maxlength="300" placeholder="Mesajın… (dakikada en fazla 3)" autocomplete="off"><button class="btn-modal" data-x="i_send">Gönder</button></div><div class="modal-list" id="x-inl" style="max-height:300px;text-align:left;margin-top:8px">Yükleniyor…</div>`);
+  try {
+    const j = await xApi({ a: "inbox", tok: TOK() }); xInbNote(0);
+    document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr" style="${m.isNew ? "background:#102010" : ""}"><b>${m.k === "ann" ? "📢" : m.k === "gift" ? "🎁" : "🛡️"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : `<span class="xl" style="color:#a3e635;margin:0" data-x="i_claim" data-v="${m.id}">🎁 +$${fmt(m.amt).replace(".00", "")} AL</span>`) : "") + (m.k !== "ann" && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
+  } catch (e) { xAcMsg(e.message); }
+}
+function xInbNote(n) { const b = document.getElementById("x-inbb"); if (!b) return; b.textContent = "📢" + (n > 0 ? " " + n : ""); b.style.background = n > 0 ? "#dc2626" : ""; }
+function xAcc(k, v, t) {
+  if (k.slice(0, 2) !== "a_" && k.slice(0, 2) !== "i_" && k !== "acct" && k !== "adm" && k !== "inb") return false;
   const tok = TOK(), clear = () => { [SAVE, XK, "bos_ts", "bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); };
-  if (k === "acct") xAcct(); else if (k === "adm") xAdm();
+  const sent = (p, m) => p.then(j => xAcMsg(m(j), 1)).catch(e => xAcMsg(e.message)), val = id => (document.getElementById(id) || {}).value || "";
+  if (k === "acct") xAcct(); else if (k === "adm") xAdm(); else if (k === "inb") xInb();
+  else if (k === "a_gal") { const f = document.getElementById(v === "c" ? "x-file-c" : "x-file-u"); if (f) f.click(); }
+  else if (k === "a_tab") { AD.tab = v; xAdT(); xAcMsg(""); }
+  else if (k === "a_sel") { t.checked ? AD.sel.add(v) : AD.sel.delete(v); xAdR(); }
+  else if (k === "a_selall") { (AD.list || []).forEach(u => AD.sel.add(u.email)); xAdR(); }
+  else if (k === "a_selnone") { AD.sel.clear(); xAdT(); }
+  else if (k === "a_amt") { AD.amt = +v; xAdT(); }
+  else if (k === "a_reply") { AD.sel = new Set([v]); AD.tab = "dm"; xAdT(); }
+  else if (k === "a_ansend") { if (confirm("Duyuru TÜM oyunculara gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "all", title: val("x-mt"), body: val("x-mb") }), () => "📢 Duyuru yayınlandı"); }
+  else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✅ " + j.n + " oyuncuya gönderildi");
+  else if (k === "a_gfsend") { if (confirm(AD.sel.size + " oyuncuya +$" + AD.amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt: AD.amt, body: val("x-mb") }), j => "🎁 " + j.n + " oyuncuya hediye gönderildi"); }
+  else if (k === "i_send") { const b = val("x-tm").trim(); if (b) xApi({ a: "tomsg", tok, body: b }).then(() => { document.getElementById("x-tm").value = ""; xAcMsg("✅ Mesajın yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "i_claim") { if (!gameStarted) return xAcMsg("Hediyeyi almak için önce oyunu başlat"); xApi({ a: "gclaim", tok, id: v }).then(j => { balance += j.amt; playSound("levelup"); updateUI(); saveGame(); xInb().then(() => xAcMsg("🎁 +$" + fmt(j.amt).replace(".00", "") + " bakiyene eklendi", 1)); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "i_del") xApi({ a: "idel", tok, id: v }).then(() => xInb()).catch(e => xAcMsg(e.message));
   else if (k === "a_avp") xAvPick();
   else if (k === "a_av") xApi({ a: "setav", tok, av: v }).then(j => { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; if (document.getElementById("x-acm") && document.getElementById("x-acm").style.display === "flex") xAcct("Profil fotoğrafı güncellendi", 1); }).catch(e => alert(e.message));
   else if (k === "a_ren") {
@@ -1691,8 +1750,27 @@ function xAcc(k, v) {
   }
   else if (k === "a_delshow") document.getElementById("x-dz").style.display = "block";
   else if (k === "a_del") { if (confirm("Hesabın KALICI olarak silinecek. Emin misin?")) xApi({ a: "delme", tok, pw: document.getElementById("x-dp").value }).then(() => { clear(); alert("Hesabın silindi."); location.reload(); }).catch(e => xAcMsg(e.message)); }
-  else if (k === "a_adel") { const u = ADM.find(x => x.email === v); if (u && confirm(u.name + " (" + u.email + ") hesabı KALICI silinsin mi?")) xApi({ a: "adel", tok, email: v }).then(() => { ADM = ADM.filter(x => x.email !== v); document.getElementById("x-adc").textContent = ADM.length + " kullanıcı"; xAdR(); xAcMsg("🗑️ Hesap silindi", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_adel") { const u = ADM.find(x => x.email === v); if (u && confirm(u.name + " (" + u.email + ") hesabı KALICI silinsin mi?")) xApi({ a: "adel", tok, email: v }).then(() => { ADM = ADM.filter(x => x.email !== v); AD.sel.delete(v); xAdR(); xAcMsg("🗑️ Hesap silindi", 1); }).catch(e => xAcMsg(e.message)); }
   return true;
+}
+/* ---- MAX kaydırma: sola = max AL, sağa = max SAT ---- */
+function xFlash(kind, text) {
+  const c = document.querySelector(".trade-card"); if (!c) return; const cls = kind === "buy" ? "fb" : kind === "sell" ? "fs" : "fe";
+  c.classList.remove("fb", "fs", "fe"); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900);
+  const f = document.createElement("span"); f.className = "xfl"; f.style.color = kind === "buy" ? "#a3e635" : kind === "sell" ? "#f87171" : "#facc15"; f.textContent = (kind === "buy" ? "🟢 " : kind === "sell" ? "🔴 " : "⚠️ ") + text; c.appendChild(f); setTimeout(() => f.remove(), 1200);
+}
+function xMaxGo(type) {
+  const a = getSelected(); if (!a) return; const o = a.owned, buy = type === "buy", inp = document.getElementById("trade-count");
+  const n = buy ? Math.floor(balance / (a.price * (1 + FEE[a.category]))) : Math.floor(a.owned);
+  if (!(n > 0)) { playSound("error"); return xFlash("err", buy ? "Yetersiz bakiye" : "Satacak varlık yok"); }
+  inp.value = n; trade(type); if (a.owned !== o) xFlash(type, (buy ? "+" : "−") + n + (buy ? " alındı" : " satıldı")); else xFlash("err", "İşlem yapılamadı");
+}
+function xMaxInit() {
+  const b = document.getElementById("btn-max"); if (!b) return; let sx = null, dx = 0; const LIM = 56;
+  b.addEventListener("pointerdown", e => { sx = e.clientX; dx = 0; try { b.setPointerCapture(e.pointerId); } catch (x) { } b.classList.add("drag"); b.style.transform = "scale(1.08)"; });
+  b.addEventListener("pointermove", e => { if (sx == null) return; dx = Math.max(-LIM, Math.min(LIM, e.clientX - sx)); b.style.transform = "translateX(" + dx + "px) scale(1.08)"; b.classList.toggle("ml", dx < -LIM * .6); b.classList.toggle("mr", dx > LIM * .6); });
+  const end = () => { if (sx == null) return; const d = dx; sx = null; b.classList.remove("drag", "ml", "mr"); b.style.transform = ""; if (d <= -LIM * .75) xMaxGo("buy"); else if (d >= LIM * .75) xMaxGo("sell"); };
+  b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
 }
 function xInit() {
   document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
