@@ -1153,7 +1153,7 @@ function bindEvents() {
     em.addEventListener("input", () => { XEM = em.value; }); pw.addEventListener("focus", () => { if (!em.value && XEM) em.value = XEM; }); pw.addEventListener("input", () => { if (!em.value && XEM) em.value = XEM; });
     document.getElementById("x-af").addEventListener("submit", e => { e.preventDefault(); xAuth(); }); }
   document.addEventListener("input", e => { if (e.target.id === "x-adq") xAdR(); });
-  document.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (e.target.id === "x-file-u") xPhoto(f, "user"); else if (e.target.id === "x-file-c") xPhoto(f, "club"); e.target.value = ""; });
+  document.addEventListener("change", e => { if (!e.target || e.target.type !== "file") return; const f = e.target.files && e.target.files[0]; if (e.target.id === "x-file-u") xPhoto(f, "user"); else if (e.target.id === "x-file-c") xPhoto(f, "club"); e.target.value = ""; });
   document.getElementById("btn-new-game").addEventListener("click", function () {
         localStorage.removeItem("borsaOS_save_v58");
         document.getElementById("start-screen").style.display = "none";
