@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
@@ -386,7 +386,8 @@ module.exports = async (req, res) => {
       if (!isAdmin) return fail(403, "Yetkin yok");
       if (a === "agf") {
         const raw = (await redis([["LRANGE", "gfl", 0, 19]]))[0] || [], l = raw.map(jp).filter(Boolean), cs = l.length ? await redis(l.map((x) => ["SCARD", "gfm:" + x.id])) : [];
-        return ok({ camps: l.map((x, i) => Object.assign({}, x, { n: cs[i] || 0 })) });
+        const uk = await scanKeys("u:*", 3000), uu = (await mget(uk)).map(jp).filter(Boolean), now = Date.now(); // her kampanya kaç oyuncuya görünüyor
+        return ok({ total: uu.length, camps: l.map((x, i) => Object.assign({}, x, { n: cs[i] || 0, elig: uu.filter((u) => campState(x, u.ct || 0, now) !== "no").length })) });
       }
       if (a === "agfdel") {
         const raw = (await redis([["LRANGE", "gfl", 0, 19]]))[0] || [], hit = raw.find((x) => (jp(x) || {}).id === b.id); if (!hit) return fail(404, "Kampanya bulunamadı");
