@@ -9,7 +9,6 @@
 if(p)document.getElementById("vp").setAttribute("content","width=device-width, initial-scale=0.8, minimum-scale=0.8, maximum-scale=0.8, viewport-fit=cover");})();
 </script>
 <title>BorsaOS v5.9</title>
-<link rel="icon" type="image/png" href="logo.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none}
 body{background:#050505;display:flex;justify-content:center;align-items:center;height:var(--vh,100vh);overflow:hidden}
@@ -153,6 +152,7 @@ header{flex-wrap:wrap;gap:6px 10px}
         <button class="btn-modal secondary" id="btn-continue" style="display:none">Devam Et</button>
         <button class="btn-modal secondary" data-x="lb">♔ Skor Tablosu</button>
         <button class="btn-modal secondary" data-x="acct">⚙︎ Hesap Ayarları</button>
+        <button class="btn-modal secondary" data-x="inb">✉︎ Duyurular</button>
         <button class="btn-modal secondary" data-x="adm" style="display:none;color:#facc15">♛︎ Admin Paneli</button>
     </div>
     <div style="margin-top:12px;font-size:11px;color:#4b5563">Kayıtlar otomatik tutulur</div>
@@ -1693,7 +1693,10 @@ function xAcct(msg, good) {
 const xAv = (v, z) => { v = v || ""; z = z || 20; return v.slice(0, 4) === "img:" ? `<img src="${API_BASE}/api/scores?ph=${esc(v.slice(4))}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">` : esc(v); };
 const xTm = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 let AD = { tab: "u", sel: new Set() };
-const GIFTS = [1000, 2500, 3000, 5000, 7500, 10000, 12500, 15000], dtv = id => { const e = document.getElementById(id); return e && e.value ? new Date(e.value).getTime() : 0; };
+const GIFTS = [1000, 2500, 3000, 5000, 7500, 10000, 12500, 15000], dtp = id => { const g = k => +document.getElementById(id + "-" + k).value, d = new Date(g("y"), g("m") - 1, g("d"), g("h"), g("i")); return d.getMonth() === g("m") - 1 && d.getDate() === g("d") ? d.getTime() : NaN; }, // gün/ay/yıl/saat/dakika seçicileri
+  dtSel = (id, t) => { const d = new Date(t), y0 = new Date().getFullYear(), MN = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+    opt = (k, a, z, cur, lab) => `<select id="${id}-${k}" class="xi" style="flex:1;min-width:0;padding:4px">` + Array.from({ length: z - a + 1 }, (_, i) => a + i).map(v => `<option value="${v}"${v === cur ? " selected" : ""}>${lab ? lab(v) : String(v).padStart(2, "0")}</option>`).join("") + `</select>`;
+    return `<div style="display:flex;gap:3px;margin-top:3px">` + opt("d", 1, 31, d.getDate()) + opt("m", 1, 12, d.getMonth() + 1, v => MN[v - 1]) + opt("y", y0, y0 + 3, d.getFullYear(), v => String(v)) + opt("h", 0, 23, d.getHours()) + opt("i", 0, 59, d.getMinutes()) + `</div>`; };
 const gsel = (id, d) => `<select id="${id}" class="xi" style="width:100%">` + GIFTS.map(v => `<option value="${v}"${v === d ? " selected" : ""}>$${fmt(v).replace(".00", "")}</option>`).join("") + `</select>`;
 const xTd = t => t ? xTm(t) : "-";
 function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılıp küçültülür
@@ -1722,11 +1725,11 @@ function xAdT() {
   else if (AD.tab === "dm") el.innerHTML = sel + `<input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Mesaj (ör. Hile yaptığınız için hesabınız silinecek)") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_dmsend">✉︎ Seçililere Gönder</button></div>`;
   else if (AD.tab === "gf") el.innerHTML = sel + `<div class="xs">Miktar</div>` + gsel("x-ga", 5000) + `<input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)"><div class="modal-buttons"><button class="btn-modal" data-x="a_gfsend">Seçililere Hediye Gönder</button></div>`;
   else if (AD.tab === "cp") {
-    const row = (id, lab, on) => `<div style="margin-top:8px"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="${id}-on"${on ? " checked" : ""}> ${lab}</label><input type="datetime-local" id="${id}" class="xi" style="width:100%;margin-top:3px"></div>`;
+    const row = (id, lab, on, ts) => `<div style="margin-top:8px"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="${id}-on"${on ? " checked" : ""}> ${lab}</label>${dtSel(id, ts)}</div>`;
     el.innerHTML = `<div class="xs" style="margin-bottom:6px">Herkes için tarihli hediye: seçtiğin kurallara uyan her oyuncu kutusundan bir kez alabilir.</div><div class="xs">Miktar</div>` + gsel("x-ga", 5000) + `<input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)">` +
-      row("x-gs", "Başlangıç tarihi (bu tarihten önce alınamaz)", 0) + row("x-ge", "Bitiş tarihi (bu tarihten sonra alınamaz)", 1) + row("x-gr", "En geç bu tarihte kayıt olanlar alabilir", 0) +
+      row("x-gs", "Başlangıç tarihi (bu tarihten önce alınamaz)", 0, Date.now()) + row("x-ge", "Bitiş tarihi (bu tarihten sonra alınamaz)", 1, Date.now() + 7 * 864e5) + row("x-gr", "En geç bu tarihte kayıt olanlar alabilir (geçmiş bir tarih seçersen yeni kayıtlar alamaz)", 0, Date.now()) +
       `<div class="modal-buttons"><button class="btn-modal" data-x="a_cpsend">Kampanyayı Başlat</button></div><div class="xs" style="margin:10px 0 4px">Kampanyalar</div><div id="x-cpl" class="modal-list" style="max-height:200px">Yükleniyor…</div>`;
-    xApi({ a: "agf", tok: TOK() }).then(j => { const e = document.getElementById("x-cpl"); if (e) e.innerHTML = j.camps.length ? j.camps.map(c => `<div class="xr"><b>+$${fmt(c.amt).replace(".00", "")}</b> <span class="xs">${c.n} kişi aldı</span><br><span class="xs">Başlangıç: ${xTd(c.start)} · Bitiş: ${xTd(c.until)} · Kayıt sınırı: ${xTd(c.reg)}</span>${c.note ? `<div class="xs">${esc(c.note)}</div>` : ""}<span class="xl" style="color:#f87171;margin:0" data-x="a_cpdel" data-v="${c.id}">Sil</span></div>`).join("") : `<div class="xs">Kampanya yok.</div>`; }).catch(() => { });
+    xApi({ a: "agf", tok: TOK() }).then(j => { const e = document.getElementById("x-cpl"); if (e) e.innerHTML = j.camps.length ? j.camps.map(c => `<div class="xr"><b>+$${fmt(c.amt).replace(".00", "")}</b> <span class="xs">${c.n} kişi aldı</span> <span class="xs" style="color:${!c.until || c.until > Date.now() ? "#a3e635" : "#f87171"}">[${c.start > Date.now() ? "Başlamadı" : c.until && c.until < Date.now() ? "Bitti" : "Aktif"}]</span><br><span class="xs">${c.elig}/${j.total} oyuncu görebilir</span><br><span class="xs">Başlangıç: ${xTd(c.start)} · Bitiş: ${xTd(c.until)} · Kayıt sınırı: ${xTd(c.reg)}</span>${c.note ? `<div class="xs">${esc(c.note)}</div>` : ""}<span class="xl" style="color:#f87171;margin:0" data-x="a_cpdel" data-v="${c.id}">Sil</span></div>`).join("") : `<div class="xs">Kampanya yok.</div>`; }).catch(() => { });
   }
   else if (AD.tab === "bn") {
     el.innerHTML = `<div class="xs">Yükleniyor…</div>`;
@@ -1762,10 +1765,12 @@ function xAcc(k, v, t) {
   else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✓ " + j.n + " oyuncuya gönderildi");
   else if (k === "a_gfsend") { const amt = +val("x-ga"); if (confirm(AD.sel.size + " oyuncuya +$" + amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt, body: val("x-mb") }), j => j.n + " oyuncuya hediye gönderildi"); }
   else if (k === "a_cpsend") {
-    const amt = +val("x-ga"), on = id => document.getElementById(id + "-on").checked, start = on("x-gs") ? dtv("x-gs") : 0, until = on("x-ge") ? dtv("x-ge") : 0, reg = on("x-gr") ? dtv("x-gr") : 0;
-    if (on("x-gs") && !start || on("x-ge") && !until || on("x-gr") && !reg) return xAcMsg("Seçtiğin tarih alanlarını doldur");
+    const amt = +val("x-ga"), on = id => document.getElementById(id + "-on").checked, start = on("x-gs") ? dtp("x-gs") : 0, until = on("x-ge") ? dtp("x-ge") : 0, reg = on("x-gr") ? dtp("x-gr") : 0, now = Date.now();
+    if ([start, until, reg].some(isNaN)) return xAcMsg("Geçersiz tarih (ör. 31 Şubat). Gün/ay seçimini kontrol et");
+    if (until && until <= now) return xAcMsg("Bitiş tarihi geçmişte kalmış: yılı ve ayı kontrol et");
+    if (start && until && start >= until) return xAcMsg("Başlangıç, bitişten önce olmalı");
     const sm = "+$" + amt + " | Başlangıç: " + (start ? xTm(start) : "hemen") + " | Bitiş: " + (until ? xTm(until) : "süresiz") + " | Kayıt sınırı: " + (reg ? xTm(reg) : "yok");
-    if (confirm("Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), () => "Kampanya başlatıldı"); setTimeout(xAdT, 600);
+    if (confirm((reg && reg < now ? "UYARI: Kayıt sınırı geçmişte; bu tarihten sonra kayıt olan HİÇ KİMSE alamaz!\n\n" : "") + "Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), () => "Kampanya başlatıldı"); setTimeout(xAdT, 600);
   }
   else if (k === "a_cpdel") { if (confirm("Kampanya silinsin mi?")) xApi({ a: "agfdel", tok, id: v }).then(() => xAdT()).catch(e => xAcMsg(e.message)); }
   else if (k === "a_unban") { if (confirm("Bu hesabın banı kaldırılsın mı?")) xApi({ a: "aunban", tok, email: v }).then(() => { xAdT(); xAcMsg("Ban kaldırıldı", 1); }).catch(e => xAcMsg(e.message)); }
