@@ -3,15 +3,18 @@
 // Veritabanı: Upstash Redis (Vercel > Storage'dan bağlanır)
 //
 // Opsiyonel ortam değişkeni:  ADMIN_EMAILS = "senin@gmail.com,baska@gmail.com"
-//   -> Sadece bu hesaplar arama kutusuna  /admin=0  yazınca tüm kullanıcıları (gmail ile) görür.
+//   -> Sadece bu hesaplar Admin Paneli'ni görür (kullanıcı listesi + hesap silme).
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
-const MAX_FRIENDS = 30, MAX_CLUB = 20;
+const MAX_FRIENDS = 30, MAX_CLUB = 20, RENAME_COST = 5000;
+const AVS = ["😀","😎","🤑","🦁","🐯","🦊","🐼","🐸","🦄","🐲","🚀","💎","👑","🔥","⚡","🎯"];      // profil fotoğrafları
+const CAVS = ["🛡️","⚔️","🏰","🦅","🐺","🦈","🐉","🏆","💰","📈","🌟","🔱"];                           // kulüp fotoğrafları
+const JOIN = ["open","invite","closed","min"];
 const norm = (s) => String(s || "").trim().toLowerCase();
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString("hex");
 const top = (a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push({ name: a[i], score: Number(a[i + 1]) }); return o; };
@@ -42,8 +45,9 @@ async function session(tok) {
   if (!/^[a-f0-9]{64}$/.test(tok || "")) return null;
   const [v] = await redis([["GET", "t:" + tok]]);
   if (!v) return null;
-  const i = v.indexOf("|"); // oturum kaydı "gmail|isim" biçiminde
-  return { email: v.slice(0, i), name: v.slice(i + 1) };
+  const i = v.indexOf("|"), email = v.slice(0, i); // oturum kaydı "gmail|isim" biçiminde
+  const u = jp((await redis([["GET", "u:" + email]]))[0]); if (!u) return null; // hesap silinmişse oturum biter
+  return { email, name: u.name, av: u.av || "" };
 }
 async function newToken(email, name) {
   const tok = crypto.randomBytes(32).toString("hex");
@@ -112,7 +116,7 @@ async function ranking() { // tüm kulüpler, toplama göre sıralı (10 sn önb
   const [ids] = await redis([["SMEMBERS", "clubs"]]), list = (ids || []).slice(0, 300);
   if (!list.length) return [];
   const infos = await mget(list.map((id) => "cl:" + id)), st = await clubStats(list);
-  const out = st.map((s, i) => ({ id: s.id, name: (jp(infos[i]) || {}).name || "?", n: s.members.length, total: r2(s.total) })).filter((x) => x.n > 0).sort((a, b) => b.total - a.total);
+  const out = st.map((s, i) => ({ id: s.id, name: (jp(infos[i]) || {}).name || "?", pp: (jp(infos[i]) || {}).pp || CAVS[0], join: (jp(infos[i]) || {}).join || "open", min: (jp(infos[i]) || {}).min || 0, n: s.members.length, total: r2(s.total) })).filter((x) => x.n > 0).sort((a, b) => b.total - a.total);
   await redis([["SET", "cache:clubs", JSON.stringify(out), "EX", 10]]);
   return out;
 }
@@ -120,7 +124,49 @@ async function leaveClub(id, email, entry) {
   await redis([["SREM", "cm:" + id, entry], ["DEL", "mc:" + email], ["DEL", "cache:clubs"]]);
   const [mem, info] = await redis([["SMEMBERS", "cm:" + id], ["GET", "cl:" + id]]), c = jp(info);
   if (!mem || !mem.length) { if (c) await redis([["DEL", "cl:" + id], ["DEL", "cn:" + norm(c.name)], ["SREM", "clubs", id]]); return; } // son üye çıkınca kulüp kapanır
-  if (c && c.owner === email) { c.owner = split(mem[0]).email; await redis([["SET", "cl:" + id, JSON.stringify(c)]]); }   // kurucu çıkarsa devir
+  if (c) { // rol temizliği; kurucu çıkarsa sıradaki üye kurucu+operatör olur
+    c.ops = (c.ops || []).filter((x) => x !== email); c.sen = (c.sen || []).filter((x) => x !== email);
+    if (c.owner === email) { c.owner = split(mem[0]).email; if (!c.ops.includes(c.owner)) c.ops.push(c.owner); }
+    await redis([["SET", "cl:" + id, JSON.stringify(c)]]);
+  }
+}
+
+const avOf = async (emails) => { const us = emails.length ? await mget(emails.map((e) => "u:" + e)) : [], o = {}; emails.forEach((e, i) => (o[e] = (jp(us[i]) || {}).av || "")); return o; };
+const isOp = (c, email) => c.owner === email || (c.ops || []).includes(email);
+
+// ---- Hesap silme (kendi hesabı veya admin) : her yerden temizler ----
+async function deleteUser(email) {
+  const u = jp((await redis([["GET", "u:" + email]]))[0]); if (!u) return false;
+  const me = { name: u.name, email }, e = ent(me);
+  const [mc, k, fl, rq, rs] = await redis([["GET", "mc:" + email], ["GET", "k:" + email], ["SMEMBERS", "fl:" + email], ["SMEMBERS", "rq:" + email], ["SMEMBERS", "rs:" + email]]);
+  if (mc) await leaveClub(mc, email, e);
+  const cmds = [];
+  (fl || []).forEach((x) => { const t = split(x); cmds.push(["SREM", "fl:" + t.email, e], ["DEL", dmKey(email, t.email)], ["HDEL", "unr:" + t.email, email]); });
+  (rq || []).forEach((x) => cmds.push(["SREM", "rs:" + split(x).email, e]));
+  (rs || []).forEach((x) => cmds.push(["SREM", "rq:" + split(x).email, e]));
+  cmds.push(["DEL", "u:" + email], ["DEL", "n:" + norm(u.name)], ["DEL", "s:" + email], ["DEL", "p:" + email], ["DEL", "k:" + email], ["DEL", "fl:" + email], ["DEL", "rq:" + email], ["DEL", "rs:" + email],
+    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "mc:" + email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
+  if (k) cmds.push(["DEL", "c:" + k]);
+  await redis(cmds); return true;
+}
+// ---- Kullanıcı adı değişimi: her yerdeki "isim|gmail" kayıtları güncellenir ----
+async function renameUser(s, nn) {
+  const old = ent(s), nw = nn + "|" + s.email;
+  const [mc, k, fl, rq, rs] = await redis([["GET", "mc:" + s.email], ["GET", "k:" + s.email], ["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rq:" + s.email], ["SMEMBERS", "rs:" + s.email]]);
+  const cmds = [];
+  (fl || []).forEach((x) => cmds.push(["SREM", "fl:" + split(x).email, old], ["SADD", "fl:" + split(x).email, nw]));
+  (rq || []).forEach((x) => cmds.push(["SREM", "rs:" + split(x).email, old], ["SADD", "rs:" + split(x).email, nw]));
+  (rs || []).forEach((x) => cmds.push(["SREM", "rq:" + split(x).email, old], ["SADD", "rq:" + split(x).email, nw]));
+  if (mc) cmds.push(["SREM", "cm:" + mc, old], ["SADD", "cm:" + mc, nw]);
+  if (k) cmds.push(["SET", "c:" + k, nw]);
+  cmds.push(["DEL", "n:" + norm(s.name)], ["DEL", "cache:clubs"]);
+  await redis(cmds);
+  const [sc] = await redis([["ZSCORE", LB, s.name]]); if (sc != null) await redis([["ZREM", LB, s.name], ["ZADD", LB, sc, nn]]);
+  for (const x of fl || []) { // sohbetlerdeki eski isim de güncellenir
+    const key = dmKey(s.email, split(x).email), [l] = await redis([["LRANGE", key, 0, -1]]); let ch = 0;
+    const nl = (l || []).map((m) => { const o = jp(m); if (o && o.n === s.name) { o.n = nn; ch = 1; return JSON.stringify(o); } return m; });
+    if (ch) await redis([["DEL", key], ["RPUSH", key, ...nl]]);
+  }
 }
 
 module.exports = async (req, res) => {
@@ -161,12 +207,44 @@ module.exports = async (req, res) => {
     }
     const s = await session(b.tok);
     if (!s) return fail(401, "Oturum süresi doldu");
-    if (a === "me") return ok({ code: await myCode(s) });
+    const isAdmin = ADMINS.includes(s.email);
+    if (a === "me") return ok({ code: await myCode(s), admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
+    if (a === "setav") { // profil fotoğrafı (emoji)
+      if (!AVS.includes(b.av)) return fail(400, "Geçersiz fotoğraf");
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]); u.av = b.av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av: b.av });
+    }
+    if (a === "rename") { // 5.000 gerekir (oyundaki nakit; istemci bakiyeyi bildirir, düşme istemcide yapılır)
+      const nn = String(b.name || "").trim();
+      if (!NAME.test(nn)) return fail(400, "Kullanıcı ismi 2-16 karakter (harf/rakam) olmalı");
+      if (norm(nn) === norm(s.name) && nn === s.name) return fail(400, "Zaten bu isimdesin");
+      if (Number(b.cash) < RENAME_COST) return fail(400, "İsim değiştirmek için $" + RENAME_COST + " gerekir");
+      if (norm(nn) !== norm(s.name)) { const [nr] = await redis([["SET", "n:" + norm(nn), s.email, "NX"]]); if (!nr) return fail(409, "Bu kullanıcı ismi alınmış"); }
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]); u.name = nn; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]);
+      if (norm(nn) === norm(s.name)) await redis([["SET", "n:" + norm(nn), s.email]]);
+      await renameUser(s, nn); return ok({ name: nn, cost: RENAME_COST });
+    }
+    if (a === "delme") { // kalıcı hesap silme: şifre ister
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]);
+      if (!u || !crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h))) return fail(401, "Şifre hatalı");
+      if (isAdmin) return fail(403, "Admin hesabı buradan silinemez");
+      await deleteUser(s.email); return ok();
+    }
+    if (a === "alist" || a === "adel") { // ADMIN PANELİ
+      if (!isAdmin) return fail(403, "Yetkin yok");
+      if (a === "adel") {
+        const em = norm(b.email); if (!em || em === s.email || ADMINS.includes(em)) return fail(400, "Bu hesap silinemez");
+        return (await deleteUser(em)) ? ok() : fail(404, "Kullanıcı bulunamadı");
+      }
+      const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
+      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
+        .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
+      return ok({ users });
+    }
 
     if (a === "ping") { // canlı durum: 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır
       const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? r2(v) : 0);
       const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);
-      const r = await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), prop: n(p.prop), day: Math.min(9999, Number(p.day) || 0), top: tp, t: Date.now() })],
+      const r = await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), prop: n(p.prop), day: Math.min(9999, Number(p.day) || 0), cup: Math.min(999, Math.max(0, Number(p.cup) || 0)), top: tp, t: Date.now() })],
         ["SCARD", "rq:" + s.email], ["HVALS", "unr:" + s.email]]);
       return ok({ ok: 1, req: r[1] || 0, unr: (r[2] || []).reduce((x, y) => x + Number(y), 0) });
     }
@@ -175,12 +253,6 @@ module.exports = async (req, res) => {
     if (a === "fsearch") { // oyuncu kodu (#...) veya kullanıcı adı ara
       const q = String(b.q || "").trim().slice(0, 40);
       if (!q) return ok({ users: [] });
-      if (q === "/admin=0" && ADMINS.includes(s.email)) { // sadece ADMIN_EMAILS'teki hesaplar
-        const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
-        const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { name: u.name || "?", email: k.slice(2), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
-          .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
-        return ok({ admin: true, users });
-      }
       const [fl, rs, rq] = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rs:" + s.email], ["SMEMBERS", "rq:" + s.email]]);
       const st = (u) => ((fl || []).includes(ent(u)) ? "friend" : (rs || []).includes(ent(u)) ? "sent" : (rq || []).includes(ent(u)) ? "incoming" : "none");
       let found = [];
@@ -226,9 +298,9 @@ module.exports = async (req, res) => {
       const r = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rq:" + s.email], ["SMEMBERS", "rs:" + s.email], ["HGETALL", "unr:" + s.email]]);
       const list = (r[0] || []).map(split), un = {}, h = r[3] || [];
       if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) un[h[i]] = Number(h[i + 1]); else Object.assign(un, h);
-      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now();
+      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now(), av = await avOf(list.map((f) => f.email));
       return ok({
-        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),
+        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, av: av[f.email], online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),
         requests: (r[1] || []).map((x) => ({ name: split(x).name })), sent: (r[2] || []).map((x) => ({ name: split(x).name }))
       });
     }
@@ -258,7 +330,7 @@ module.exports = async (req, res) => {
       const id = crypto.randomBytes(4).toString("hex");
       const [nk] = await redis([["SET", "cn:" + norm(name), id, "NX"]]);
       if (!nk) return fail(409, "Bu kulüp ismi alınmış");
-      await redis([["SET", "cl:" + id, JSON.stringify({ name, owner: s.email, ts: Date.now() })], ["SADD", "clubs", id], ["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
+      await redis([["SET", "cl:" + id, JSON.stringify({ name, owner: s.email, ops: [s.email], sen: [], desc: "", pp: CAVS[0], join: "open", min: 0, ts: Date.now() })], ["SADD", "clubs", id], ["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
       return ok();
     }
     if (a === "cjoin") {
@@ -268,7 +340,11 @@ module.exports = async (req, res) => {
       const [info, cnt] = await redis([["GET", "cl:" + id], ["SCARD", "cm:" + id]]);
       if (!info) return fail(404, "Kulüp bulunamadı");
       if (cnt >= MAX_CLUB) return fail(400, "Kulüp dolu (" + MAX_CLUB + " kişi)");
-      await redis([["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
+      const c = jp(info), jm = c.join || "open", inv = (await redis([["SISMEMBER", "ci:" + s.email, id]]))[0];
+      if (jm === "closed") return fail(403, "Bu kulübe katılım kapalı");
+      if (jm === "invite" && !inv) return fail(403, "Bu kulüp yalnızca davetle katılıma açık");
+      if (jm === "min" && !inv) { const p = jp((await redis([["GET", "p:" + s.email]]))[0]); if (((p && p.cup) || 0) < (c.min || 0)) return fail(403, "En az " + c.min + " kupa gerekir (sende " + ((p && p.cup) || 0) + ")"); }
+      await redis([["SREM", "ci:" + s.email, id], ["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
       return ok();
     }
     if (a === "cleave") {
@@ -280,21 +356,53 @@ module.exports = async (req, res) => {
       const [id] = await redis([["GET", "mc:" + s.email]]);
       if (!id) return fail(400, "Kulüpte değilsin");
       const [info, mem] = await redis([["GET", "cl:" + id], ["SMEMBERS", "cm:" + id]]), c = jp(info), m = pick(mem, b.name);
-      if (!c || c.owner !== s.email) return fail(403, "Sadece kurucu atabilir");
-      if (!m || split(m).email === s.email) return fail(400, "Geçersiz üye");
+      if (!c || !isOp(c, s.email)) return fail(403, "Sadece operatörler üye atabilir");
+      if (!m || split(m).email === s.email || split(m).email === c.owner || (isOp(c, split(m).email) && c.owner !== s.email)) return fail(400, "Bu üye atılamaz");
       await leaveClub(id, split(m).email, m); return ok();
     }
-    if (a === "clist") return ok({ clubs: (await ranking()).slice(0, 25), mine: (await redis([["GET", "mc:" + s.email]]))[0] || null });
+    if (a === "clist") {
+      const rk = await ranking(), [mine, inv] = await redis([["GET", "mc:" + s.email], ["SMEMBERS", "ci:" + s.email]]);
+      return ok({ clubs: rk.slice(0, 25), mine: mine || null, invites: rk.filter((x) => (inv || []).includes(x.id)).map((x) => ({ id: x.id, name: x.name, pp: x.pp })) });
+    }
+    if (a === "cset" || a === "crole" || a === "cinv") { // KULÜP AYARLARI
+      const [id] = await redis([["GET", "mc:" + s.email]]); if (!id) return fail(400, "Kulüpte değilsin");
+      const [info, mem] = await redis([["GET", "cl:" + id], ["SMEMBERS", "cm:" + id]]), c = jp(info);
+      if (!c) return fail(404, "Kulüp bulunamadı");
+      if (a === "crole") { // sadece kurucu: operatör / kıdemli üye ata
+        if (c.owner !== s.email) return fail(403, "Rolleri yalnızca kurucu değiştirebilir");
+        const m = pick(mem, b.name); if (!m) return fail(400, "Geçersiz üye"); const em = split(m).email; if (em === c.owner) return fail(400, "Kurucunun rolü değişmez");
+        c.ops = (c.ops || []).filter((x) => x !== em); c.sen = (c.sen || []).filter((x) => x !== em);
+        if (b.role === "op") c.ops.push(em); else if (b.role === "sen") c.sen.push(em); else if (b.role !== "member") return fail(400, "Geçersiz rol");
+        await redis([["SET", "cl:" + id, JSON.stringify(c)]]); return ok();
+      }
+      if (!isOp(c, s.email)) return fail(403, "Bu ayarı yalnızca operatörler değiştirebilir");
+      if (a === "cinv") { // yalnızca davetli kulüpler için operatör daveti
+        const t = await resolve(b.q); if (!t) return fail(404, "Oyuncu bulunamadı");
+        if (pick(mem, t.name)) return fail(400, "Zaten üye"); await redis([["SADD", "ci:" + t.email, id]]); return ok({ name: t.name });
+      }
+      const patch = {};
+      if (b.name != null) {
+        const nn = String(b.name).trim(); if (!CNAME.test(nn)) return fail(400, "Kulüp ismi 3-20 karakter olmalı");
+        if (norm(nn) !== norm(c.name)) { const [nk] = await redis([["SET", "cn:" + norm(nn), id, "NX"]]); if (!nk) return fail(409, "Bu kulüp ismi alınmış"); await redis([["DEL", "cn:" + norm(c.name)]]); }
+        patch.name = nn;
+      }
+      if (b.desc != null) patch.desc = String(b.desc).slice(0, 120);
+      if (b.pp != null) { if (!CAVS.includes(b.pp)) return fail(400, "Geçersiz kulüp fotoğrafı"); patch.pp = b.pp; }
+      if (b.join != null) { if (!JOIN.includes(b.join)) return fail(400, "Geçersiz katılım türü"); patch.join = b.join; }
+      if (b.min != null) patch.min = Math.min(999, Math.max(0, Math.floor(Number(b.min)) || 0));
+      await redis([["SET", "cl:" + id, JSON.stringify(Object.assign(c, patch))], ["DEL", "cache:clubs"]]); return ok();
+    }
     if (a === "cmine") {
       const [id] = await redis([["GET", "mc:" + s.email]]);
       if (!id) return ok({ club: null });
       const c = jp((await redis([["GET", "cl:" + id]]))[0]);
       if (!c) { await redis([["DEL", "mc:" + s.email]]); return ok({ club: null }); }
-      const [st] = await clubStats([id]), rk = await ranking(), pos = rk.findIndex((x) => x.id === id) + 1;
+      const [st] = await clubStats([id]), av = await avOf(null || (await redis([["SMEMBERS", "cm:" + id]]))[0].map((x) => split(x).email)), rk = await ranking(), pos = rk.findIndex((x) => x.id === id) + 1;
       return ok({ club: {
-        id, name: c.name, mineOwner: c.owner === s.email, rank: pos || null, of: rk.length,
+        id, name: c.name, mineOwner: c.owner === s.email, mineOp: isOp(c, s.email), desc: c.desc || "", pp: c.pp || CAVS[0], join: c.join || "open", min: c.min || 0, cavs: CAVS,
+        invites: isOp(c, s.email) ? undefined : undefined, rank: pos || null, of: rk.length,
         total: r2(st.total), cash: r2(st.cash), prop: r2(st.prop), other: r2(st.other), debt: r2(st.debt),
-        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner }))
+        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, av: av[m.email], nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner, op: isOp(c, m.email), sen: (c.sen || []).includes(m.email) }))
       } });
     }
 
