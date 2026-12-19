@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
@@ -132,6 +132,13 @@ async function leaveClub(id, email, entry) {
 }
 
 const avOf = async (emails) => { const us = emails.length ? await mget(emails.map((e) => "u:" + e)) : [], o = {}; emails.forEach((e, i) => (o[e] = (jp(us[i]) || {}).av || "")); return o; };
+const newId = () => crypto.randomBytes(8).toString("hex");
+const PH_RE = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]{200,20000})$/;
+async function savePhoto(img, oldAv) { // galeri fotoğrafı: ph:<id> altında saklanır, listelerde yalnızca "img:<id>" gider
+  const m = PH_RE.exec(String(img || "")); if (!m) return null;
+  const id = newId(); await redis([["SET", "ph:" + id, m[1]]].concat(oldAv && String(oldAv).startsWith("img:") ? [["DEL", "ph:" + String(oldAv).slice(4)]] : []));
+  return "img:" + id;
+}
 const isOp = (c, email) => c.owner === email || (c.ops || []).includes(email);
 
 // ---- Hesap silme (kendi hesabı veya admin) : her yerden temizler ----
@@ -144,8 +151,9 @@ async function deleteUser(email) {
   (fl || []).forEach((x) => { const t = split(x); cmds.push(["SREM", "fl:" + t.email, e], ["DEL", dmKey(email, t.email)], ["HDEL", "unr:" + t.email, email]); });
   (rq || []).forEach((x) => cmds.push(["SREM", "rs:" + split(x).email, e]));
   (rs || []).forEach((x) => cmds.push(["SREM", "rq:" + split(x).email, e]));
+  if (String(u.av || "").startsWith("img:")) cmds.push(["DEL", "ph:" + u.av.slice(4)]);
   cmds.push(["DEL", "u:" + email], ["DEL", "n:" + norm(u.name)], ["DEL", "s:" + email], ["DEL", "p:" + email], ["DEL", "k:" + email], ["DEL", "fl:" + email], ["DEL", "rq:" + email], ["DEL", "rs:" + email],
-    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "mc:" + email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
+    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "ib:" + email], ["DEL", "annr:" + email], ["DEL", "mc:" + email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
   if (k) cmds.push(["DEL", "c:" + k]);
   await redis(cmds); return true;
 }
@@ -179,6 +187,12 @@ module.exports = async (req, res) => {
   const fail = (c, m) => res.status(c).json({ error: m });
   const ok = (o) => res.status(200).json(o || { ok: 1 });
   try {
+    if (req.method !== "POST" && req.query && req.query.ph) {
+      const id = String(req.query.ph); if (!/^[a-f0-9]{16}$/.test(id)) return fail(400, "Geçersiz");
+      const [d] = await redis([["GET", "ph:" + id]]); if (!d) return res.status(404).end();
+      res.setHeader("Content-Type", "image/jpeg"); res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      return res.status(200).send(Buffer.from(d, "base64"));
+    }
     if (req.method !== "POST") {
       const [o] = await redis([["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
       return ok({ scores: top(o || []) });
@@ -195,6 +209,7 @@ module.exports = async (req, res) => {
       const salt = crypto.randomBytes(16).toString("hex");
       const [ur] = await redis([["SET", "u:" + email, JSON.stringify({ name, salt, h: hash(pw, salt) }), "NX"]]);
       if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Bu gmail zaten kayıtlı"); }
+      await redis([["SET", "annr:" + email, Date.now()]]);
       return ok({ token: await newToken(email, name), name, state: null, ts: 0 });
     }
     if (a === "login") {
@@ -211,7 +226,55 @@ module.exports = async (req, res) => {
     if (a === "me") return ok({ code: await myCode(s), admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
     if (a === "setav") { // profil fotoğrafı (emoji)
       if (!AVS.includes(b.av)) return fail(400, "Geçersiz fotoğraf");
-      const u = jp((await redis([["GET", "u:" + s.email]]))[0]); u.av = b.av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av: b.av });
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]); if (String(u.av || "").startsWith("img:")) await redis([["DEL", "ph:" + u.av.slice(4)]]);
+      u.av = b.av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av: b.av });
+    }
+    if (a === "setph") { // galeriden profil fotoğrafı
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]), av = await savePhoto(b.img, u.av); if (!av) return fail(400, "Fotoğraf geçersiz veya çok büyük");
+      u.av = av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av });
+    }
+    if (a === "inbox") { // duyurular + kişisel mesajlar + hediyeler
+      const [lr, an, ib] = await redis([["GET", "annr:" + s.email], ["LRANGE", "ann", 0, 49], ["LRANGE", "ib:" + s.email, 0, 49]]), last = Number(lr) || 0;
+      const anns = (an || []).map(jp).filter(Boolean).map((x) => ({ id: x.id, t: x.t, k: "ann", title: x.title, body: x.body, isNew: x.t > last }));
+      const its = (ib || []).map(jp).filter(Boolean), items = its.map((x) => ({ id: x.id, t: x.t, k: x.k, title: x.title, body: x.body, amt: x.amt, claimed: !!x.c, isNew: !x.r }));
+      const w = [["SET", "annr:" + s.email, Date.now()]];
+      if (its.some((x) => !x.r)) { its.forEach((x) => (x.r = 1)); w.push(["DEL", "ib:" + s.email], ["RPUSH", "ib:" + s.email, ...its.map((x) => JSON.stringify(x))]); }
+      await redis(w); return ok({ items: anns.concat(items).sort((x, y) => y.t - x.t) });
+    }
+    if (a === "gclaim" || a === "idel") {
+      const [ib] = await redis([["LRANGE", "ib:" + s.email, 0, 49]]); let its = (ib || []).map(jp).filter(Boolean), g = its.find((x) => x.id === b.id);
+      if (!g) return fail(404, "Bulunamadı");
+      if (a === "gclaim") { if (g.k !== "gift") return fail(400, "Hediye değil"); if (g.c) return fail(400, "Hediye zaten alındı"); g.c = 1; }
+      else { if (g.k === "gift" && !g.c) return fail(400, "Önce hediyeyi al"); its = its.filter((x) => x.id !== b.id); }
+      await redis([["DEL", "ib:" + s.email]].concat(its.length ? [["RPUSH", "ib:" + s.email, ...its.map((x) => JSON.stringify(x))]] : []));
+      return ok(a === "gclaim" ? { amt: g.amt } : undefined);
+    }
+    if (a === "tomsg") { // oyuncu -> admin
+      const body = String(b.body || "").trim().slice(0, 300); if (!body) return fail(400, "Mesaj boş");
+      const [n] = await redis([["INCR", "rlm:" + s.email], ["EXPIRE", "rlm:" + s.email, 60]]); if (n > 3) return fail(429, "Dakikada en fazla 3 mesaj");
+      await redis([["LPUSH", "ainb", JSON.stringify({ id: newId(), t: Date.now(), name: s.name, email: s.email, body })], ["LTRIM", "ainb", 0, 199]]); return ok();
+    }
+    if (a === "asend" || a === "ainbox") { // ADMIN: duyuru / özel mesaj / hediye / gelen kutusu
+      if (!isAdmin) return fail(403, "Yetkin yok");
+      if (a === "ainbox") return ok({ msgs: ((await redis([["LRANGE", "ainb", 0, 99]]))[0] || []).map(jp).filter(Boolean) });
+      const title = String(b.title || "").trim().slice(0, 60), body = String(b.body || "").trim().slice(0, 500), t = Date.now();
+      if (b.mode === "all") {
+        if (!title || !body) return fail(400, "Başlık ve metin gerekli");
+        await redis([["LPUSH", "ann", JSON.stringify({ id: newId(), t, title, body })], ["LTRIM", "ann", 0, 49]]); return ok();
+      }
+      const em = [...new Set((Array.isArray(b.emails) ? b.emails : []).map(norm))].slice(0, 200), us = em.length ? await mget(em.map((e) => "u:" + e)) : [], ok2 = em.filter((e, i) => us[i]);
+      if (!ok2.length) return fail(400, "Önce oyuncu seç");
+      let it;
+      if (b.mode === "gift") { const amt = Number(b.amt); if (![3000, 5000, 10000].includes(amt)) return fail(400, "Geçersiz miktar"); it = { k: "gift", title: "🎁 Hediye para", body: body || "Yönetimden hediye!", amt }; }
+      else { if (!title || !body) return fail(400, "Başlık ve metin gerekli"); it = { k: "admin", title, body }; }
+      const cmds = []; ok2.forEach((e) => cmds.push(["LPUSH", "ib:" + e, JSON.stringify(Object.assign({ id: newId(), t, r: 0, c: 0 }, it))], ["LTRIM", "ib:" + e, 0, 49]));
+      await redis(cmds); return ok({ n: ok2.length });
+    }
+    if (a === "cph") { // galeriden kulüp fotoğrafı (operatörler)
+      const [id] = await redis([["GET", "mc:" + s.email]]); if (!id) return fail(400, "Kulüpte değilsin");
+      const c = jp((await redis([["GET", "cl:" + id]]))[0]); if (!c || !isOp(c, s.email)) return fail(403, "Bu ayarı yalnızca operatörler değiştirebilir");
+      const pp = await savePhoto(b.img, c.pp); if (!pp) return fail(400, "Fotoğraf geçersiz veya çok büyük");
+      c.pp = pp; await redis([["SET", "cl:" + id, JSON.stringify(c)], ["DEL", "cache:clubs"]]); return ok({ pp });
     }
     if (a === "rename") { // 5.000 gerekir (oyundaki nakit; istemci bakiyeyi bildirir, düşme istemcide yapılır)
       const nn = String(b.name || "").trim();
@@ -245,8 +308,9 @@ module.exports = async (req, res) => {
       const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? r2(v) : 0);
       const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);
       const r = await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), prop: n(p.prop), day: Math.min(9999, Number(p.day) || 0), cup: Math.min(999, Math.max(0, Number(p.cup) || 0)), top: tp, t: Date.now() })],
-        ["SCARD", "rq:" + s.email], ["HVALS", "unr:" + s.email]]);
-      return ok({ ok: 1, req: r[1] || 0, unr: (r[2] || []).reduce((x, y) => x + Number(y), 0) });
+        ["SCARD", "rq:" + s.email], ["HVALS", "unr:" + s.email], ["GET", "annr:" + s.email], ["LRANGE", "ann", 0, 49], ["LRANGE", "ib:" + s.email, 0, 49]]);
+      const last = Number(r[3]) || 0, inb = (r[4] || []).map(jp).filter((x) => x && x.t > last).length + (r[5] || []).map(jp).filter((x) => x && !x.r).length;
+      return ok({ ok: 1, req: r[1] || 0, unr: (r[2] || []).reduce((x, y) => x + Number(y), 0), inb });
     }
 
     // ---------- ARKADAŞLIK ----------
@@ -387,7 +451,7 @@ module.exports = async (req, res) => {
         patch.name = nn;
       }
       if (b.desc != null) patch.desc = String(b.desc).slice(0, 120);
-      if (b.pp != null) { if (!CAVS.includes(b.pp)) return fail(400, "Geçersiz kulüp fotoğrafı"); patch.pp = b.pp; }
+      if (b.pp != null && b.pp !== c.pp) { if (!CAVS.includes(b.pp)) return fail(400, "Geçersiz kulüp fotoğrafı"); if (String(c.pp || "").startsWith("img:")) await redis([["DEL", "ph:" + c.pp.slice(4)]]); patch.pp = b.pp; }
       if (b.join != null) { if (!JOIN.includes(b.join)) return fail(400, "Geçersiz katılım türü"); patch.join = b.join; }
       if (b.min != null) patch.min = Math.min(999, Math.max(0, Math.floor(Number(b.min)) || 0));
       await redis([["SET", "cl:" + id, JSON.stringify(Object.assign(c, patch))], ["DEL", "cache:clubs"]]); return ok();
