@@ -116,7 +116,7 @@ header{flex-wrap:wrap;gap:6px 10px}
 .xm>div{margin:3px 0;padding:4px 8px;border-radius:8px;max-width:85%;word-break:break-word}.xm>div small{display:block;text-align:right}
 .xm .me{background:#1d3a1d;margin-left:auto}.xm .th{background:#1e293b;margin-right:auto}
 .trade-card{position:relative;overflow:hidden}
-.btn-max{cursor:grab;position:relative;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.2,1.7,.4,1),background .95s,box-shadow .95s}
+.btn-max{cursor:grab;position:relative;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.2,1.7,.4,1),background .15s,box-shadow .15s}
 .btn-max.drag{cursor:grabbing;box-shadow:0 0 14px #38bdf8;transition:box-shadow .15s,background .15s}
 .btn-max.ml{background:#84cc16;color:#050705;box-shadow:0 0 20px #84cc16}.btn-max.mr{background:#ef4444;box-shadow:0 0 20px #ef4444}
 .trade-card.fb{animation:xfb .8s}.trade-card.fs{animation:xfs .8s}.trade-card.fe{animation:xfe .4s}
@@ -133,16 +133,16 @@ header{flex-wrap:wrap;gap:6px 10px}
 
 <div id="x-auth" class="start-screen" style="z-index:600;display:none;overflow:auto">
  <h1 style="color:#a3e635;font-size:22px">❖ BorsaOS Holding</h1>
- <div id="x-af" style="display:flex;flex-direction:column;gap:8px;width:min(320px,86%)">
+ <form id="x-af" novalidate autocomplete="on" method="post" action="#" style="display:flex;flex-direction:column;gap:8px;width:min(320px,86%)">
   <div id="x-ah" style="color:#a3e635;font-weight:bold;font-size:16px">Giriş Yap</div>
-  <input id="x-em" placeholder="Gmail" autocapitalize="none" autocomplete="off">
-  <input id="x-pw" type="password" placeholder="Şifre">
-  <input id="x-pw2" type="password" placeholder="Şifre (tekrar)" style="display:none">
-  <input id="x-un" placeholder="Kullanıcı ismi" maxlength="16" style="display:none">
-  <button class="btn-modal" id="x-ab" data-x="auth">Giriş Yap</button>
+  <input id="x-em" name="email" type="email" inputmode="email" placeholder="Gmail" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+  <input id="x-pw" name="password" type="password" placeholder="Şifre" autocomplete="current-password">
+  <input id="x-pw2" name="password2" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password" style="display:none">
+  <input id="x-un" name="nickname" placeholder="Kullanıcı ismi" maxlength="16" autocomplete="nickname" style="display:none">
+  <button class="btn-modal" id="x-ab" type="submit">Giriş Yap</button>
   <div id="x-am" style="color:#f87171;font-size:12px;min-height:16px"></div>
   <div style="font-size:12px;color:#859985"><span id="x-at">Hesabın yok mu?</span> <span data-x="swap" id="x-as" style="color:#38bdf8;cursor:pointer">Kayıt ol</span></div>
- </div>
+ </form>
 </div>
 <div id="start-screen" class="start-screen">
     <h1>❖ BorsaOS v5.9</h1>
@@ -150,9 +150,9 @@ header{flex-wrap:wrap;gap:6px 10px}
     <div class="start-btns">
         <button class="btn-modal" id="btn-new-game">Yeni Oyun</button>
         <button class="btn-modal secondary" id="btn-continue" style="display:none">Devam Et</button>
-        <button class="btn-modal secondary" data-x="lb">🥇 Skor Tablosu</button>
-        <button class="btn-modal secondary" data-x="acct">⚙️ Hesap Ayarları</button>
-        <button class="btn-modal secondary" data-x="adm" style="display:none;color:#facc15">👑 Admin Paneli</button>
+        <button class="btn-modal secondary" data-x="lb">♔ Skor Tablosu</button>
+        <button class="btn-modal secondary" data-x="acct">⚙︎ Hesap Ayarları</button>
+        <button class="btn-modal secondary" data-x="adm" style="display:none;color:#facc15">♛︎ Admin Paneli</button>
     </div>
     <div style="margin-top:12px;font-size:11px;color:#4b5563">Kayıtlar otomatik tutulur</div>
 </div>
@@ -162,7 +162,7 @@ header{flex-wrap:wrap;gap:6px 10px}
     <div style="display:flex;gap:12px;align-items:center">
         <div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
         <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
-        <button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" id="btn-achievements">🏆</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="port">📊</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="bank">🏦</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="lb">🥇</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="fr" id="x-frb">👥</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="acct">⚙️</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="inb" id="x-inbb">📢</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:11px" data-x="adm" style="padding:4px 8px;font-size:11px;display:none;color:#facc15">👑</button>
+        <button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Başarılar" id="btn-achievements">★</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Portföy" data-x="port">▤</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Banka" data-x="bank">⌂</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Skor tablosu" data-x="lb">♔</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Arkadaşlar ve kulüp" data-x="fr" id="x-frb">☺︎</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Hesap ayarları" data-x="acct">⚙︎</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px" title="Duyurular ve gelen kutusu" data-x="inb" id="x-inbb">✉︎</button><button class="btn-modal secondary" style="padding:4px 8px;font-size:12px;display:none;color:#facc15" title="Admin paneli" data-x="adm">♛︎</button>
     </div>
 </header>
 
@@ -1149,6 +1149,9 @@ function _finishGame() {
 
 function bindEvents() {
     xMaxInit();
+  { const em = document.getElementById("x-em"), pw = document.getElementById("x-pw"); // gmail kutusu şifreye geçince boşalmasın
+    em.addEventListener("input", () => { XEM = em.value; }); pw.addEventListener("focus", () => { if (!em.value && XEM) em.value = XEM; }); pw.addEventListener("input", () => { if (!em.value && XEM) em.value = XEM; });
+    document.getElementById("x-af").addEventListener("submit", e => { e.preventDefault(); xAuth(); }); }
   document.addEventListener("input", e => { if (e.target.id === "x-adq") xAdR(); });
   document.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (e.target.id === "x-file-u") xPhoto(f, "user"); else if (e.target.id === "x-file-c") xPhoto(f, "club"); e.target.value = ""; });
   document.getElementById("btn-new-game").addEventListener("click", function () {
@@ -1492,17 +1495,20 @@ function xAct(k, v, t) {
 }
 /* ---- Hesap + bulut kayıt ---- */
 const SAVE = "borsaOS_save_v58", TOK = () => localStorage.getItem("bos_tok"), $v = id => document.getElementById(id).value.trim();
-let xAM = "login", st;
-async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Hata"); return j; }
+let xAM = "login", st, XEM = "";
+const DEV = (() => { let d = localStorage.getItem("bos_dev"); if (!/^[a-f0-9]{16,40}$/.test(d || "")) { d = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bos_dev", d); } return d; })();
+async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) { if (j.banned && b.tok && !window.__banned) { window.__banned = 1; ["bos_tok", "bos_user"].forEach(k => localStorage.removeItem(k)); alert(j.error); location.reload(); } throw new Error(j.error || "Hata"); } return j; }
 function xApply(s, ts) { s.main ? localStorage.setItem(SAVE, s.main) : localStorage.removeItem(SAVE); s.x ? localStorage.setItem(XK, s.x) : localStorage.removeItem(XK); localStorage.setItem("bos_ts", ts); }
 function xSwap() {
   const reg = xAM === "login"; xAM = reg ? "reg" : "login";
   ["x-pw2", "x-un"].forEach(i => document.getElementById(i).style.display = reg ? "block" : "none");
   document.getElementById("x-ah").textContent = document.getElementById("x-ab").textContent = reg ? "Kayıt Ol" : "Giriş Yap";
   document.getElementById("x-at").textContent = reg ? "Hesabın var mı?" : "Hesabın yok mu?"; document.getElementById("x-as").textContent = reg ? "Giriş yap" : "Kayıt ol"; document.getElementById("x-am").textContent = "";
+  const pa = reg ? "new-password" : "current-password"; document.getElementById("x-pw").setAttribute("autocomplete", pa); document.getElementById("x-pw2").setAttribute("autocomplete", "new-password");
 }
 async function xAuth() {
-  const m = document.getElementById("x-am"), em = $v("x-em"), pw = document.getElementById("x-pw").value; m.textContent = "";
+  const m = document.getElementById("x-am"), em = $v("x-em") || XEM, pw = document.getElementById("x-pw").value; m.textContent = "";
   try {
     let j;
     if (xAM === "login") j = await xApi({ a: "login", email: em, pw });
@@ -1510,7 +1516,8 @@ async function xAuth() {
     if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts"); }
     localStorage.setItem("bos_tok", j.token); localStorage.setItem("bos_user", j.name);
     if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) xApply(j.state, j.ts);
-    location.reload();
+    try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: j.name })); } catch (x) { } // Google/Chrome: şifreyi kaydet
+    setTimeout(() => location.reload(), 250);
   } catch (e) { m.textContent = e.message === "Failed to fetch" ? "Sunucuya ulaşılamıyor." : e.message; }
 }
 function xSync(now) { // bulut kayıt + canlı skor (varlık − borç)
@@ -1531,20 +1538,21 @@ setInterval(xPing, 15000);
 /* ---- Sosyal: arkadaş isteği · arama · mesaj · kulüp ---- */
 let SO = { tab: "fr", chat: null, cv: "mine", d: null };
 const xBg = n => n > 0 ? `<span class="xb">${n}</span>` : "";
+const DOT1 = '<span style="color:#84cc16">●</span>', DOT0 = '<span style="color:#6b7280">●</span>';
 const xMon = v => (v < 0 ? "−$" : "$") + fmt(Math.abs(v));
 const xMsg = (t, good) => { const e = document.getElementById("x-sm"); if (e) { e.style.color = good ? "#a3e635" : "#f87171"; e.textContent = t || ""; } };
-function xNote(r, u) { // yeni istek/mesaj varsa 👥 butonunda kırmızı rozet
+function xNote(r, u) { // yeni istek/mesaj varsa ☺︎ butonunda kırmızı rozet
   const b = document.getElementById("x-frb"); if (!b) return;
-  b.textContent = "👥" + (r + u > 0 ? " " + (r + u) : ""); b.style.background = r + u > 0 ? "#dc2626" : "";
+  b.textContent = "☺︎" + (r + u > 0 ? " " + (r + u) : ""); b.style.background = r + u > 0 ? "#dc2626" : "";
 }
 function xSoT() {
   const d = SO.d || { friends: [], requests: [] }, un = d.friends.reduce((s, f) => s + f.unread, 0);
-  document.getElementById("x-st").innerHTML = [["fr", "👥 Arkadaş" + xBg(un)], ["rq", "📨 İstek" + xBg(d.requests.length)], ["se", "🔎 Ara"], ["cl", "🛡️ Kulüp"]]
+  document.getElementById("x-st").innerHTML = [["fr", "☺︎ Arkadaş" + xBg(un)], ["rq", "✉︎ İstek" + xBg(d.requests.length)], ["se", "⌕ Ara"], ["cl", "◆ Kulüp"]]
     .map(t => `<button class="${SO.tab === t[0] ? "on" : ""}" data-x="s_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
 }
 function xFr() {
   SO.tab = "fr"; SO.chat = null; SO.cv = "mine"; SO.d = null;
-  xModal("x-frm", `<h2>👥 Sosyal</h2><div style="font-size:12px">Oyuncu kodun: <b id="x-code" data-x="cp" style="color:#facc15;font-size:18px;letter-spacing:2px;cursor:pointer">...</b><div class="xs">(dokun: kopyala) · Arkadaşlık için istek atılır; kabul edilince ikiniz de birbirinizi görürsünüz</div></div><div class="xt" id="x-st" style="margin-top:10px"></div><div id="x-sm" style="min-height:14px;font-size:11px;margin:2px 0 6px"></div><div id="x-sb" style="text-align:left;font-size:12px;min-height:120px">Yükleniyor…</div>`);
+  xModal("x-frm", `<h2>☺︎ Sosyal</h2><div style="font-size:12px">Oyuncu kodun: <b id="x-code" data-x="cp" style="color:#facc15;font-size:18px;letter-spacing:2px;cursor:pointer">...</b><div class="xs">(dokun: kopyala) · Arkadaşlık için istek atılır; kabul edilince ikiniz de birbirinizi görürsünüz</div></div><div class="xt" id="x-st" style="margin-top:10px"></div><div id="x-sm" style="min-height:14px;font-size:11px;margin:2px 0 6px"></div><div id="x-sb" style="text-align:left;font-size:12px;min-height:120px">Yükleniyor…</div>`);
   xSoT();
   xApi({ a: "me", tok: TOK() }).then(j => document.getElementById("x-code").textContent = j.code || "-").catch(() => { });
   xPing(); xSoR(); clearInterval(xFT);
@@ -1561,15 +1569,15 @@ async function xSoR(poll) { // aktif sekmeyi yeniler (poll = 5 sn'lik otomatik y
 }
 function xFrUI() {
   const f = SO.d.friends.slice().sort((a, b) => (b.online - a.online) || ((b.p ? b.p.nw : -1e13) - (a.p ? a.p.nw : -1e13)));
-  document.getElementById("x-sb").innerHTML = f.length ? f.map(x => { const p = x.p; return `<div class="xr"><div style="display:flex;justify-content:space-between"><b>${x.online ? "🟢" : "⚫"} ${xAv(x.av)} ${esc(x.name)}</b><span style="color:#a3e635">${p ? xMon(p.nw) : "-"}</span></div>${p ? `<div class="xs">Nakit $${fmt(p.cash)} · Mevduat $${fmt(p.dep)} · Mülk $${fmt(p.prop || 0)} · Borç $${fmt(p.debt)} · Gün ${p.day}${x.online ? "" : " · son: " + xAgo(x.t)}</div><div class="xs">${p.top.length ? p.top.map(q => esc(q[0]) + " $" + fmt(q[1])).join(" · ") : "Varlık yok"}</div>` : `<div class="xs">Henüz veri yok</div>`}<div style="margin-top:4px"><span class="xl" style="margin:0" data-x="s_chat" data-v="${esc(x.name)}">💬 Mesaj ${xBg(x.unread)}</span><span class="xl" style="color:#f87171" data-x="s_del" data-v="${esc(x.name)}">[sil]</span></div></div>`; }).join("")
-    : `<div class="xs">Henüz arkadaşın yok. 🔎 Ara sekmesinden oyuncu kodu (#1234567) veya kullanıcı adı ile istek at.</div>`;
+  document.getElementById("x-sb").innerHTML = f.length ? f.map(x => { const p = x.p; return `<div class="xr"><div style="display:flex;justify-content:space-between"><b>${x.online ? DOT1 : DOT0} ${xAv(x.av)} ${esc(x.name)}</b><span style="color:#a3e635">${p ? xMon(p.nw) : "-"}</span></div>${p ? `<div class="xs">Nakit $${fmt(p.cash)} · Mevduat $${fmt(p.dep)} · Mülk $${fmt(p.prop || 0)} · Borç $${fmt(p.debt)} · Gün ${p.day}${x.online ? "" : " · son: " + xAgo(x.t)}</div><div class="xs">${p.top.length ? p.top.map(q => esc(q[0]) + " $" + fmt(q[1])).join(" · ") : "Varlık yok"}</div>` : `<div class="xs">Henüz veri yok</div>`}<div style="margin-top:4px"><span class="xl" style="margin:0" data-x="s_chat" data-v="${esc(x.name)}">✉︎ Mesaj ${xBg(x.unread)}</span><span class="xl" style="color:#f87171" data-x="s_del" data-v="${esc(x.name)}">[sil]</span></div></div>`; }).join("")
+    : `<div class="xs">Henüz arkadaşın yok. ⌕ Ara sekmesinden oyuncu kodu (#1234567) veya kullanıcı adı ile istek at.</div>`;
 }
 function xRqUI() {
   const r = SO.d.requests, s = SO.d.sent, row = (x, b) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.name)}</b><span>${b}</span></div>`;
   document.getElementById("x-sb").innerHTML = `<div class="xs" style="margin-bottom:4px">Gelen istekler</div>` +
-    (r.length ? r.map(x => row(x, `<span class="xl" style="color:#a3e635" data-x="s_acc" data-v="${esc(x.name)}">✅ Kabul</span><span class="xl" style="color:#f87171" data-x="s_rej" data-v="${esc(x.name)}">✖ Reddet</span>`)).join("") : `<div class="xs">Bekleyen istek yok.</div>`) +
+    (r.length ? r.map(x => row(x, `<span class="xl" style="color:#a3e635" data-x="s_acc" data-v="${esc(x.name)}">✓ Kabul</span><span class="xl" style="color:#f87171" data-x="s_rej" data-v="${esc(x.name)}">✖ Reddet</span>`)).join("") : `<div class="xs">Bekleyen istek yok.</div>`) +
     `<div class="xs" style="margin:10px 0 4px">Gönderdiklerin</div>` +
-    (s.length ? s.map(x => row(x, `<span class="xs">⏳ bekliyor</span><span class="xl" style="color:#f87171" data-x="s_can" data-v="${esc(x.name)}">geri çek</span>`)).join("") : `<div class="xs">Bekleyen gönderdiğin istek yok.</div>`);
+    (s.length ? s.map(x => row(x, `<span class="xs">… bekliyor</span><span class="xl" style="color:#f87171" data-x="s_can" data-v="${esc(x.name)}">geri çek</span>`)).join("") : `<div class="xs">Bekleyen gönderdiğin istek yok.</div>`);
 }
 function xSeUI() {
   document.getElementById("x-sb").innerHTML = `<div style="display:flex;gap:6px"><input id="x-q" class="xi" placeholder="Oyuncu kodu (#1234567) veya kullanıcı adı" maxlength="40" autocomplete="off" autocapitalize="none"><button class="btn-modal" data-x="s_find">Ara</button></div><div id="x-sr" style="margin-top:8px"></div>`;
@@ -1579,52 +1587,53 @@ async function xFind(msg) {
   try {
     const j = await xApi({ a: "fsearch", tok: TOK(), q }), el = document.getElementById("x-sr"); xMsg(msg || "", 1);
     el.innerHTML = j.users.length ? j.users.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${esc(u.name)}</b>` + ({
-      friend: `<span class="xs">✔ Arkadaşsınız</span>`, sent: `<span class="xs">⏳ İstek gönderildi</span>`,
-      incoming: `<span class="xl" style="color:#a3e635" data-x="s_acc" data-v="${esc(u.name)}">✅ Kabul et</span>`,
-      none: `<button class="btn-modal" style="padding:5px 10px" data-x="s_req" data-v="${esc(u.name)}">➕ İstek At</button>`
+      friend: `<span class="xs">✔ Arkadaşsınız</span>`, sent: `<span class="xs">… İstek gönderildi</span>`,
+      incoming: `<span class="xl" style="color:#a3e635" data-x="s_acc" data-v="${esc(u.name)}">✓ Kabul et</span>`,
+      none: `<button class="btn-modal" style="padding:5px 10px" data-x="s_req" data-v="${esc(u.name)}">+ İstek At</button>`
     })[u.status] + `</div>`).join("") : `<div class="xs">Sonuç yok.</div>`;
   } catch (e) { xMsg(e.message); }
 }
 function xChatUI(name) {
   SO.chat = name; xMsg("");
-  document.getElementById("x-sb").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="xl" style="margin:0" data-x="s_back">← Geri</span><b>💬 ${esc(name)}</b><span></span></div><div id="x-ml" class="xm">Yükleniyor…</div><div style="display:flex;gap:6px;margin-top:6px"><input id="x-mi" class="xi" placeholder="Mesaj yaz…" maxlength="300" autocomplete="off"><button class="btn-modal" data-x="s_send">Gönder</button></div>`;
+  document.getElementById("x-sb").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="xl" style="margin:0" data-x="s_back">← Geri</span><b>✉︎ ${esc(name)}</b><span></span></div><div id="x-ml" class="xm">Yükleniyor…</div><div style="display:flex;gap:6px;margin-top:6px"><input id="x-mi" class="xi" placeholder="Mesaj yaz…" maxlength="300" autocomplete="off"><button class="btn-modal" data-x="s_send">Gönder</button></div>`;
   xChatLoad();
 }
 async function xChatLoad() {
   const el = document.getElementById("x-ml"); if (!el || !SO.chat) return;
   try {
     const j = await xApi({ a: "mread", tok: TOK(), with: SO.chat }), me = localStorage.getItem("bos_user"), end = !el.dataset.k || el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-    el.innerHTML = j.msgs.length ? j.msgs.map(m => `<div class="${m.n === me ? "me" : "th"}">${esc(m.m)}<small class="xs">${new Date(m.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<span class="xs">Henüz mesaj yok. İlk mesajı sen yaz 👋</span>`;
+    el.innerHTML = j.msgs.length ? j.msgs.map(m => `<div class="${m.n === me ? "me" : "th"}">${esc(m.m)}<small class="xs">${new Date(m.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") : `<span class="xs">Henüz mesaj yok. İlk mesajı sen yaz </span>`;
     el.dataset.k = 1; if (end) el.scrollTop = el.scrollHeight;
   } catch (e) { xMsg(e.message); }
 }
-const xJL = (j, n) => ({ open: "🟢 Herkese açık", invite: "✉️ Yalnızca davetle", closed: "⛔ Katılım kapalı", min: "🏆 Min " + n + " kupa" })[j] || "🟢 Herkese açık";
+const xJL = (j, n) => ({ open: "● Herkese açık", invite: "✉︎ Yalnızca davetle", closed: "× Katılım kapalı", min: "★ Min " + n + " kupa" })[j] || "● Herkese açık";
 function xCSet(m) { // kulüp ayarları (yalnızca operatörler)
   SO.pp = m.pp;
-  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span> <b>⚙️ Kulüp Ayarları</b><div class="xs" style="margin-top:8px">Kulüp adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Kulüp fotoğrafı: <span id="x-cpv">${xAv(m.pp, 28)}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><button class="btn-modal" style="padding:4px 8px" data-x="a_gal" data-v="c">🖼️ Galeriden seç</button><input type="file" id="x-file-c" accept="image/*" style="display:none">` +
+  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span> <b>⚙︎ Kulüp Ayarları</b><div class="xs" style="margin-top:8px">Kulüp adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Kulüp fotoğrafı: <span id="x-cpv">${xAv(m.pp, 28)}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><button class="btn-modal" style="padding:4px 8px" data-x="a_gal" data-v="c">▣ Galeriden seç</button><input type="file" id="x-file-c" accept="image/*" style="display:none">` +
     m.cavs.map(e => `<button class="btn-modal secondary" style="padding:4px 8px;font-size:18px;${e === m.pp ? "outline:2px solid #a3e635" : ""}" data-x="s_cpp" data-v="${e}">${e}</button>`).join("") +
     `</div><div class="xs" style="margin-top:6px">Katılım</div><select id="x-cs-j" class="xi" style="width:100%">` + ["open", "invite", "closed", "min"].map(j => `<option value="${j}"${j === m.join ? " selected" : ""}>${xJL(j, "…")}</option>`).join("") +
-    `</select><div class="xs" style="margin-top:6px">Minimum kupa (kupa = açtığın kalıcı başarı sayısı; "Min kupa" seçiliyse geçerli)</div><input id="x-cs-m" class="xi" style="width:100%" type="number" min="0" max="999" value="${m.min}"><div class="modal-buttons"><button class="btn-modal" data-x="s_csave">💾 Kaydet</button></div>` +
-    `<div class="xs" style="margin-top:10px">✉️ Davet gönder (oyuncu kodu veya kullanıcı adı) — davetli kulüplere yalnızca davetle girilir</div><div style="display:flex;gap:6px"><input id="x-cs-i" class="xi" placeholder="#1234567 veya isim" maxlength="40" autocomplete="off"><button class="btn-modal" data-x="s_cinv">Davet Et</button></div>`;
+    `</select><div class="xs" style="margin-top:6px">Minimum kupa (kupa = açtığın kalıcı başarı sayısı; "Min kupa" seçiliyse geçerli)</div><input id="x-cs-m" class="xi" style="width:100%" type="number" min="0" max="999" value="${m.min}"><div class="modal-buttons"><button class="btn-modal" data-x="s_csave">▤ Kaydet</button></div>` +
+    `<div class="xs" style="margin-top:10px">✉︎ Davet gönder (oyuncu kodu veya kullanıcı adı) — davetli kulüplere yalnızca davetle girilir</div><div style="display:flex;gap:6px"><input id="x-cs-i" class="xi" placeholder="#1234567 veya isim" maxlength="40" autocomplete="off"><button class="btn-modal" data-x="s_cinv">Davet Et</button></div>`;
 }
 async function xClub(poll) {
   if (poll && SO.cv === "set") return; // ayar formu yazılırken yenileme
-  const sb = document.getElementById("x-sb"), m = (await xApi({ a: "cmine", tok: TOK() })).club;
+  const sb = document.getElementById("x-sb"), mr = await xApi({ a: "cmine", tok: TOK() }), m = mr.club;
+  if (mr.dissolved) { SO.cv = "mine"; xMsg("Kulübün hesap çiftliği şüphesiyle kapatıldı, üyeler çıkarıldı"); }
   if (m && SO.cv === "set" && m.mineOp) return xCSet(m);
   if (m && SO.cv !== "rank") {
-    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${xAv(m.pp, 24)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "#a3e635" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">💵 Para ${xMon(m.cash)} · 🏠 Mülk ${xMon(m.prop)} · 📈 Diğer varlık ${xMon(m.other)} · 💳 Borç −$${fmt(m.debt)}</div><div class="xs">Kulüp puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
-      m.members.map(x => { const n = esc(x.name), badge = x.owner ? "👑 " : x.op ? "🛠️ " : x.sen ? "⭐ " : "", role = x.owner ? "Kurucu" : x.op ? "Operatör" : x.sen ? "Kıdemli üye" : "Üye";
+    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${xAv(m.pp, 24)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "#a3e635" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">Para ${xMon(m.cash)} · Mülk ${xMon(m.prop)} · Diğer varlık ${xMon(m.other)} · Borç −$${fmt(m.debt)}</div><div class="xs">Kulüp puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
+      m.members.map(x => { const n = esc(x.name), badge = x.owner ? "♛︎ " : x.op ? "⚒︎ " : x.sen ? "☆ " : "", role = x.owner ? "Kurucu" : x.op ? "Operatör" : x.sen ? "Kıdemli üye" : "Üye";
         const ctl = (m.mineOwner && !x.owner ? `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.op ? "member" : "op"}">${x.op ? "−operatör" : "+operatör"}</span>` + (x.op ? "" : `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.sen ? "member" : "sen"}">${x.sen ? "−kıdemli" : "+kıdemli"}</span>`) : "") + (m.mineOp && !x.owner && (m.mineOwner || !x.op) ? `<span class="xl" style="color:#f87171;margin:0 0 0 6px" data-x="s_ckick" data-v="${n}">at</span>` : "");
-        return `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${badge}${x.online ? "🟢" : "⚫"} ${xAv(x.av)} ${n}</b><br><span class="xs">${role} · 💵 ${xMon(x.cash)} · 🏠 ${xMon(x.prop)} · 💳 −$${fmt(x.debt)}</span><br>${ctl}</span><span style="text-align:right;color:#a3e635">${xMon(x.nw)}</span></div>`; }).join("") +
-      `</div><div class="modal-buttons"><button class="btn-modal secondary" data-x="s_cv" data-v="rank">🏆 Sıralama</button>${m.mineOp ? `<button class="btn-modal secondary" data-x="s_cv" data-v="set">⚙️ Ayarlar</button>` : ""}<button class="btn-modal finish" data-x="s_cleave">🚪 Ayrıl</button></div>`;
+        return `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${badge}${x.online ? DOT1 : DOT0} ${xAv(x.av)} ${n}</b><br><span class="xs">${role} · Para ${xMon(x.cash)} · Mülk ${xMon(x.prop)} · Borç −$${fmt(x.debt)}</span><br>${ctl}</span><span style="text-align:right;color:#a3e635">${xMon(x.nw)}</span></div>`; }).join("") +
+      `</div><div class="modal-buttons"><button class="btn-modal secondary" data-x="s_cv" data-v="rank">★ Sıralama</button>${m.mineOp ? `<button class="btn-modal secondary" data-x="s_cv" data-v="set">⚙︎ Ayarlar</button>` : ""}<button class="btn-modal finish" data-x="s_cleave">⇦ Ayrıl</button></div>`;
     return;
   }
   if (poll && document.activeElement && document.activeElement.id === "x-cn") return; // yazarken yenileme
   const j = await xApi({ a: "clist", tok: TOK() }), typed = (document.getElementById("x-cn") || {}).value || "";
-  sb.innerHTML = (m ? `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span>` : `<div class="xs" style="margin-bottom:4px">Henüz kulübün yok. Kendi kulübünü kur ya da aşağıdan birine katıl (en fazla 20 kişi).</div><div style="display:flex;gap:6px"><input id="x-cn" class="xi" placeholder="Yeni kulüp ismi (3-20)" maxlength="20" autocomplete="off" value="${esc(typed)}"><button class="btn-modal" data-x="s_cmk">Kur</button></div>`) +
-    (!m && j.invites.length ? `<div class="xs" style="margin:10px 0 4px;color:#facc15">✉️ Davetlerin</div>` + j.invites.map(c => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${xAv(c.pp)} ${esc(c.name)}</b><span class="xl" style="color:#a3e635" data-x="s_cjoin" data-v="${c.id}">✅ katıl</span></div>`).join("") : "") +
-    `<div class="xs" style="margin:10px 0 4px">🏆 Kulüp Sıralaması · puan = üyelerin (para + mülk − borç) toplamı</div>` +
-    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:#102010;" : ""}"><span><b>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${xAv(c.pp)} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:#a3e635">${xMon(c.total)}${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz kulüp yok. İlk kulübü sen kur!</div>`);
+  sb.innerHTML = (m ? `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span>` : `<div class="xs" style="margin-bottom:4px">Henüz kulübün yok. Kulüp kurma ücreti $2,500 (bakiyenden düşer). Kendi kulübünü kur ya da aşağıdan birine katıl (en fazla 20 kişi).</div><div style="display:flex;gap:6px"><input id="x-cn" class="xi" placeholder="Yeni kulüp ismi (3-20)" maxlength="20" autocomplete="off" value="${esc(typed)}"><button class="btn-modal" data-x="s_cmk">Kur</button></div>`) +
+    (!m && j.invites.length ? `<div class="xs" style="margin:10px 0 4px;color:#facc15">✉︎ Davetlerin</div>` + j.invites.map(c => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${xAv(c.pp)} ${esc(c.name)}</b><span class="xl" style="color:#a3e635" data-x="s_cjoin" data-v="${c.id}">✓ katıl</span></div>`).join("") : "") +
+    `<div class="xs" style="margin:10px 0 4px">★ Kulüp Sıralaması · puan = üyelerin (para + mülk − borç) toplamı</div>` +
+    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:#102010;" : ""}"><span><b>${(i + 1) + "."} ${xAv(c.pp)} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:#a3e635">${xMon(c.total)}${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz kulüp yok. İlk kulübü sen kur!</div>`);
 }
 function xSoc(k, v) { // "s_" ile başlayan tüm sosyal butonlar
   if (k.slice(0, 2) !== "s_") return false;
@@ -1633,20 +1642,20 @@ function xSoc(k, v) { // "s_" ile başlayan tüm sosyal butonlar
   else if (k === "s_chat") xChatUI(v);
   else if (k === "s_back") { SO.chat = null; xSoR(); }
   else if (k === "s_del") { if (confirm(v + " arkadaşlıktan çıkarılsın?")) go(xApi({ a: "delf", tok, name: v }), "Arkadaşlıktan çıkarıldı"); }
-  else if (k === "s_acc") go(xApi({ a: "facc", tok, name: v }), "✅ Artık arkadaşsınız", () => SO.tab === "se" ? xFind() : xSoR());
+  else if (k === "s_acc") go(xApi({ a: "facc", tok, name: v }), "✓ Artık arkadaşsınız", () => SO.tab === "se" ? xFind() : xSoR());
   else if (k === "s_rej" || k === "s_can") go(xApi({ a: "frej", tok, name: v, kind: k === "s_can" ? "out" : "in" }));
   else if (k === "s_find") xFind();
-  else if (k === "s_req") go(xApi({ a: "freq", tok, q: v }), 0, j => xFind(j.status === "friend" ? "✅ " + j.name + " ile arkadaş oldunuz" : "📨 " + j.name + " kişisine istek gönderildi"));
+  else if (k === "s_req") go(xApi({ a: "freq", tok, q: v }), 0, j => xFind(j.status === "friend" ? "✓ " + j.name + " ile arkadaş oldunuz" : "✉︎ " + j.name + " kişisine istek gönderildi"));
   else if (k === "s_send") { const i = document.getElementById("x-mi"), t = i && i.value.trim(); if (t) { i.value = ""; xApi({ a: "msend", tok, to: SO.chat, text: t }).then(xChatLoad).catch(e => xMsg(e.message)); } }
   else if (k === "s_cv") { SO.cv = v; xSoR(); }
-  else if (k === "s_cmk") { const n = document.getElementById("x-cn"); go(xApi({ a: "cmk", tok, name: n ? n.value.trim() : "" }), "🛡️ Kulüp kuruldu", () => { SO.cv = "mine"; xSoR(); }); }
+  else if (k === "s_cmk") { const n = document.getElementById("x-cn"); if (!gameStarted) return xMsg("Kulüp kurmak için önce oyunu başlat"); if (balance < 2500) return xMsg("Kulüp kurmak için $2,500 gerekir"); go(xApi({ a: "cmk", tok, name: n ? n.value.trim() : "", cash: balance }), 0, j => { balance -= j.cost; updateUI(); saveGame(); xMsg("Kulüp kuruldu (−$2,500)", 1); SO.cv = "mine"; xSoR(); }); }
   else if (k === "s_cjoin") go(xApi({ a: "cjoin", tok, id: v }), "Kulübe katıldın", () => { SO.cv = "mine"; xSoR(); });
   else if (k === "s_cleave") { if (confirm("Kulüpten ayrılmak istiyor musun?")) go(xApi({ a: "cleave", tok }), "Kulüpten ayrıldın", () => { SO.cv = "rank"; xSoR(); }); }
   else if (k === "s_ckick") { if (confirm(v + " kulüpten atılsın?")) go(xApi({ a: "ckick", tok, name: v }), "Üye atıldı"); }
   else if (k === "s_role") { const i = v.lastIndexOf("|"); go(xApi({ a: "crole", tok, name: v.slice(0, i), role: v.slice(i + 1) }), "Rol güncellendi"); }
   else if (k === "s_cpp") { SO.pp = v; document.querySelectorAll("[data-x=s_cpp]").forEach(b => b.style.outline = b.dataset.v === v ? "2px solid #a3e635" : "none"); }
-  else if (k === "s_csave") go(xApi({ a: "cset", tok, name: $v("x-cs-n"), desc: $v("x-cs-d"), pp: SO.pp, join: document.getElementById("x-cs-j").value, min: $v("x-cs-m") }), "💾 Kulüp ayarları kaydedildi", () => { SO.cv = "mine"; xSoR(); setTimeout(() => xMsg("💾 Kulüp ayarları kaydedildi", 1), 400); });
-  else if (k === "s_cinv") go(xApi({ a: "cinv", tok, q: $v("x-cs-i") }), 0, j => { xMsg("✉️ " + j.name + " davet edildi", 1); document.getElementById("x-cs-i").value = ""; });
+  else if (k === "s_csave") go(xApi({ a: "cset", tok, name: $v("x-cs-n"), desc: $v("x-cs-d"), pp: SO.pp, join: document.getElementById("x-cs-j").value, min: $v("x-cs-m") }), "▤ Kulüp ayarları kaydedildi", () => { SO.cv = "mine"; xSoR(); setTimeout(() => xMsg("▤ Kulüp ayarları kaydedildi", 1), 400); });
+  else if (k === "s_cinv") go(xApi({ a: "cinv", tok, q: $v("x-cs-i") }), 0, j => { xMsg("✉︎ " + j.name + " davet edildi", 1); document.getElementById("x-cs-i").value = ""; });
   return true;
 }
 document.addEventListener("keydown", e => { // Enter ile gönder / ara / kur
@@ -1666,62 +1675,77 @@ async function xMe() {
   } catch (e) { }
 }
 function xAvPick() {
-  xTop("x-avm", `<h2>🖼️ Profil Fotoğrafı Seç</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="modal-buttons"><button class="btn-modal" data-x="a_gal" data-v="u">🖼️ Galeriden seç</button></div><input type="file" id="x-file-u" accept="image/*" style="display:none"><div class="xs" style="margin-top:6px">…ya da bir emoji seç:</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0">` + (ME.avs || []).map(e => `<button class="btn-modal secondary" style="font-size:26px;padding:8px;${e === ME.av ? "outline:2px solid #a3e635" : ""}" data-x="a_av" data-v="${e}">${e}</button>`).join("") + `</div>`);
+  xTop("x-avm", `<h2>▣ Profil Fotoğrafı Seç</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="modal-buttons"><button class="btn-modal" data-x="a_gal" data-v="u">▣ Galeriden seç</button></div><input type="file" id="x-file-u" accept="image/*" style="display:none"><div class="xs" style="margin-top:6px">…ya da bir emoji seç:</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0">` + (ME.avs || []).map(e => `<button class="btn-modal secondary" style="font-size:26px;padding:8px;${e === ME.av ? "outline:2px solid #a3e635" : ""}" data-x="a_av" data-v="${e}">${e}</button>`).join("") + `</div>`);
 }
 function xAcct(msg, good) {
   if (!TOK()) { document.getElementById("x-auth").style.display = "flex"; return; }
   const c = ME.renameCost || 5000, cs = "$" + fmt(c).replace(".00", "");
-  xTop("x-acm", `<h2>⚙️ Hesap Ayarları</h2><div style="text-align:center;font-size:46px">${ME.av ? xAv(ME.av, 64) : "👤"}</div><div style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:4px">${esc(localStorage.getItem("bos_user") || "")}</div><div class="xam" style="min-height:14px;font-size:11px;text-align:center"></div>
-    <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_avp">🖼️ Profil Fotoğrafı Değiştir</button></div>
-    <div class="xs" style="margin-top:12px;text-align:left">✏️ Kullanıcı adı değiştir — ücret: <b style="color:#facc15">${cs}</b> (oyun bakiyenden düşer)</div>
+  xTop("x-acm", `<h2>⚙︎ Hesap Ayarları</h2><div style="text-align:center;font-size:46px">${ME.av ? xAv(ME.av, 64) : "☻"}</div><div style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:4px">${esc(localStorage.getItem("bos_user") || "")}</div><div class="xam" style="min-height:14px;font-size:11px;text-align:center"></div>
+    <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_out">Çıkış Yap</button></div>
+    <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_avp">▣ Profil Fotoğrafı Değiştir</button></div>
+    <div class="xs" style="margin-top:12px;text-align:left">✎︎ Kullanıcı adı değiştir — ücret: <b style="color:#facc15">${cs}</b> (oyun bakiyenden düşer)</div>
     <div style="display:flex;gap:6px;margin-top:4px"><input id="x-rn" class="xi" placeholder="Yeni kullanıcı adı (2-16)" maxlength="16" autocomplete="off"><button class="btn-modal" data-x="a_ren">Değiştir</button></div>
-    <div class="modal-buttons" style="margin-top:14px"><button class="btn-modal finish" data-x="a_delshow">🗑️ Hesabı Kalıcı Sil</button></div>
-    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">⚠️ Hesabın, kayıtların, arkadaşlıkların ve kulüp üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
+    <div class="modal-buttons" style="margin-top:14px"><button class="btn-modal finish" data-x="a_delshow">✕ Hesabı Kalıcı Sil</button></div>
+    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">! Hesabın, kayıtların, arkadaşlıkların ve kulüp üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
   xAcMsg(msg, good);
 }
 const xAv = (v, z) => { v = v || ""; z = z || 20; return v.slice(0, 4) === "img:" ? `<img src="${API_BASE}/api/scores?ph=${esc(v.slice(4))}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">` : esc(v); };
 const xTm = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-let AD = { tab: "u", sel: new Set(), amt: 5000 };
+let AD = { tab: "u", sel: new Set() };
+const GIFTS = [1000, 2500, 3000, 5000, 7500, 10000, 12500, 15000], dtv = id => { const e = document.getElementById(id); return e && e.value ? new Date(e.value).getTime() : 0; };
+const gsel = (id, d) => `<select id="${id}" class="xi" style="width:100%">` + GIFTS.map(v => `<option value="${v}"${v === d ? " selected" : ""}>$${fmt(v).replace(".00", "")}</option>`).join("") + `</select>`;
+const xTd = t => t ? xTm(t) : "-";
 function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılıp küçültülür
   if (!file) return; const r = new FileReader();
   r.onload = () => { const im = new Image(); im.onload = () => {
     const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(im.width, im.height); c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 128, 128);
     xApi({ a: kind === "club" ? "cph" : "setph", tok: TOK(), img: c.toDataURL("image/jpeg", .75) }).then(j => {
-      if (kind === "club") { SO.pp = j.pp; const e = document.getElementById("x-cpv"); if (e) e.innerHTML = xAv(j.pp, 28); xMsg("🖼️ Kulüp fotoğrafı güncellendi", 1); }
-      else { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; xAcct("🖼️ Profil fotoğrafı güncellendi", 1); }
+      if (kind === "club") { SO.pp = j.pp; const e = document.getElementById("x-cpv"); if (e) e.innerHTML = xAv(j.pp, 28); xMsg("▣ Kulüp fotoğrafı güncellendi", 1); }
+      else { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; xAcct("▣ Profil fotoğrafı güncellendi", 1); }
     }).catch(e => kind === "club" ? xMsg(e.message) : xAcMsg(e.message)); }; im.onerror = () => xAcMsg("Fotoğraf okunamadı"); im.src = r.result; };
   r.readAsDataURL(file);
 }
 const xAdR = () => {
   const q = ((document.getElementById("x-adq") || {}).value || "").trim().toLowerCase(), el = document.getElementById("x-adl"); if (!el) return;
   const l = ADM.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q)); AD.list = l;
-  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? "🟢" : "⚫"} ${xAv(u.av)} ${esc(u.name)}${u.admin ? " 👑" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span></span>${u.admin ? "" : `<span class="xl" style="color:#f87171" data-x="a_adel" data-v="${esc(u.email)}">🗑️ Sil</span>`}</div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
+  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? DOT1 : DOT0} ${xAv(u.av)} ${esc(u.name)}${u.admin ? " ♛︎" : ""}${u.banned ? " <span style=\"color:#f87171\">[BAN]</span>" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span></span>${u.admin ? "" : `<span class="xl" style="color:#f87171" data-x="a_adel" data-v="${esc(u.email)}">✕ Sil</span>`}</div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
-  document.getElementById("x-adt").innerHTML = [["u", "👥 Oyuncular"], ["an", "📢 Duyuru"], ["dm", "✉️ Mesaj"], ["gf", "🎁 Hediye"], ["in", "📥 Gelen"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   const el = document.getElementById("x-adb2"), n = AD.sel.size,
-    sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — 👥 Oyuncular sekmesinde kutucukları işaretle.</div>`,
+    sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — ☺︎ Oyuncular sekmesinde kutucukları işaretle.</div>`,
     ta = (id, ph) => `<textarea id="${id}" class="xi" rows="4" maxlength="500" style="width:100%" placeholder="${ph}"></textarea>`;
   if (AD.tab === "u") { el.innerHTML = `<input id="x-adq" class="xi" style="width:100%" placeholder="İsim veya gmail ara…" autocomplete="off"><div class="xs" id="x-adc" style="margin:6px 0"></div><div class="xs"><span class="xl" style="margin:0" data-x="a_selall">☑ Listelenenleri seç</span><span class="xl" data-x="a_selnone">☐ Temizle</span></div><div class="modal-list" id="x-adl" style="max-height:260px;text-align:left"></div>`; xAdR(); }
-  else if (AD.tab === "an") el.innerHTML = `<div class="xs" style="margin-bottom:6px">Tüm oyuncuların 📢 kutusuna düşer (ör. "Gizlilik Güncellemesi", "Yeni kampanya").</div><input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Duyuru metni") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_ansend">📢 Herkese Gönder</button></div>`;
-  else if (AD.tab === "dm") el.innerHTML = sel + `<input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Mesaj (ör. Hile yaptığınız için hesabınız silinecek)") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_dmsend">✉️ Seçililere Gönder</button></div>`;
-  else if (AD.tab === "gf") el.innerHTML = sel + `<div class="modal-buttons">` + [3000, 5000, 10000].map(v => `<button class="btn-modal ${AD.amt === v ? "" : "secondary"}" data-x="a_amt" data-v="${v}">+$${fmt(v).replace(".00", "")}</button>`).join("") + `</div><input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)"><div class="modal-buttons"><button class="btn-modal" data-x="a_gfsend">🎁 +$${fmt(AD.amt).replace(".00", "")} Gönder</button></div>`;
-  else { el.innerHTML = `<div class="xs">Yükleniyor…</div>`; xApi({ a: "ainbox", tok: TOK() }).then(j => el.innerHTML = j.msgs.length ? j.msgs.map(m => `<div class="xr"><b>${esc(m.name)}</b> <span class="xs">${esc(m.email)} · ${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0">${esc(m.body)}</div><span class="xl" style="margin:0" data-x="a_reply" data-v="${esc(m.email)}">↩️ Yanıtla</span></div>`).join("") : `<div class="xs">Oyunculardan mesaj yok.</div>`).catch(e => el.innerHTML = esc(e.message)); }
+  else if (AD.tab === "an") el.innerHTML = `<div class="xs" style="margin-bottom:6px">Tüm oyuncuların ✉︎ kutusuna düşer (ör. "Gizlilik Güncellemesi", "Yeni kampanya").</div><input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Duyuru metni") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_ansend">✉︎ Herkese Gönder</button></div>`;
+  else if (AD.tab === "dm") el.innerHTML = sel + `<input id="x-mt" class="xi" style="width:100%;margin-bottom:6px" maxlength="60" placeholder="Başlık">` + ta("x-mb", "Mesaj (ör. Hile yaptığınız için hesabınız silinecek)") + `<div class="modal-buttons"><button class="btn-modal" data-x="a_dmsend">✉︎ Seçililere Gönder</button></div>`;
+  else if (AD.tab === "gf") el.innerHTML = sel + `<div class="xs">Miktar</div>` + gsel("x-ga", 5000) + `<input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)"><div class="modal-buttons"><button class="btn-modal" data-x="a_gfsend">Seçililere Hediye Gönder</button></div>`;
+  else if (AD.tab === "cp") {
+    const row = (id, lab, on) => `<div style="margin-top:8px"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="${id}-on"${on ? " checked" : ""}> ${lab}</label><input type="datetime-local" id="${id}" class="xi" style="width:100%;margin-top:3px"></div>`;
+    el.innerHTML = `<div class="xs" style="margin-bottom:6px">Herkes için tarihli hediye: seçtiğin kurallara uyan her oyuncu kutusundan bir kez alabilir.</div><div class="xs">Miktar</div>` + gsel("x-ga", 5000) + `<input id="x-mb" class="xi" style="width:100%;margin-top:6px" maxlength="120" placeholder="Not (isteğe bağlı)">` +
+      row("x-gs", "Başlangıç tarihi (bu tarihten önce alınamaz)", 0) + row("x-ge", "Bitiş tarihi (bu tarihten sonra alınamaz)", 1) + row("x-gr", "En geç bu tarihte kayıt olanlar alabilir", 0) +
+      `<div class="modal-buttons"><button class="btn-modal" data-x="a_cpsend">Kampanyayı Başlat</button></div><div class="xs" style="margin:10px 0 4px">Kampanyalar</div><div id="x-cpl" class="modal-list" style="max-height:200px">Yükleniyor…</div>`;
+    xApi({ a: "agf", tok: TOK() }).then(j => { const e = document.getElementById("x-cpl"); if (e) e.innerHTML = j.camps.length ? j.camps.map(c => `<div class="xr"><b>+$${fmt(c.amt).replace(".00", "")}</b> <span class="xs">${c.n} kişi aldı</span><br><span class="xs">Başlangıç: ${xTd(c.start)} · Bitiş: ${xTd(c.until)} · Kayıt sınırı: ${xTd(c.reg)}</span>${c.note ? `<div class="xs">${esc(c.note)}</div>` : ""}<span class="xl" style="color:#f87171;margin:0" data-x="a_cpdel" data-v="${c.id}">Sil</span></div>`).join("") : `<div class="xs">Kampanya yok.</div>`; }).catch(() => { });
+  }
+  else if (AD.tab === "bn") {
+    el.innerHTML = `<div class="xs">Yükleniyor…</div>`;
+    xApi({ a: "abans", tok: TOK() }).then(j => el.innerHTML = `<div class="xs" style="margin-bottom:6px">Otomatik hile koruması: ${j.bans.length} yasaklı hesap. Yanlış alarm ise banı kaldırabilirsin.</div>` + (j.bans.map(m => `<div class="xr"><b>${esc(m.name)}</b> <span class="xs">${esc(m.email)} · ${xTm(m.t)}</span><div class="xs" style="color:#f87171;margin:2px 0">${esc(m.reason)}</div><span class="xl" style="color:#a3e635;margin:0" data-x="a_unban" data-v="${esc(m.email)}">Banı Kaldır</span></div>`).join("") || `<div class="xs">Yasaklı hesap yok.</div>`)).catch(e => el.innerHTML = esc(e.message));
+  }
+  else { el.innerHTML = `<div class="xs">Yükleniyor…</div>`; xApi({ a: "ainbox", tok: TOK() }).then(j => el.innerHTML = j.msgs.length ? j.msgs.map(m => `<div class="xr"><b>${esc(m.name)}</b> <span class="xs">${esc(m.email)} · ${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0">${esc(m.body)}</div><span class="xl" style="margin:0" data-x="a_reply" data-v="${esc(m.email)}">↩︎ Yanıtla</span></div>`).join("") : `<div class="xs">Oyunculardan mesaj yok.</div>`).catch(e => el.innerHTML = esc(e.message)); }
 }
 async function xAdm() {
-  xTop("x-adm", `<h2 style="color:#facc15">👑 Admin Paneli</h2><div class="xt" id="x-adt"></div><div class="xam" style="min-height:14px;font-size:11px;margin:4px 0"></div><div id="x-adb2" style="text-align:left"></div>`);
+  xTop("x-adm", `<h2 style="color:#facc15">♛︎ Admin Paneli</h2><div class="xt" id="x-adt"></div><div class="xam" style="min-height:14px;font-size:11px;margin:4px 0"></div><div id="x-adb2" style="text-align:left"></div>`);
   xAdT();
   try { ADM = (await xApi({ a: "alist", tok: TOK() })).users; xAdR(); } catch (e) { xAcMsg(e.message); }
 }
 async function xInb() {
-  xTop("x-inbm", `<h2>📢 Duyurular & Gelen Kutusu</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="xs" style="text-align:left">✉️ Yöneticiye mesaj yaz</div><div style="display:flex;gap:6px"><input id="x-tm" class="xi" maxlength="300" placeholder="Mesajın… (dakikada en fazla 3)" autocomplete="off"><button class="btn-modal" data-x="i_send">Gönder</button></div><div class="modal-list" id="x-inl" style="max-height:300px;text-align:left;margin-top:8px">Yükleniyor…</div>`);
+  xTop("x-inbm", `<h2>✉︎ Duyurular & Gelen Kutusu</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="xs" style="text-align:left">✉︎ Yöneticiye mesaj yaz</div><div style="display:flex;gap:6px"><input id="x-tm" class="xi" maxlength="300" placeholder="Mesajın… (dakikada en fazla 3)" autocomplete="off"><button class="btn-modal" data-x="i_send">Gönder</button></div><div class="modal-list" id="x-inl" style="max-height:300px;text-align:left;margin-top:8px">Yükleniyor…</div>`);
   try {
     const j = await xApi({ a: "inbox", tok: TOK() }); xInbNote(0);
-    document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr" style="${m.isNew ? "background:#102010" : ""}"><b>${m.k === "ann" ? "📢" : m.k === "gift" ? "🎁" : "🛡️"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : `<span class="xl" style="color:#a3e635;margin:0" data-x="i_claim" data-v="${m.id}">🎁 +$${fmt(m.amt).replace(".00", "")} AL</span>`) : "") + (m.k !== "ann" && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
+    document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr" style="${m.isNew ? "background:#102010" : ""}"><b>${m.k === "ann" ? "✉︎" : m.k === "gift" ? "✦" : "◆"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : m.camp && m.state === "exp" ? `<span class="xs" style="color:#f87171">Süresi doldu (+$${fmt(m.amt).replace(".00", "")} alınamaz)</span>` : m.camp && m.state === "soon" ? `<span class="xs">+$${fmt(m.amt).replace(".00", "")} · Başlangıç: ${xTm(m.start)}</span>` : `<span class="xl" style="color:#a3e635;margin:0" data-x="i_claim" data-v="${m.id}">+$${fmt(m.amt).replace(".00", "")} AL</span>` + (m.camp && m.until ? `<span class="xs"> · Son: ${xTm(m.until)}</span>` : "")) : "") + (m.k !== "ann" && !m.camp && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
   } catch (e) { xAcMsg(e.message); }
 }
-function xInbNote(n) { const b = document.getElementById("x-inbb"); if (!b) return; b.textContent = "📢" + (n > 0 ? " " + n : ""); b.style.background = n > 0 ? "#dc2626" : ""; }
+function xInbNote(n) { const b = document.getElementById("x-inbb"); if (!b) return; b.textContent = "✉︎" + (n > 0 ? " " + n : ""); b.style.background = n > 0 ? "#dc2626" : ""; }
 function xAcc(k, v, t) {
   if (k.slice(0, 2) !== "a_" && k.slice(0, 2) !== "i_" && k !== "acct" && k !== "adm" && k !== "inb") return false;
   const tok = TOK(), clear = () => { [SAVE, XK, "bos_ts", "bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); };
@@ -1732,13 +1756,20 @@ function xAcc(k, v, t) {
   else if (k === "a_sel") { t.checked ? AD.sel.add(v) : AD.sel.delete(v); xAdR(); }
   else if (k === "a_selall") { (AD.list || []).forEach(u => AD.sel.add(u.email)); xAdR(); }
   else if (k === "a_selnone") { AD.sel.clear(); xAdT(); }
-  else if (k === "a_amt") { AD.amt = +v; xAdT(); }
   else if (k === "a_reply") { AD.sel = new Set([v]); AD.tab = "dm"; xAdT(); }
-  else if (k === "a_ansend") { if (confirm("Duyuru TÜM oyunculara gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "all", title: val("x-mt"), body: val("x-mb") }), () => "📢 Duyuru yayınlandı"); }
-  else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✅ " + j.n + " oyuncuya gönderildi");
-  else if (k === "a_gfsend") { if (confirm(AD.sel.size + " oyuncuya +$" + AD.amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt: AD.amt, body: val("x-mb") }), j => "🎁 " + j.n + " oyuncuya hediye gönderildi"); }
-  else if (k === "i_send") { const b = val("x-tm").trim(); if (b) xApi({ a: "tomsg", tok, body: b }).then(() => { document.getElementById("x-tm").value = ""; xAcMsg("✅ Mesajın yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
-  else if (k === "i_claim") { if (!gameStarted) return xAcMsg("Hediyeyi almak için önce oyunu başlat"); xApi({ a: "gclaim", tok, id: v }).then(j => { balance += j.amt; playSound("levelup"); updateUI(); saveGame(); xInb().then(() => xAcMsg("🎁 +$" + fmt(j.amt).replace(".00", "") + " bakiyene eklendi", 1)); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_ansend") { if (confirm("Duyuru TÜM oyunculara gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "all", title: val("x-mt"), body: val("x-mb") }), () => "✉︎ Duyuru yayınlandı"); }
+  else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✓ " + j.n + " oyuncuya gönderildi");
+  else if (k === "a_gfsend") { const amt = +val("x-ga"); if (confirm(AD.sel.size + " oyuncuya +$" + amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt, body: val("x-mb") }), j => j.n + " oyuncuya hediye gönderildi"); }
+  else if (k === "a_cpsend") {
+    const amt = +val("x-ga"), on = id => document.getElementById(id + "-on").checked, start = on("x-gs") ? dtv("x-gs") : 0, until = on("x-ge") ? dtv("x-ge") : 0, reg = on("x-gr") ? dtv("x-gr") : 0;
+    if (on("x-gs") && !start || on("x-ge") && !until || on("x-gr") && !reg) return xAcMsg("Seçtiğin tarih alanlarını doldur");
+    const sm = "+$" + amt + " | Başlangıç: " + (start ? xTm(start) : "hemen") + " | Bitiş: " + (until ? xTm(until) : "süresiz") + " | Kayıt sınırı: " + (reg ? xTm(reg) : "yok");
+    if (confirm("Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), () => "Kampanya başlatıldı"); setTimeout(xAdT, 600);
+  }
+  else if (k === "a_cpdel") { if (confirm("Kampanya silinsin mi?")) xApi({ a: "agfdel", tok, id: v }).then(() => xAdT()).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_unban") { if (confirm("Bu hesabın banı kaldırılsın mı?")) xApi({ a: "aunban", tok, email: v }).then(() => { xAdT(); xAcMsg("Ban kaldırıldı", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "i_send") { const b = val("x-tm").trim(); if (b) xApi({ a: "tomsg", tok, body: b }).then(() => { document.getElementById("x-tm").value = ""; xAcMsg("✓ Mesajın yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "i_claim") { if (!gameStarted) return xAcMsg("Hediyeyi almak için önce oyunu başlat"); xApi({ a: "gclaim", tok, id: v }).then(j => { balance += j.amt; playSound("levelup"); updateUI(); saveGame(); xInb().then(() => xAcMsg("✦ +$" + fmt(j.amt).replace(".00", "") + " bakiyene eklendi", 1)); }).catch(e => xAcMsg(e.message)); }
   else if (k === "i_del") xApi({ a: "idel", tok, id: v }).then(() => xInb()).catch(e => xAcMsg(e.message));
   else if (k === "a_avp") xAvPick();
   else if (k === "a_av") xApi({ a: "setav", tok, av: v }).then(j => { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; if (document.getElementById("x-acm") && document.getElementById("x-acm").style.display === "flex") xAcct("Profil fotoğrafı güncellendi", 1); }).catch(e => alert(e.message));
@@ -1746,18 +1777,19 @@ function xAcc(k, v, t) {
     const n = $v("x-rn"), c = ME.renameCost || 5000; if (!n) return xAcMsg("Yeni bir kullanıcı adı yaz");
     if (!gameStarted) return xAcMsg("Önce bir oyun başlat (ücret oyun bakiyenden düşer)");
     if (balance < c) return xAcMsg("Yetersiz bakiye");
-    xApi({ a: "rename", tok, name: n, cash: balance }).then(j => { balance -= j.cost; localStorage.setItem("bos_user", j.name); updateUI(); saveGame(); xPing(); xAcct("✅ Kullanıcı adın " + j.name + " oldu", 1); }).catch(e => xAcMsg(e.message));
+    xApi({ a: "rename", tok, name: n, cash: balance }).then(j => { balance -= j.cost; localStorage.setItem("bos_user", j.name); updateUI(); saveGame(); xPing(); xAcct("✓ Kullanıcı adın " + j.name + " oldu", 1); }).catch(e => xAcMsg(e.message));
   }
+  else if (k === "a_out") { if (confirm("Çıkış yapılsın mı? Hesabın silinmez. Kulüptesin ise bu cihazdan başka bir hesapla AYNI kulübe katılamazsın.")) { xApi({ a: "logout", tok }).catch(() => { }).then(() => { ["bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); location.reload(); }); } }
   else if (k === "a_delshow") document.getElementById("x-dz").style.display = "block";
   else if (k === "a_del") { if (confirm("Hesabın KALICI olarak silinecek. Emin misin?")) xApi({ a: "delme", tok, pw: document.getElementById("x-dp").value }).then(() => { clear(); alert("Hesabın silindi."); location.reload(); }).catch(e => xAcMsg(e.message)); }
-  else if (k === "a_adel") { const u = ADM.find(x => x.email === v); if (u && confirm(u.name + " (" + u.email + ") hesabı KALICI silinsin mi?")) xApi({ a: "adel", tok, email: v }).then(() => { ADM = ADM.filter(x => x.email !== v); AD.sel.delete(v); xAdR(); xAcMsg("🗑️ Hesap silindi", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_adel") { const u = ADM.find(x => x.email === v); if (u && confirm(u.name + " (" + u.email + ") hesabı KALICI silinsin mi?")) xApi({ a: "adel", tok, email: v }).then(() => { ADM = ADM.filter(x => x.email !== v); AD.sel.delete(v); xAdR(); xAcMsg("✕ Hesap silindi", 1); }).catch(e => xAcMsg(e.message)); }
   return true;
 }
 /* ---- MAX kaydırma: sola = max AL, sağa = max SAT ---- */
 function xFlash(kind, text) {
   const c = document.querySelector(".trade-card"); if (!c) return; const cls = kind === "buy" ? "fb" : kind === "sell" ? "fs" : "fe";
   c.classList.remove("fb", "fs", "fe"); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900);
-  const f = document.createElement("span"); f.className = "xfl"; f.style.color = kind === "buy" ? "#a3e635" : kind === "sell" ? "#f87171" : "#facc15"; f.textContent = (kind === "buy" ? "🟢 " : kind === "sell" ? "🔴 " : "⚠️ ") + text; c.appendChild(f); setTimeout(() => f.remove(), 1200);
+  const f = document.createElement("span"); f.className = "xfl"; f.style.color = kind === "buy" ? "#a3e635" : kind === "sell" ? "#f87171" : "#facc15"; f.textContent = (kind === "buy" ? "● " : kind === "sell" ? "● " : "! ") + text; c.appendChild(f); setTimeout(() => f.remove(), 1200);
 }
 function xMaxGo(type) {
   const a = getSelected(); if (!a) return; const o = a.owned, buy = type === "buy", inp = document.getElementById("trade-count");
