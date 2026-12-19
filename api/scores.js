@@ -1,318 +1,320 @@
-// Vercel Serverless Function: /api/scores[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)
-// GET = ilk 10 skor | POST {a:"..."} = hesap, bulut kayıt, canlı skor, arkadaşlık, mesaj, kulüp[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
-// Veritabanı: Upstash Redis (Vercel > Storage'dan bağlanır)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
+// Vercel Serverless Function: /api/scores
+// GET = ilk 10 skor | POST {a:"..."} = hesap, bulut kayıt, canlı skor, arkadaşlık, mesaj, kulüp
+// Veritabanı: Upstash Redis (Vercel > Storage'dan bağlanır)
 //
-// Bu sürümde arama kutusuna /admin=0 yazıldığında giriş yapan herkes kullanıcıları (gmail ile) görebilir.[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)
-const crypto = require("crypto");[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)
-const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)
-const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)
-const LB = "borsaos:lb2";[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)
-const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)
-const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)
-const MAX_FRIENDS = 30, MAX_CLUB = 20;[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)
-const norm = (s) => String(s || "").trim().toLowerCase();[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)
-const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString("hex");[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)
-const top = (a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push({ name: a[i], score: Number(a[i + 1]) }); return o; };[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)
-const jp = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };[span_28](start_span)[span_28](end_span)[span_29](start_span)[span_29](end_span)
-const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;[span_30](start_span)[span_30](end_span)[span_31](start_span)[span_31](end_span)
-const ent = (u) => u.name + "|" + u.email;                       // set içindeki kayıt biçimi: "isim|gmail[span_32](start_span)[span_33](start_span)"[span_32](end_span)[span_33](end_span)
-const split = (m) => { m = String(m); const i = m.indexOf("|"); return { name: m.slice(0, i), email: m.slice(i + 1) }; };[span_34](start_span)[span_34](end_span)[span_35](start_span)[span_35](end_span)
-const pick = (arr, name) => (arr || []).find((x) => x.startsWith(String(name) + "|"));[span_36](start_span)[span_36](end_span)[span_37](start_span)[span_37](end_span)
+// Opsiyonel ortam değişkeni:  ADMIN_EMAILS = "senin@gmail.com,baska@gmail.com"
+//   -> Sadece bu hesaplar arama kutusuna  /admin=0  yazınca tüm kullanıcıları (gmail ile) görür.
+const crypto = require("crypto");
+const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const LB = "borsaos:lb2";
+const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
+const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
+const MAX_FRIENDS = 30, MAX_CLUB = 20;
+const norm = (s) => String(s || "").trim().toLowerCase();
+const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString("hex");
+const top = (a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push({ name: a[i], score: Number(a[i + 1]) }); return o; };
+const jp = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
+const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+const ent = (u) => u.name + "|" + u.email;                       // set içindeki kayıt biçimi: "isim|gmail"
+const split = (m) => { m = String(m); const i = m.indexOf("|"); return { name: m.slice(0, i), email: m.slice(i + 1) }; };
+const pick = (arr, name) => (arr || []).find((x) => x.startsWith(String(name) + "|"));
 
-async function redis(cmds) {[span_38](start_span)[span_38](end_span)[span_39](start_span)[span_39](end_span)
-  const r = await fetch(U + "/pipeline", { method: "POST", headers: { Authorization: "Bearer " + T, "Content-Type": "application/json" }, body: JSON.stringify(cmds) });[span_40](start_span)[span_40](end_span)[span_41](start_span)[span_41](end_span)
-  return (await r.json()).map((x) => x.result);[span_42](start_span)[span_42](end_span)[span_43](start_span)[span_43](end_span)
+async function redis(cmds) {
+  const r = await fetch(U + "/pipeline", { method: "POST", headers: { Authorization: "Bearer " + T, "Content-Type": "application/json" }, body: JSON.stringify(cmds) });
+  return (await r.json()).map((x) => x.result);
 }
-async function mget(keys) { // 500'erli parçalarla MGET[span_44](start_span)[span_44](end_span)[span_45](start_span)[span_45](end_span)
-  const out = [];[span_46](start_span)[span_46](end_span)[span_47](start_span)[span_47](end_span)
-  for (let i = 0; i < keys.length; i += 500) { const [r] = await redis([["MGET", ...keys.slice(i, i + 500)]]); out.push(...(r || [])); }[span_48](start_span)[span_48](end_span)[span_49](start_span)[span_49](end_span)
-  return out;[span_50](start_span)[span_50](end_span)[span_51](start_span)[span_51](end_span)
+async function mget(keys) { // 500'erli parçalarla MGET
+  const out = [];
+  for (let i = 0; i < keys.length; i += 500) { const [r] = await redis([["MGET", ...keys.slice(i, i + 500)]]); out.push(...(r || [])); }
+  return out;
 }
-async function scanKeys(match, cap) { // küçük/orta ölçek için yeterli[span_52](start_span)[span_52](end_span)[span_53](start_span)[span_53](end_span)
-  let cur = "0", out = [], n = 0;[span_54](start_span)[span_54](end_span)[span_55](start_span)[span_55](end_span)
-  do {[span_56](start_span)[span_56](end_span)[span_57](start_span)[span_57](end_span)
-    const [r] = await redis([["SCAN", cur, "MATCH", match, "COUNT", 1000]]);[span_58](start_span)[span_58](end_span)[span_59](start_span)[span_59](end_span)
-    cur = String(r[0]); out.push(...r[1]);[span_60](start_span)[span_60](end_span)[span_61](start_span)[span_61](end_span)
-  } while (cur !== "0" && out.length < cap && ++n < 40);[span_62](start_span)[span_62](end_span)[span_63](start_span)[span_63](end_span)
-  return out.slice(0, cap);[span_64](start_span)[span_64](end_span)[span_65](start_span)[span_65](end_span)
+async function scanKeys(match, cap) { // küçük/orta ölçek için yeterli
+  let cur = "0", out = [], n = 0;
+  do {
+    const [r] = await redis([["SCAN", cur, "MATCH", match, "COUNT", 1000]]);
+    cur = String(r[0]); out.push(...r[1]);
+  } while (cur !== "0" && out.length < cap && ++n < 40);
+  return out.slice(0, cap);
 }
-async function session(tok) {[span_66](start_span)[span_66](end_span)[span_67](start_span)[span_67](end_span)
-  if (!/^[a-f0-9]{64}$/.test(tok || "")) return null;[span_68](start_span)[span_68](end_span)[span_69](start_span)[span_69](end_span)
-  const [v] = await redis([["GET", "t:" + tok]]);[span_70](start_span)[span_70](end_span)[span_71](start_span)[span_71](end_span)
-  if (!v) return null;[span_72](start_span)[span_72](end_span)[span_73](start_span)[span_73](end_span)
-  const i = v.indexOf("|"); // oturum kaydı "gmail|isim" biçiminde[span_74](start_span)[span_74](end_span)[span_75](start_span)[span_75](end_span)
-  return { email: v.slice(0, i), name: v.slice(i + 1) };[span_76](start_span)[span_76](end_span)[span_77](start_span)[span_77](end_span)
+async function session(tok) {
+  if (!/^[a-f0-9]{64}$/.test(tok || "")) return null;
+  const [v] = await redis([["GET", "t:" + tok]]);
+  if (!v) return null;
+  const i = v.indexOf("|"); // oturum kaydı "gmail|isim" biçiminde
+  return { email: v.slice(0, i), name: v.slice(i + 1) };
 }
-async function newToken(email, name) {[span_78](start_span)[span_78](end_span)[span_79](start_span)[span_79](end_span)
-  const tok = crypto.randomBytes(32).toString("hex");[span_80](start_span)[span_80](end_span)[span_81](start_span)[span_81](end_span)
-  await redis([["SET", "t:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün[span_82](start_span)[span_82](end_span)[span_83](start_span)[span_83](end_span)
-  return tok;[span_84](start_span)[span_84](end_span)[span_85](start_span)[span_85](end_span)
+async function newToken(email, name) {
+  const tok = crypto.randomBytes(32).toString("hex");
+  await redis([["SET", "t:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün
+  return tok;
 }
-async function cloud(email) {[span_86](start_span)[span_86](end_span)[span_87](start_span)[span_87](end_span)
-  const [s] = await redis([["GET", "s:" + email]]);[span_88](start_span)[span_88](end_span)[span_89](start_span)[span_89](end_span)
-  const j = jp(s); return j ? { state: j.state, ts: j.ts } : { state: null, ts: 0 };[span_90](start_span)[span_90](end_span)[span_91](start_span)[span_91](end_span)
+async function cloud(email) {
+  const [s] = await redis([["GET", "s:" + email]]);
+  const j = jp(s); return j ? { state: j.state, ts: j.ts } : { state: null, ts: 0 };
 }
 
-// ---- Oyuncu kodu: #12EK56P  (# + 7 karakter, I ve O yok) ----[span_92](start_span)[span_92](end_span)[span_93](start_span)[span_93](end_span)
-const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";[span_94](start_span)[span_94](end_span)[span_95](start_span)[span_95](end_span)
-const CODE_RE = /^#[A-HJ-NP-Z0-9]{7}$/;[span_96](start_span)[span_96](end_span)[span_97](start_span)[span_97](end_span)
-const normCode = (c) => { c = String(c || "").toUpperCase().replace(/^#/, "").replace(/O/g, "0").replace(/I/g, "1").replace(/[^A-Z0-9]/g, ""); return c.length === 7 ? "#" + c : null; };[span_98](start_span)[span_98](end_span)[span_99](start_span)[span_99](end_span)
-async function myCode(s) {[span_100](start_span)[span_100](end_span)[span_101](start_span)[span_101](end_span)
-  const [k] = await redis([["GET", "k:" + s.email]]);[span_102](start_span)[span_102](end_span)[span_103](start_span)[span_103](end_span)
-  if (k && CODE_RE.test(k)) return k;               // eski ABC-123 kodlar yeni biçime çevrilir[span_104](start_span)[span_104](end_span)[span_105](start_span)[span_105](end_span)
-  for (let i = 0; i < 10; i++) {[span_106](start_span)[span_106](end_span)[span_107](start_span)[span_107](end_span)
-    let c = "#"; for (let j = 0; j < 7; j++) c += CH[crypto.randomInt(CH.length)];[span_108](start_span)[span_108](end_span)[span_109](start_span)[span_109](end_span)
-    const [ok] = await redis([["SET", "c:" + c, ent(s), "NX"]]);[span_110](start_span)[span_110](end_span)[span_111](start_span)[span_111](end_span)
-    if (ok) { await redis([["SET", "k:" + s.email, c], ...(k ? [["DEL", "c:" + k]] : [])]); return c; }[span_112](start_span)[span_112](end_span)[span_113](start_span)[span_113](end_span)
+// ---- Oyuncu kodu: #12EK56P  (# + 7 karakter, I ve O yok) ----
+const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+const CODE_RE = /^#[A-HJ-NP-Z0-9]{7}$/;
+const normCode = (c) => { c = String(c || "").toUpperCase().replace(/^#/, "").replace(/O/g, "0").replace(/I/g, "1").replace(/[^A-Z0-9]/g, ""); return c.length === 7 ? "#" + c : null; };
+async function myCode(s) {
+  const [k] = await redis([["GET", "k:" + s.email]]);
+  if (k && CODE_RE.test(k)) return k;               // eski ABC-123 kodlar yeni biçime çevrilir
+  for (let i = 0; i < 10; i++) {
+    let c = "#"; for (let j = 0; j < 7; j++) c += CH[crypto.randomInt(CH.length)];
+    const [ok] = await redis([["SET", "c:" + c, ent(s), "NX"]]);
+    if (ok) { await redis([["SET", "k:" + s.email, c], ...(k ? [["DEL", "c:" + k]] : [])]); return c; }
   }
-  return null;[span_114](start_span)[span_114](end_span)[span_115](start_span)[span_115](end_span)
+  return null;
 }
-async function resolve(q) { // oyuncu kodu (#...) veya kullanıcı adı -> {name,email}[span_116](start_span)[span_116](end_span)[span_117](start_span)[span_117](end_span)
-  q = String(q || "").trim(); if (!q) return null;[span_118](start_span)[span_118](end_span)[span_119](start_span)[span_119](end_span)
-  const byCode = async () => { const c = normCode(q); if (!c) return null; const [m] = await redis([["GET", "c:" + c]]); return m ? split(m) : null; };[span_120](start_span)[span_120](end_span)[span_121](start_span)[span_121](end_span)
-  if (q[0] === "#") return byCode();[span_122](start_span)[span_122](end_span)[span_123](start_span)[span_123](end_span)
-  const [em] = await redis([["GET", "n:" + norm(q)]]);[span_124](start_span)[span_124](end_span)[span_125](start_span)[span_125](end_span)
-  if (em) { const u = jp((await redis([["GET", "u:" + em]]))[0]); if (u) return { name: u.name, email: em }; }[span_126](start_span)[span_126](end_span)[span_127](start_span)[span_127](end_span)
-  return byCode();[span_128](start_span)[span_128](end_span)[span_129](start_span)[span_129](end_span)
+async function resolve(q) { // oyuncu kodu (#...) veya kullanıcı adı -> {name,email}
+  q = String(q || "").trim(); if (!q) return null;
+  const byCode = async () => { const c = normCode(q); if (!c) return null; const [m] = await redis([["GET", "c:" + c]]); return m ? split(m) : null; };
+  if (q[0] === "#") return byCode();
+  const [em] = await redis([["GET", "n:" + norm(q)]]);
+  if (em) { const u = jp((await redis([["GET", "u:" + em]]))[0]); if (u) return { name: u.name, email: em }; }
+  return byCode();
 }
 
-// ---- Arkadaşlık: istek -> kabul -> iki taraf da arkadaş ----[span_130](start_span)[span_130](end_span)[span_131](start_span)[span_131](end_span)
-// fl:<mail> kabul edilmiş arkadaşlar | rq:<mail> gelen istekler | rs:<mail> gönderilen istekler[span_132](start_span)[span_132](end_span)[span_133](start_span)[span_133](end_span)
-async function accept(s, t) {[span_134](start_span)[span_134](end_span)[span_135](start_span)[span_135](end_span)
-  const [c1, c2] = await redis([["SCARD", "fl:" + s.email], ["SCARD", "fl:" + t.email]]);[span_136](start_span)[span_136](end_span)[span_137](start_span)[span_137](end_span)
-  if (c1 >= MAX_FRIENDS) return "Arkadaş listen dolu (" + MAX_FRIENDS + ")";[span_138](start_span)[span_138](end_span)[span_139](start_span)[span_139](end_span)
-  if (c2 >= MAX_FRIENDS) return "Karşı tarafın arkadaş listesi dolu";[span_140](start_span)[span_140](end_span)[span_141](start_span)[span_141](end_span)
+// ---- Arkadaşlık: istek -> kabul -> iki taraf da arkadaş ----
+// fl:<mail> kabul edilmiş arkadaşlar | rq:<mail> gelen istekler | rs:<mail> gönderilen istekler
+async function accept(s, t) {
+  const [c1, c2] = await redis([["SCARD", "fl:" + s.email], ["SCARD", "fl:" + t.email]]);
+  if (c1 >= MAX_FRIENDS) return "Arkadaş listen dolu (" + MAX_FRIENDS + ")";
+  if (c2 >= MAX_FRIENDS) return "Karşı tarafın arkadaş listesi dolu";
   await redis([["SADD", "fl:" + s.email, ent(t)], ["SADD", "fl:" + t.email, ent(s)],
-    ["SREM", "rq:" + s.email, ent(t)], ["SREM", "rs:" + t.email, ent(s)], ["SREM", "rq:" + t.email, ent(s)], ["SREM", "rs:" + s.email, ent(t)]]);[span_142](start_span)[span_142](end_span)[span_143](start_span)[span_143](end_span)
-  return null;[span_144](start_span)[span_144](end_span)[span_145](start_span)[span_145](end_span)
+    ["SREM", "rq:" + s.email, ent(t)], ["SREM", "rs:" + t.email, ent(s)], ["SREM", "rq:" + t.email, ent(s)], ["SREM", "rs:" + s.email, ent(t)]]);
+  return null;
 }
-const dmKey = (a, b) => "dm:" + [a, b].sort().join("|");[span_146](start_span)[span_146](end_span)[span_147](start_span)[span_147](end_span)
+const dmKey = (a, b) => "dm:" + [a, b].sort().join("|");
 
-// ---- Kulüp: puan = üyelerin (para + mülk/varlık − borç) toplamı, canlı "ping" verisinden ----[span_148](start_span)[span_148](end_span)[span_149](start_span)[span_149](end_span)
-async function clubStats(ids) {[span_150](start_span)[span_150](end_span)[span_151](start_span)[span_151](end_span)
-  if (!ids.length) return [];[span_152](start_span)[span_152](end_span)[span_153](start_span)[span_153](end_span)
-  const mem = await redis(ids.map((id) => ["SMEMBERS", "cm:" + id]));[span_154](start_span)[span_154](end_span)[span_155](start_span)[span_155](end_span)
-  const all = []; mem.forEach((m) => (m || []).forEach((x) => all.push(split(x))));[span_156](start_span)[span_156](end_span)[span_157](start_span)[span_157](end_span)
-  const ps = all.length ? await mget(all.map((m) => "p:" + m.email)) : [];[span_158](start_span)[span_158](end_span)[span_159](start_span)[span_159](end_span)
-  const pm = {}; all.forEach((m, i) => (pm[m.email] = jp(ps[i])));[span_160](start_span)[span_160](end_span)[span_161](start_span)[span_161](end_span)
-  const now = Date.now();[span_162](start_span)[span_162](end_span)[span_163](start_span)[span_163](end_span)
-  return ids.map((id, k) => {[span_164](start_span)[span_164](end_span)[span_165](start_span)[span_165](end_span)
-    const members = (mem[k] || []).map(split).map((m) => {[span_166](start_span)[span_166](end_span)[span_167](start_span)[span_167](end_span)
-      const p = pm[m.email] || null, cash = p ? p.cash + p.dep : 0, debt = p ? p.debt : 0, prop = p ? p.prop || 0 : 0, nw = p ? p.nw : 0;[span_168](start_span)[span_168](end_span)[span_169](start_span)[span_169](end_span)
-      return { name: m.name, email: m.email, nw, cash, debt, prop, other: nw - cash + debt - prop, online: !!p && now - p.t < 40000 };[span_170](start_span)[span_170](end_span)[span_171](start_span)[span_171](end_span)
-    });[span_172](start_span)[span_172](end_span)[span_173](start_span)[span_173](end_span)
-    const sum = (f) => members.reduce((s, m) => s + f(m), 0);[span_174](start_span)[span_174](end_span)[span_175](start_span)[span_175](end_span)
-    return { id, members, total: sum((m) => m.nw), cash: sum((m) => m.cash), prop: sum((m) => m.prop), other: sum((m) => m.other), debt: sum((m) => m.debt) };[span_176](start_span)[span_176](end_span)[span_177](start_span)[span_177](end_span)
-  });[span_178](start_span)[span_178](end_span)[span_179](start_span)[span_179](end_span)
+// ---- Kulüp: puan = üyelerin (para + mülk/varlık − borç) toplamı, canlı "ping" verisinden ----
+async function clubStats(ids) {
+  if (!ids.length) return [];
+  const mem = await redis(ids.map((id) => ["SMEMBERS", "cm:" + id]));
+  const all = []; mem.forEach((m) => (m || []).forEach((x) => all.push(split(x))));
+  const ps = all.length ? await mget(all.map((m) => "p:" + m.email)) : [];
+  const pm = {}; all.forEach((m, i) => (pm[m.email] = jp(ps[i])));
+  const now = Date.now();
+  return ids.map((id, k) => {
+    const members = (mem[k] || []).map(split).map((m) => {
+      const p = pm[m.email] || null, cash = p ? p.cash + p.dep : 0, debt = p ? p.debt : 0, prop = p ? p.prop || 0 : 0, nw = p ? p.nw : 0;
+      return { name: m.name, email: m.email, nw, cash, debt, prop, other: nw - cash + debt - prop, online: !!p && now - p.t < 40000 };
+    });
+    const sum = (f) => members.reduce((s, m) => s + f(m), 0);
+    return { id, members, total: sum((m) => m.nw), cash: sum((m) => m.cash), prop: sum((m) => m.prop), other: sum((m) => m.other), debt: sum((m) => m.debt) };
+  });
 }
-async function ranking() { // tüm kulüpler, toplama göre sıralı (10 sn önbellek)[span_180](start_span)[span_180](end_span)[span_181](start_span)[span_181](end_span)
-  const cached = jp((await redis([["GET", "cache:clubs"]]))[0]); if (cached) return cached;[span_182](start_span)[span_182](end_span)[span_183](start_span)[span_183](end_span)
-  const [ids] = await redis([["SMEMBERS", "clubs"]]), list = (ids || []).slice(0, 300);[span_184](start_span)[span_184](end_span)[span_185](start_span)[span_185](end_span)
-  if (!list.length) return [];[span_186](start_span)[span_186](end_span)[span_187](start_span)[span_187](end_span)
-  const infos = await mget(list.map((id) => "cl:" + id)), st = await clubStats(list);[span_188](start_span)[span_188](end_span)[span_189](start_span)[span_189](end_span)
-  const out = st.map((s, i) => ({ id: s.id, name: (jp(infos[i]) || {}).name || "?", n: s.members.length, total: r2(s.total) })).filter((x) => x.n > 0).sort((a, b) => b.total - a.total);[span_190](start_span)[span_190](end_span)[span_191](start_span)[span_191](end_span)
-  await redis([["SET", "cache:clubs", JSON.stringify(out), "EX", 10]]);[span_192](start_span)[span_192](end_span)[span_193](start_span)[span_193](end_span)
-  return out;[span_194](start_span)[span_194](end_span)[span_195](start_span)[span_195](end_span)
+async function ranking() { // tüm kulüpler, toplama göre sıralı (10 sn önbellek)
+  const cached = jp((await redis([["GET", "cache:clubs"]]))[0]); if (cached) return cached;
+  const [ids] = await redis([["SMEMBERS", "clubs"]]), list = (ids || []).slice(0, 300);
+  if (!list.length) return [];
+  const infos = await mget(list.map((id) => "cl:" + id)), st = await clubStats(list);
+  const out = st.map((s, i) => ({ id: s.id, name: (jp(infos[i]) || {}).name || "?", n: s.members.length, total: r2(s.total) })).filter((x) => x.n > 0).sort((a, b) => b.total - a.total);
+  await redis([["SET", "cache:clubs", JSON.stringify(out), "EX", 10]]);
+  return out;
 }
-async function leaveClub(id, email, entry) {[span_196](start_span)[span_196](end_span)[span_197](start_span)[span_197](end_span)
-  await redis([["SREM", "cm:" + id, entry], ["DEL", "mc:" + email], ["DEL", "cache:clubs"]]);[span_198](start_span)[span_198](end_span)[span_199](start_span)[span_199](end_span)
-  const [mem, info] = await redis([["SMEMBERS", "cm:" + id], ["GET", "cl:" + id]]), c = jp(info);[span_200](start_span)[span_200](end_span)[span_201](start_span)[span_201](end_span)
-  if (!mem || !mem.length) { if (c) await redis([["DEL", "cl:" + id], ["DEL", "cn:" + norm(c.name)], ["SREM", "clubs", id]]); return; } // son üye çıkınca kulüp kapanır[span_202](start_span)[span_202](end_span)[span_203](start_span)[span_203](end_span)
-  if (c && c.owner === email) { c.owner = split(mem[0]).email; await redis([["SET", "cl:" + id, JSON.stringify(c)]]); }   // kurucu çıkarsa devir[span_204](start_span)[span_204](end_span)[span_205](start_span)[span_205](end_span)
+async function leaveClub(id, email, entry) {
+  await redis([["SREM", "cm:" + id, entry], ["DEL", "mc:" + email], ["DEL", "cache:clubs"]]);
+  const [mem, info] = await redis([["SMEMBERS", "cm:" + id], ["GET", "cl:" + id]]), c = jp(info);
+  if (!mem || !mem.length) { if (c) await redis([["DEL", "cl:" + id], ["DEL", "cn:" + norm(c.name)], ["SREM", "clubs", id]]); return; } // son üye çıkınca kulüp kapanır
+  if (c && c.owner === email) { c.owner = split(mem[0]).email; await redis([["SET", "cl:" + id, JSON.stringify(c)]]); }   // kurucu çıkarsa devir
 }
 
-module.exports = async (req, res) => {[span_206](start_span)[span_206](end_span)[span_207](start_span)[span_207](end_span)
-  res.setHeader("Access-Control-Allow-Origin", "*");[span_208](start_span)[span_208](end_span)[span_209](start_span)[span_209](end_span)
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");[span_210](start_span)[span_210](end_span)[span_211](start_span)[span_211](end_span)
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");[span_212](start_span)[span_212](end_span)[span_213](start_span)[span_213](end_span)
-  res.setHeader("Cache-Control", "no-store");[span_214](start_span)[span_214](end_span)[span_215](start_span)[span_215](end_span)
-  if (req.method === "OPTIONS") return res.status(204).end();[span_216](start_span)[span_216](end_span)[span_217](start_span)[span_217](end_span)
-  if (!U || !T) return res.status(500).json({ error: "Veritabanı bağlı değil" });[span_218](start_span)[span_218](end_span)[span_219](start_span)[span_219](end_span)
-  const fail = (c, m) => res.status(c).json({ error: m });[span_220](start_span)[span_220](end_span)[span_221](start_span)[span_221](end_span)
-  const ok = (o) => res.status(200).json(o || { ok: 1 });[span_222](start_span)[span_222](end_span)[span_223](start_span)[span_223](end_span)
-  try {[span_224](start_span)[span_224](end_span)[span_225](start_span)[span_225](end_span)
-    if (req.method !== "POST") {[span_226](start_span)[span_226](end_span)[span_227](start_span)[span_227](end_span)
-      const [o] = await redis([["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);[span_228](start_span)[span_228](end_span)[span_229](start_span)[span_229](end_span)
-      return ok({ scores: top(o || []) });[span_230](start_span)[span_230](end_span)[span_231](start_span)[span_231](end_span)
+module.exports = async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (!U || !T) return res.status(500).json({ error: "Veritabanı bağlı değil" });
+  const fail = (c, m) => res.status(c).json({ error: m });
+  const ok = (o) => res.status(200).json(o || { ok: 1 });
+  try {
+    if (req.method !== "POST") {
+      const [o] = await redis([["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
+      return ok({ scores: top(o || []) });
     }
-    const b = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};[span_232](start_span)[span_232](end_span)[span_233](start_span)[span_233](end_span)
-    const a = b.a;[span_234](start_span)[span_234](end_span)[span_235](start_span)[span_235](end_span)
-    if (a === "register") {[span_236](start_span)[span_236](end_span)[span_237](start_span)[span_237](end_span)
-      const email = norm(b.email), pw = String(b.pw || ""), name = String(b.name || "").trim();[span_238](start_span)[span_238](end_span)[span_239](start_span)[span_239](end_span)
-      if (!/^[^\s|]{3,60}$/.test(email)) return fail(400, "Gmail en az 3 karakter olmalı");[span_240](start_span)[span_240](end_span)[span_241](start_span)[span_241](end_span)
-      if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre en az 4 karakter olmalı");[span_242](start_span)[span_242](end_span)[span_243](start_span)[span_243](end_span)
-      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-16 karakter (harf/rakam) olmalı");[span_244](start_span)[span_244](end_span)[span_245](start_span)[span_245](end_span)
-      const [nr] = await redis([["SET", "n:" + norm(name), email, "NX"]]);[span_246](start_span)[span_246](end_span)[span_247](start_span)[span_247](end_span)
-      if (!nr) return fail(409, "Bu kullanıcı ismi alınmış");[span_248](start_span)[span_248](end_span)[span_249](start_span)[span_249](end_span)
-      const salt = crypto.randomBytes(16).toString("hex");[span_250](start_span)[span_250](end_span)[span_251](start_span)[span_251](end_span)
-      const [ur] = await redis([["SET", "u:" + email, JSON.stringify({ name, salt, h: hash(pw, salt) }), "NX"]]);[span_252](start_span)[span_252](end_span)[span_253](start_span)[span_253](end_span)
-      if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Bu gmail zaten kayıtlı"); }[span_254](start_span)[span_254](end_span)[span_255](start_span)[span_255](end_span)
-      return ok({ token: await newToken(email, name), name, state: null, ts: 0 });[span_256](start_span)[span_256](end_span)[span_257](start_span)[span_257](end_span)
+    const b = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    const a = b.a;
+    if (a === "register") {
+      const email = norm(b.email), pw = String(b.pw || ""), name = String(b.name || "").trim();
+      if (!/^[^\s|]{3,60}$/.test(email)) return fail(400, "Gmail en az 3 karakter olmalı");
+      if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre en az 4 karakter olmalı");
+      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-16 karakter (harf/rakam) olmalı");
+      const [nr] = await redis([["SET", "n:" + norm(name), email, "NX"]]);
+      if (!nr) return fail(409, "Bu kullanıcı ismi alınmış");
+      const salt = crypto.randomBytes(16).toString("hex");
+      const [ur] = await redis([["SET", "u:" + email, JSON.stringify({ name, salt, h: hash(pw, salt) }), "NX"]]);
+      if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Bu gmail zaten kayıtlı"); }
+      return ok({ token: await newToken(email, name), name, state: null, ts: 0 });
     }
-    if (a === "login") {[span_258](start_span)[span_258](end_span)[span_259](start_span)[span_259](end_span)
-      const email = norm(b.email), u = jp((await redis([["GET", "u:" + email]]))[0]);[span_260](start_span)[span_260](end_span)[span_261](start_span)[span_261](end_span)
-      if (!u) return fail(401, "Gmail veya şifre hatalı");[span_262](start_span)[span_262](end_span)[span_263](start_span)[span_263](end_span)
-      const good = crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h));[span_264](start_span)[span_264](end_span)[span_265](start_span)[span_265](end_span)
-      if (!good) return fail(401, "Gmail veya şifre hatalı");[span_266](start_span)[span_266](end_span)[span_267](start_span)[span_267](end_span)
-      const c = await cloud(email);[span_268](start_span)[span_268](end_span)[span_269](start_span)[span_269](end_span)
-      return ok({ token: await newToken(email, u.name), name: u.name, state: c.state, ts: c.ts });[span_270](start_span)[span_270](end_span)[span_271](start_span)[span_271](end_span)
+    if (a === "login") {
+      const email = norm(b.email), u = jp((await redis([["GET", "u:" + email]]))[0]);
+      if (!u) return fail(401, "Gmail veya şifre hatalı");
+      const good = crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h));
+      if (!good) return fail(401, "Gmail veya şifre hatalı");
+      const c = await cloud(email);
+      return ok({ token: await newToken(email, u.name), name: u.name, state: c.state, ts: c.ts });
     }
-    const s = await session(b.tok);[span_272](start_span)[span_272](end_span)[span_273](start_span)[span_273](end_span)
-    if (!s) return fail(401, "Oturum süresi doldu");[span_274](start_span)[span_274](end_span)[span_275](start_span)[span_275](end_span)
-    if (a === "me") return ok({ code: await myCode(s) });[span_276](start_span)[span_276](end_span)[span_277](start_span)[span_277](end_span)
+    const s = await session(b.tok);
+    if (!s) return fail(401, "Oturum süresi doldu");
+    if (a === "me") return ok({ code: await myCode(s) });
 
-    if (a === "ping") { // canlı durum: 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır[span_278](start_span)[span_278](end_span)[span_279](start_span)[span_279](end_span)
-      const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? r2(v) : 0);[span_280](start_span)[span_280](end_span)[span_281](start_span)[span_281](end_span)
-      const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);[span_282](start_span)[span_282](end_span)[span_283](start_span)[span_283](end_span)
+    if (a === "ping") { // canlı durum: 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır
+      const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? r2(v) : 0);
+      const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);
       const r = await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), prop: n(p.prop), day: Math.min(9999, Number(p.day) || 0), top: tp, t: Date.now() })],
-        ["SCARD", "rq:" + s.email], ["HVALS", "unr:" + s.email]]);[span_284](start_span)[span_284](end_span)[span_285](start_span)[span_285](end_span)
-      return ok({ ok: 1, req: r[1] || 0, unr: (r[2] || []).reduce((x, y) => x + Number(y), 0) });[span_286](start_span)[span_286](end_span)[span_287](start_span)[span_287](end_span)
+        ["SCARD", "rq:" + s.email], ["HVALS", "unr:" + s.email]]);
+      return ok({ ok: 1, req: r[1] || 0, unr: (r[2] || []).reduce((x, y) => x + Number(y), 0) });
     }
 
-    // ---------- ARKADAŞLIK ----------[span_288](start_span)[span_288](end_span)[span_289](start_span)[span_289](end_span)
-    if (a === "fsearch") { // oyuncu kodu (#...) veya kullanıcı adı ara[span_290](start_span)[span_290](end_span)[span_291](start_span)[span_291](end_span)
-      const q = String(b.q || "").trim().slice(0, 40);[span_292](start_span)[span_292](end_span)[span_293](start_span)[span_293](end_span)
-      if (!q) return ok({ users: [] });[span_294](start_span)[span_294](end_span)[span_295](start_span)[span_295](end_span)
-      if (q === "/admin=0") { // giriş yapan herkes görebilir[span_296](start_span)[span_296](end_span)[span_297](start_span)[span_297](end_span)
-        const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();[span_298](start_span)[span_298](end_span)[span_299](start_span)[span_299](end_span)
+    // ---------- ARKADAŞLIK ----------
+    if (a === "fsearch") { // oyuncu kodu (#...) veya kullanıcı adı ara
+      const q = String(b.q || "").trim().slice(0, 40);
+      if (!q) return ok({ users: [] });
+      if (q === "/admin=0" && ADMINS.includes(s.email)) { // sadece ADMIN_EMAILS'teki hesaplar
+        const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
         const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { name: u.name || "?", email: k.slice(2), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
-          .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);[span_300](start_span)[span_300](end_span)[span_301](start_span)[span_301](end_span)
-        return ok({ admin: true, users });[span_302](start_span)[span_302](end_span)[span_303](start_span)[span_303](end_span)
+          .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
+        return ok({ admin: true, users });
       }
-      const [fl, rs, rq] = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rs:" + s.email], ["SMEMBERS", "rq:" + s.email]]);[span_304](start_span)[span_304](end_span)[span_305](start_span)[span_305](end_span)
-      const st = (u) => ((fl || []).includes(ent(u)) ? "friend" : (rs || []).includes(ent(u)) ? "sent" : (rq || []).includes(ent(u)) ? "incoming" : "none");[span_306](start_span)[span_306](end_span)[span_307](start_span)[span_307](end_span)
-      let found = [];[span_308](start_span)[span_308](end_span)[span_309](start_span)[span_309](end_span)
-      if (q[0] === "#" || normCode(q)) { const u = await resolve(q); if (u) found.push(u); }[span_310](start_span)[span_310](end_span)[span_311](start_span)[span_311](end_span)
-      if (q[0] !== "#") { // isim başlangıcına göre ara[span_312](start_span)[span_312](end_span)[span_313](start_span)[span_313](end_span)
-        const keys = (await scanKeys("n:" + norm(q).replace(/[\\*?\[\]^]/g, "\\$&") + "*", 300)).sort((x, y) => x.length - y.length).slice(0, 10);[span_314](start_span)[span_314](end_span)[span_315](start_span)[span_315](end_span)
-        if (keys.length) {[span_316](start_span)[span_316](end_span)[span_317](start_span)[span_317](end_span)
-          const ems = await mget(keys), us = await mget(ems.map((e) => "u:" + e));[span_318](start_span)[span_318](end_span)[span_319](start_span)[span_319](end_span)
-          ems.forEach((e, i) => { const u = jp(us[i]); if (u && e && !found.some((f) => f.email === e)) found.push({ name: u.name, email: e }); });[span_320](start_span)[span_320](end_span)[span_321](start_span)[span_321](end_span)
+      const [fl, rs, rq] = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rs:" + s.email], ["SMEMBERS", "rq:" + s.email]]);
+      const st = (u) => ((fl || []).includes(ent(u)) ? "friend" : (rs || []).includes(ent(u)) ? "sent" : (rq || []).includes(ent(u)) ? "incoming" : "none");
+      let found = [];
+      if (q[0] === "#" || normCode(q)) { const u = await resolve(q); if (u) found.push(u); }
+      if (q[0] !== "#") { // isim başlangıcına göre ara
+        const keys = (await scanKeys("n:" + norm(q).replace(/[\\*?\[\]^]/g, "\\$&") + "*", 300)).sort((x, y) => x.length - y.length).slice(0, 10);
+        if (keys.length) {
+          const ems = await mget(keys), us = await mget(ems.map((e) => "u:" + e));
+          ems.forEach((e, i) => { const u = jp(us[i]); if (u && e && !found.some((f) => f.email === e)) found.push({ name: u.name, email: e }); });
         }
       }
-      return ok({ users: found.filter((u) => u.email !== s.email).slice(0, 8).map((u) => ({ name: u.name, status: st(u) })) });[span_322](start_span)[span_322](end_span)[span_323](start_span)[span_323](end_span)
+      return ok({ users: found.filter((u) => u.email !== s.email).slice(0, 8).map((u) => ({ name: u.name, status: st(u) })) });
     }
-    if (a === "freq") { // arkadaşlık isteği gönder[span_324](start_span)[span_324](end_span)[span_325](start_span)[span_325](end_span)
-      const t = await resolve(b.q);[span_326](start_span)[span_326](end_span)[span_327](start_span)[span_327](end_span)
-      if (!t) return fail(404, "Oyuncu bulunamadı");[span_328](start_span)[span_328](end_span)[span_329](start_span)[span_329](end_span)
-      if (t.email === s.email) return fail(400, "Kendine istek atamazsın");[span_330](start_span)[span_330](end_span)[span_331](start_span)[span_331](end_span)
-      const [isF, hasIn, hasOut, cnt, inc] = await redis([["SISMEMBER", "fl:" + s.email, ent(t)], ["SISMEMBER", "rq:" + s.email, ent(t)], ["SISMEMBER", "rq:" + t.email, ent(s)], ["SCARD", "fl:" + s.email], ["SCARD", "rq:" + t.email]]);[span_332](start_span)[span_332](end_span)[span_333](start_span)[span_333](end_span)
-      if (isF) return fail(400, t.name + " zaten arkadaşın");[span_334](start_span)[span_334](end_span)[span_335](start_span)[span_335](end_span)
-      if (hasIn) { const e = await accept(s, t); return e ? fail(400, e) : ok({ name: t.name, status: "friend" }); } // o da sana atmıştı -> direkt arkadaş[span_336](start_span)[span_336](end_span)[span_337](start_span)[span_337](end_span)
-      if (hasOut) return fail(400, "İstek zaten gönderilmiş");[span_338](start_span)[span_338](end_span)[span_339](start_span)[span_339](end_span)
-      if (cnt >= MAX_FRIENDS) return fail(400, "Arkadaş listen dolu (" + MAX_FRIENDS + ")");[span_340](start_span)[span_340](end_span)[span_341](start_span)[span_341](end_span)
-      if (inc >= 50) return fail(400, "Bu oyuncunun istek kutusu dolu");[span_342](start_span)[span_342](end_span)[span_343](start_span)[span_343](end_span)
-      await redis([["SADD", "rq:" + t.email, ent(s)], ["SADD", "rs:" + s.email, ent(t)]]);[span_344](start_span)[span_344](end_span)[span_345](start_span)[span_345](end_span)
-      return ok({ name: t.name, status: "sent" });[span_346](start_span)[span_346](end_span)[span_347](start_span)[span_347](end_span)
+    if (a === "freq") { // arkadaşlık isteği gönder
+      const t = await resolve(b.q);
+      if (!t) return fail(404, "Oyuncu bulunamadı");
+      if (t.email === s.email) return fail(400, "Kendine istek atamazsın");
+      const [isF, hasIn, hasOut, cnt, inc] = await redis([["SISMEMBER", "fl:" + s.email, ent(t)], ["SISMEMBER", "rq:" + s.email, ent(t)], ["SISMEMBER", "rq:" + t.email, ent(s)], ["SCARD", "fl:" + s.email], ["SCARD", "rq:" + t.email]]);
+      if (isF) return fail(400, t.name + " zaten arkadaşın");
+      if (hasIn) { const e = await accept(s, t); return e ? fail(400, e) : ok({ name: t.name, status: "friend" }); } // o da sana atmıştı -> direkt arkadaş
+      if (hasOut) return fail(400, "İstek zaten gönderilmiş");
+      if (cnt >= MAX_FRIENDS) return fail(400, "Arkadaş listen dolu (" + MAX_FRIENDS + ")");
+      if (inc >= 50) return fail(400, "Bu oyuncunun istek kutusu dolu");
+      await redis([["SADD", "rq:" + t.email, ent(s)], ["SADD", "rs:" + s.email, ent(t)]]);
+      return ok({ name: t.name, status: "sent" });
     }
-    if (a === "facc") { // gelen isteği kabul et[span_348](start_span)[span_348](end_span)[span_349](start_span)[span_349](end_span)
-      const [rq] = await redis([["SMEMBERS", "rq:" + s.email]]), m = pick(rq, b.name);[span_350](start_span)[span_350](end_span)[span_351](start_span)[span_351](end_span)
-      if (!m) return fail(404, "İstek bulunamadı");[span_352](start_span)[span_352](end_span)[span_353](start_span)[span_353](end_span)
-      const e = await accept(s, split(m)); return e ? fail(400, e) : ok();[span_354](start_span)[span_354](end_span)[span_355](start_span)[span_355](end_span)
+    if (a === "facc") { // gelen isteği kabul et
+      const [rq] = await redis([["SMEMBERS", "rq:" + s.email]]), m = pick(rq, b.name);
+      if (!m) return fail(404, "İstek bulunamadı");
+      const e = await accept(s, split(m)); return e ? fail(400, e) : ok();
     }
-    if (a === "frej") { // gelen isteği reddet (kind:"in") ya da gönderdiğini geri çek (kind:"out")[span_356](start_span)[span_356](end_span)[span_357](start_span)[span_357](end_span)
-      const inc = b.kind !== "out", [set] = await redis([["SMEMBERS", (inc ? "rq:" : "rs:") + s.email]]), m = pick(set, b.name);[span_358](start_span)[span_358](end_span)[span_359](start_span)[span_359](end_span)
-      if (m) { const t = split(m); await redis(inc ? [["SREM", "rq:" + s.email, m], ["SREM", "rs:" + t.email, ent(s)]] : [["SREM", "rs:" + s.email, m], ["SREM", "rq:" + t.email, ent(s)]]); }[span_360](start_span)[span_360](end_span)[span_361](start_span)[span_361](end_span)
-      return ok();[span_362](start_span)[span_362](end_span)[span_363](start_span)[span_363](end_span)
+    if (a === "frej") { // gelen isteği reddet (kind:"in") ya da gönderdiğini geri çek (kind:"out")
+      const inc = b.kind !== "out", [set] = await redis([["SMEMBERS", (inc ? "rq:" : "rs:") + s.email]]), m = pick(set, b.name);
+      if (m) { const t = split(m); await redis(inc ? [["SREM", "rq:" + s.email, m], ["SREM", "rs:" + t.email, ent(s)]] : [["SREM", "rs:" + s.email, m], ["SREM", "rq:" + t.email, ent(s)]]); }
+      return ok();
     }
-    if (a === "delf") { // arkadaşlıktan çıkar (iki taraftan da silinir)[span_364](start_span)[span_364](end_span)[span_365](start_span)[span_365](end_span)
-      const [fl] = await redis([["SMEMBERS", "fl:" + s.email]]), m = pick(fl, b.name);[span_366](start_span)[span_366](end_span)[span_367](start_span)[span_367](end_span)
-      if (m) { const t = split(m); await redis([["SREM", "fl:" + s.email, m], ["SREM", "fl:" + t.email, ent(s)]]); }[span_368](start_span)[span_368](end_span)[span_369](start_span)[span_369](end_span)
-      return ok();[span_370](start_span)[span_370](end_span)[span_371](start_span)[span_371](end_span)
+    if (a === "delf") { // arkadaşlıktan çıkar (iki taraftan da silinir)
+      const [fl] = await redis([["SMEMBERS", "fl:" + s.email]]), m = pick(fl, b.name);
+      if (m) { const t = split(m); await redis([["SREM", "fl:" + s.email, m], ["SREM", "fl:" + t.email, ent(s)]]); }
+      return ok();
     }
-    if (a === "friends") {[span_372](start_span)[span_372](end_span)[span_373](start_span)[span_373](end_span)
-      const r = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rq:" + s.email], ["SMEMBERS", "rs:" + s.email], ["HGETALL", "unr:" + s.email]]);[span_374](start_span)[span_374](end_span)[span_375](start_span)[span_375](end_span)
-      const list = (r[0] || []).map(split), un = {}, h = r[3] || [];[span_376](start_span)[span_376](end_span)[span_377](start_span)[span_377](end_span)
-      if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) un[h[i]] = Number(h[i + 1]); else Object.assign(un, h);[span_378](start_span)[span_378](end_span)[span_379](start_span)[span_379](end_span)
-      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now();[span_380](start_span)[span_380](end_span)[span_381](start_span)[span_381](end_span)
-      return ok({[span_382](start_span)[span_382](end_span)[span_383](start_span)[span_383](end_span)
-        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),[span_384](start_span)[span_384](end_span)[span_385](start_span)[span_385](end_span)
-        requests: (r[1] || []).map((x) => ({ name: split(x).name })), sent: (r[2] || []).map((x) => ({ name: split(x).name }))[span_386](start_span)[span_386](end_span)[span_387](start_span)[span_387](end_span)
-      });[span_388](start_span)[span_388](end_span)[span_389](start_span)[span_389](end_span)
+    if (a === "friends") {
+      const r = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rq:" + s.email], ["SMEMBERS", "rs:" + s.email], ["HGETALL", "unr:" + s.email]]);
+      const list = (r[0] || []).map(split), un = {}, h = r[3] || [];
+      if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) un[h[i]] = Number(h[i + 1]); else Object.assign(un, h);
+      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now();
+      return ok({
+        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),
+        requests: (r[1] || []).map((x) => ({ name: split(x).name })), sent: (r[2] || []).map((x) => ({ name: split(x).name }))
+      });
     }
 
-    // ---------- MESAJ ----------[span_390](start_span)[span_390](end_span)[span_391](start_span)[span_391](end_span)
-    if (a === "msend" || a === "mread") {[span_392](start_span)[span_392](end_span)[span_393](start_span)[span_393](end_span)
-      const [fl] = await redis([["SMEMBERS", "fl:" + s.email]]), f = pick(fl, a === "msend" ? b.to : b.with);[span_394](start_span)[span_394](end_span)[span_395](start_span)[span_395](end_span)
-      if (!f) return fail(403, "Bu kişi arkadaşın değil");[span_396](start_span)[span_396](end_span)[span_397](start_span)[span_397](end_span)
-      const t = split(f), key = dmKey(s.email, t.email);[span_398](start_span)[span_398](end_span)[span_399](start_span)[span_399](end_span)
-      if (a === "mread") {[span_400](start_span)[span_400](end_span)[span_401](start_span)[span_401](end_span)
-        const r = await redis([["LRANGE", key, 0, 59], ["HDEL", "unr:" + s.email, t.email]]);[span_402](start_span)[span_402](end_span)[span_403](start_span)[span_403](end_span)
-        return ok({ msgs: (r[0] || []).map(jp).filter(Boolean).reverse() });[span_404](start_span)[span_404](end_span)[span_405](start_span)[span_405](end_span)
+    // ---------- MESAJ ----------
+    if (a === "msend" || a === "mread") {
+      const [fl] = await redis([["SMEMBERS", "fl:" + s.email]]), f = pick(fl, a === "msend" ? b.to : b.with);
+      if (!f) return fail(403, "Bu kişi arkadaşın değil");
+      const t = split(f), key = dmKey(s.email, t.email);
+      if (a === "mread") {
+        const r = await redis([["LRANGE", key, 0, 59], ["HDEL", "unr:" + s.email, t.email]]);
+        return ok({ msgs: (r[0] || []).map(jp).filter(Boolean).reverse() });
       }
-      const text = String(b.text || "").trim().slice(0, 300);[span_406](start_span)[span_406](end_span)[span_407](start_span)[span_407](end_span)
-      if (!text) return fail(400, "Mesaj boş");[span_408](start_span)[span_408](end_span)[span_409](start_span)[span_409](end_span)
-      const [n] = await redis([["INCR", "rl:" + s.email], ["EXPIRE", "rl:" + s.email, 10]]);[span_410](start_span)[span_410](end_span)[span_411](start_span)[span_411](end_span)
-      if (n > 6) return fail(429, "Çok hızlı yazıyorsun, biraz bekle");[span_412](start_span)[span_412](end_span)[span_413](start_span)[span_413](end_span)
-      await redis([["LPUSH", key, JSON.stringify({ n: s.name, t: Date.now(), m: text })], ["LTRIM", key, 0, 99], ["HINCRBY", "unr:" + t.email, s.email, 1]]);[span_414](start_span)[span_414](end_span)[span_415](start_span)[span_415](end_span)
-      return ok();[span_416](start_span)[span_416](end_span)[span_417](start_span)[span_417](end_span)
+      const text = String(b.text || "").trim().slice(0, 300);
+      if (!text) return fail(400, "Mesaj boş");
+      const [n] = await redis([["INCR", "rl:" + s.email], ["EXPIRE", "rl:" + s.email, 10]]);
+      if (n > 6) return fail(429, "Çok hızlı yazıyorsun, biraz bekle");
+      await redis([["LPUSH", key, JSON.stringify({ n: s.name, t: Date.now(), m: text })], ["LTRIM", key, 0, 99], ["HINCRBY", "unr:" + t.email, s.email, 1]]);
+      return ok();
     }
 
-    // ---------- KULÜP ----------[span_418](start_span)[span_418](end_span)[span_419](start_span)[span_419](end_span)
-    if (a === "cmk") {[span_420](start_span)[span_420](end_span)[span_421](start_span)[span_421](end_span)
-      const name = String(b.name || "").trim();[span_422](start_span)[span_422](end_span)[span_423](start_span)[span_423](end_span)
-      if (!CNAME.test(name)) return fail(400, "Kulüp ismi 3-20 karakter olmalı");[span_424](start_span)[span_424](end_span)[span_425](start_span)[span_425](end_span)
-      if ((await redis([["GET", "mc:" + s.email]]))[0]) return fail(400, "Zaten bir kulüptesin");[span_426](start_span)[span_426](end_span)[span_427](start_span)[span_427](end_span)
-      const id = crypto.randomBytes(4).toString("hex");[span_428](start_span)[span_428](end_span)[span_429](start_span)[span_429](end_span)
-      const [nk] = await redis([["SET", "cn:" + norm(name), id, "NX"]]);[span_430](start_span)[span_430](end_span)[span_431](start_span)[span_431](end_span)
-      if (!nk) return fail(409, "Bu kulüp ismi alınmış");[span_432](start_span)[span_432](end_span)[span_433](start_span)[span_433](end_span)
-      await redis([["SET", "cl:" + id, JSON.stringify({ name, owner: s.email, ts: Date.now() })], ["SADD", "clubs", id], ["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);[span_434](start_span)[span_434](end_span)[span_435](start_span)[span_435](end_span)
-      return ok();[span_436](start_span)[span_436](end_span)[span_437](start_span)[span_437](end_span)
+    // ---------- KULÜP ----------
+    if (a === "cmk") {
+      const name = String(b.name || "").trim();
+      if (!CNAME.test(name)) return fail(400, "Kulüp ismi 3-20 karakter olmalı");
+      if ((await redis([["GET", "mc:" + s.email]]))[0]) return fail(400, "Zaten bir kulüptesin");
+      const id = crypto.randomBytes(4).toString("hex");
+      const [nk] = await redis([["SET", "cn:" + norm(name), id, "NX"]]);
+      if (!nk) return fail(409, "Bu kulüp ismi alınmış");
+      await redis([["SET", "cl:" + id, JSON.stringify({ name, owner: s.email, ts: Date.now() })], ["SADD", "clubs", id], ["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
+      return ok();
     }
-    if (a === "cjoin") {[span_438](start_span)[span_438](end_span)[span_439](start_span)[span_439](end_span)
-      const id = String(b.id || "");[span_440](start_span)[span_440](end_span)[span_441](start_span)[span_441](end_span)
-      if (!/^[a-f0-9]{8}$/.test(id)) return fail(400, "Geçersiz kulüp");[span_442](start_span)[span_442](end_span)[span_443](start_span)[span_443](end_span)
-      if ((await redis([["GET", "mc:" + s.email]]))[0]) return fail(400, "Zaten bir kulüptesin");[span_444](start_span)[span_444](end_span)[span_445](start_span)[span_445](end_span)
-      const [info, cnt] = await redis([["GET", "cl:" + id], ["SCARD", "cm:" + id]]);[span_446](start_span)[span_446](end_span)[span_447](start_span)[span_447](end_span)
-      if (!info) return fail(404, "Kulüp bulunamadı");[span_448](start_span)[span_448](end_span)[span_449](start_span)[span_449](end_span)
-      if (cnt >= MAX_CLUB) return fail(400, "Kulüp dolu (" + MAX_CLUB + " kişi)");[span_450](start_span)[span_450](end_span)[span_451](start_span)[span_451](end_span)
-      await redis([["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);[span_452](start_span)[span_452](end_span)[span_453](start_span)[span_453](end_span)
-      return ok();[span_454](start_span)[span_454](end_span)[span_455](start_span)[span_455](end_span)
+    if (a === "cjoin") {
+      const id = String(b.id || "");
+      if (!/^[a-f0-9]{8}$/.test(id)) return fail(400, "Geçersiz kulüp");
+      if ((await redis([["GET", "mc:" + s.email]]))[0]) return fail(400, "Zaten bir kulüptesin");
+      const [info, cnt] = await redis([["GET", "cl:" + id], ["SCARD", "cm:" + id]]);
+      if (!info) return fail(404, "Kulüp bulunamadı");
+      if (cnt >= MAX_CLUB) return fail(400, "Kulüp dolu (" + MAX_CLUB + " kişi)");
+      await redis([["SADD", "cm:" + id, ent(s)], ["SET", "mc:" + s.email, id], ["DEL", "cache:clubs"]]);
+      return ok();
     }
-    if (a === "cleave") {[span_456](start_span)[span_456](end_span)[span_457](start_span)[span_457](end_span)
-      const [id] = await redis([["GET", "mc:" + s.email]]);[span_458](start_span)[span_458](end_span)[span_459](start_span)[span_459](end_span)
-      if (!id) return fail(400, "Kulüpte değilsin");[span_460](start_span)[span_460](end_span)[span_461](start_span)[span_461](end_span)
-      await leaveClub(id, s.email, ent(s)); return ok();[span_462](start_span)[span_462](end_span)[span_463](start_span)[span_463](end_span)
+    if (a === "cleave") {
+      const [id] = await redis([["GET", "mc:" + s.email]]);
+      if (!id) return fail(400, "Kulüpte değilsin");
+      await leaveClub(id, s.email, ent(s)); return ok();
     }
-    if (a === "ckick") { // sadece kurucu[span_464](start_span)[span_464](end_span)[span_465](start_span)[span_465](end_span)
-      const [id] = await redis([["GET", "mc:" + s.email]]);[span_466](start_span)[span_466](end_span)[span_467](start_span)[span_467](end_span)
-      if (!id) return fail(400, "Kulüpte değilsin");[span_468](start_span)[span_468](end_span)[span_469](start_span)[span_469](end_span)
-      const [info, mem] = await redis([["GET", "cl:" + id], ["SMEMBERS", "cm:" + id]]), c = jp(info), m = pick(mem, b.name);[span_470](start_span)[span_470](end_span)[span_471](start_span)[span_471](end_span)
-      if (!c || c.owner !== s.email) return fail(403, "Sadece kurucu atabilir");[span_472](start_span)[span_472](end_span)[span_473](start_span)[span_473](end_span)
-      if (!m || split(m).email === s.email) return fail(400, "Geçersiz üye");[span_474](start_span)[span_474](end_span)[span_475](start_span)[span_475](end_span)
-      await leaveClub(id, split(m).email, m); return ok();[span_476](start_span)[span_476](end_span)[span_477](start_span)[span_477](end_span)
+    if (a === "ckick") { // sadece kurucu
+      const [id] = await redis([["GET", "mc:" + s.email]]);
+      if (!id) return fail(400, "Kulüpte değilsin");
+      const [info, mem] = await redis([["GET", "cl:" + id], ["SMEMBERS", "cm:" + id]]), c = jp(info), m = pick(mem, b.name);
+      if (!c || c.owner !== s.email) return fail(403, "Sadece kurucu atabilir");
+      if (!m || split(m).email === s.email) return fail(400, "Geçersiz üye");
+      await leaveClub(id, split(m).email, m); return ok();
     }
-    if (a === "clist") return ok({ clubs: (await ranking()).slice(0, 25), mine: (await redis([["GET", "mc:" + s.email]]))[0] || null });[span_478](start_span)[span_478](end_span)[span_479](start_span)[span_479](end_span)
-    if (a === "cmine") {[span_480](start_span)[span_480](end_span)[span_481](start_span)[span_481](end_span)
-      const [id] = await redis([["GET", "mc:" + s.email]]);[span_482](start_span)[span_482](end_span)[span_483](start_span)[span_483](end_span)
-      if (!id) return ok({ club: null });[span_484](start_span)[span_484](end_span)[span_485](start_span)[span_485](end_span)
-      const c = jp((await redis([["GET", "cl:" + id]]))[0]);[span_486](start_span)[span_486](end_span)[span_487](start_span)[span_487](end_span)
-      if (!c) { await redis([["DEL", "mc:" + s.email]]); return ok({ club: null }); }[span_488](start_span)[span_488](end_span)[span_489](start_span)[span_489](end_span)
-      const [st] = await clubStats([id]), rk = await ranking(), pos = rk.findIndex((x) => x.id === id) + 1;[span_490](start_span)[span_490](end_span)[span_491](start_span)[span_491](end_span)
-      return ok({ club: {[span_492](start_span)[span_492](end_span)[span_493](start_span)[span_493](end_span)
-        id, name: c.name, mineOwner: c.owner === s.email, rank: pos || null, of: rk.length,[span_494](start_span)[span_494](end_span)[span_495](start_span)[span_495](end_span)
-        total: r2(st.total), cash: r2(st.cash), prop: r2(st.prop), other: r2(st.other), debt: r2(st.debt),[span_496](start_span)[span_496](end_span)[span_497](start_span)[span_497](end_span)
-        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner }))[span_498](start_span)[span_498](end_span)[span_499](start_span)[span_499](end_span)
-      } });[span_500](start_span)[span_500](end_span)[span_501](start_span)[span_501](end_span)
+    if (a === "clist") return ok({ clubs: (await ranking()).slice(0, 25), mine: (await redis([["GET", "mc:" + s.email]]))[0] || null });
+    if (a === "cmine") {
+      const [id] = await redis([["GET", "mc:" + s.email]]);
+      if (!id) return ok({ club: null });
+      const c = jp((await redis([["GET", "cl:" + id]]))[0]);
+      if (!c) { await redis([["DEL", "mc:" + s.email]]); return ok({ club: null }); }
+      const [st] = await clubStats([id]), rk = await ranking(), pos = rk.findIndex((x) => x.id === id) + 1;
+      return ok({ club: {
+        id, name: c.name, mineOwner: c.owner === s.email, rank: pos || null, of: rk.length,
+        total: r2(st.total), cash: r2(st.cash), prop: r2(st.prop), other: r2(st.other), debt: r2(st.debt),
+        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner }))
+      } });
     }
 
-    // ---------- SKOR / KAYIT ----------[span_502](start_span)[span_502](end_span)[span_503](start_span)[span_503](end_span)
-    const score = Number(b.score);[span_504](start_span)[span_504](end_span)[span_505](start_span)[span_505](end_span)
-    if (a === "load") return ok(await cloud(s.email));[span_506](start_span)[span_506](end_span)[span_507](start_span)[span_507](end_span)
-    if (a === "save" || a === "finish") {[span_508](start_span)[span_508](end_span)[span_509](start_span)[span_509](end_span)
-      if (!isFinite(score) || Math.abs(score) > 1e12) return fail(400, "Geçersiz skor");[span_510](start_span)[span_510](end_span)[span_511](start_span)[span_511](end_span)
-      const sc = Math.round(score * 100) / 100, lb = [["ZADD", LB, sc, s.name], ["ZREMRANGEBYRANK", LB, 0, -11]];[span_512](start_span)[span_512](end_span)[span_513](start_span)[span_513](end_span)
-      if (a === "finish") {[span_514](start_span)[span_514](end_span)[span_515](start_span)[span_515](end_span)
-        const o = await redis([["DEL", "s:" + s.email], ...lb, ["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);[span_516](start_span)[span_516](end_span)[span_517](start_span)[span_517](end_span)
-        return ok({ scores: top(o[3] || []) });[span_518](start_span)[span_518](end_span)[span_519](start_span)[span_519](end_span)
+    // ---------- SKOR / KAYIT ----------
+    const score = Number(b.score);
+    if (a === "load") return ok(await cloud(s.email));
+    if (a === "save" || a === "finish") {
+      if (!isFinite(score) || Math.abs(score) > 1e12) return fail(400, "Geçersiz skor");
+      const sc = Math.round(score * 100) / 100, lb = [["ZADD", LB, sc, s.name], ["ZREMRANGEBYRANK", LB, 0, -11]];
+      if (a === "finish") {
+        const o = await redis([["DEL", "s:" + s.email], ...lb, ["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
+        return ok({ scores: top(o[3] || []) });
       }
-      const st = JSON.stringify({ ts: Number(b.ts) || Date.now(), state: b.state });[span_520](start_span)[span_520](end_span)[span_521](start_span)[span_521](end_span)
-      if (st.length > 500000) return fail(413, "Kayıt çok büyük");[span_522](start_span)[span_522](end_span)[span_523](start_span)[span_523](end_span)
-      await redis([["SET", "s:" + s.email, st], ...lb]);[span_524](start_span)[span_524](end_span)[span_525](start_span)[span_525](end_span)
-      return ok();[span_526](start_span)[span_526](end_span)[span_527](start_span)[span_527](end_span)
+      const st = JSON.stringify({ ts: Number(b.ts) || Date.now(), state: b.state });
+      if (st.length > 500000) return fail(413, "Kayıt çok büyük");
+      await redis([["SET", "s:" + s.email, st], ...lb]);
+      return ok();
     }
-    return fail(400, "Bilinmeyen işlem");[span_528](start_span)[span_528](end_span)[span_529](start_span)[span_529](end_span)
-  } catch (e) {[span_530](start_span)[span_530](end_span)[span_531](start_span)[span_531](end_span)
-    return fail(500, "Sunucu hatası");[span_532](start_span)[span_532](end_span)[span_533](start_span)[span_533](end_span)
+    return fail(400, "Bilinmeyen işlem");
+  } catch (e) {
+    return fail(500, "Sunucu hatası");
   }
-};[span_534](start_span)[span_534](end_span)[span_535](start_span)[span_535](end_span)
+};
