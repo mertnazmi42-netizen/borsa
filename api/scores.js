@@ -7,9 +7,10 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
-const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
+const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
+const NCOL = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#f97316", "#a855f7", "#ec4899", "#22d3ee", "#ffffff"], NANIM = ["mk", "ag", "gm"], NC_COST = 1200; // isim renkleri: düz renk ücretsiz, parlak (animasyonlu) 1.200$
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
 const MAX_FRIENDS = 30, MAX_CLUB = 20, RENAME_COST = 5000, CLUB_COST = 2500, START_NW = 10000;
 const GIFT_AMTS = [1000, 2500, 3000, 5000, 7500, 10000, 12500, 15000];
@@ -49,7 +50,7 @@ async function session(tok) {
   if (!v) return null;
   const i = v.indexOf("|"), email = v.slice(0, i); // oturum kaydı "gmail|isim" biçiminde
   const [uu, bn] = await redis([["GET", "u:" + email], ["GET", "bn:" + email]]), u = jp(uu); if (!u) return null; // hesap silinmişse oturum biter
-  return { email, name: u.name, av: u.av || "", ct: u.ct || 0, banned: !!bn };
+  return { email, name: u.name, nc: u.nc || "", av: u.av || "", ct: u.ct || 0, banned: !!bn };
 }
 async function newToken(email, name) {
   const tok = crypto.randomBytes(32).toString("hex");
@@ -134,6 +135,8 @@ async function leaveClub(id, email, entry) {
 }
 
 const avOf = async (emails) => { const us = emails.length ? await mget(emails.map((e) => "u:" + e)) : [], o = {}; emails.forEach((e, i) => (o[e] = (jp(us[i]) || {}).av || "")); return o; };
+const ncOf = async (emails) => { const us = emails.length ? await mget(emails.map((e) => "u:" + e)) : [], o = {}; emails.forEach((e, i) => (o[e] = (jp(us[i]) || {}).nc || "")); return o; };
+const withNc = async (sc) => { const em = sc.length ? await mget(sc.map((x) => "n:" + norm(x.name))) : [], us = em.length ? await mget(em.map((e) => "u:" + (e || ""))) : []; sc.forEach((x, i) => { x.nc = (jp(us[i]) || {}).nc || ""; }); return sc; };
 const newId = () => crypto.randomBytes(8).toString("hex");
 const PH_RE = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]{200,20000})$/;
 async function savePhoto(img, oldAv) { // galeri fotoğrafı: ph:<id> altında saklanır, listelerde yalnızca "img:<id>" gider
@@ -255,7 +258,7 @@ module.exports = async (req, res) => {
     }
     if (req.method !== "POST") {
       const [o] = await redis([["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
-      return ok({ scores: top(o || []) });
+      return ok({ scores: await withNc(top(o || [])) });
     }
     const b = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const a = b.a;
@@ -263,7 +266,7 @@ module.exports = async (req, res) => {
       const email = norm(b.email), pw = String(b.pw || ""), name = String(b.name || "").trim();
       if (!/^[^\s|]{3,60}$/.test(email)) return fail(400, "Gmail en az 3 karakter olmalı");
       if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre en az 4 karakter olmalı");
-      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-16 karakter (harf/rakam) olmalı");
+      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
       const [nr] = await redis([["SET", "n:" + norm(name), email, "NX"]]);
       if (!nr) return fail(409, "Bu kullanıcı ismi alınmış");
       const salt = crypto.randomBytes(16).toString("hex");
@@ -305,11 +308,19 @@ module.exports = async (req, res) => {
     if (!s) return fail(401, "Oturum süresi doldu");
     if (s.banned) return banRes();
     const isAdmin = ADMINS.includes(s.email);
-    if (a === "me") return ok({ code: await myCode(s), admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
+    if (a === "me") return ok({ code: await myCode(s), nc: s.nc, admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
     if (a === "setav") { // profil fotoğrafı (emoji)
       if (!AVS.includes(b.av)) return fail(400, "Geçersiz fotoğraf");
       const u = jp((await redis([["GET", "u:" + s.email]]))[0]); if (String(u.av || "").startsWith("img:")) await redis([["DEL", "ph:" + u.av.slice(4)]]);
       u.av = b.av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av: b.av });
+    }
+    if (a === "setnc") { // isim rengi: düz renkler ücretsiz, parlak renkler NC_COST (oyundaki nakit; düşme istemcide yapılır)
+      const c = String(b.c == null ? "" : b.c), anim = NANIM.includes(c);
+      if (c && !anim && !NCOL.includes(c)) return fail(400, "Geçersiz renk");
+      const u = jp((await redis([["GET", "u:" + s.email]]))[0]); if ((u.nc || "") === c) return fail(400, "Zaten bu renk seçili");
+      if (anim && Number(b.cash) < NC_COST) return fail(400, "Parlak renk için $" + NC_COST + " gerekir");
+      if (c) u.nc = c; else delete u.nc;
+      await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ nc: c, cost: anim ? NC_COST : 0 });
     }
     if (a === "setph") { // galeriden profil fotoğrafı
       const u = jp((await redis([["GET", "u:" + s.email]]))[0]), av = await savePhoto(b.img, u.av); if (!av) return fail(400, "Fotoğraf geçersiz veya çok büyük");
@@ -382,7 +393,7 @@ module.exports = async (req, res) => {
     }
     if (a === "rename") { // 5.000 gerekir (oyundaki nakit; istemci bakiyeyi bildirir, düşme istemcide yapılır)
       const nn = String(b.name || "").trim();
-      if (!NAME.test(nn)) return fail(400, "Kullanıcı ismi 2-16 karakter (harf/rakam) olmalı");
+      if (!NAME.test(nn)) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
       if (norm(nn) === norm(s.name) && nn === s.name) return fail(400, "Zaten bu isimdesin");
       if (Number(b.cash) < RENAME_COST) return fail(400, "İsim değiştirmek için $" + RENAME_COST + " gerekir");
       if (norm(nn) !== norm(s.name)) { const [nr] = await redis([["SET", "n:" + norm(nn), s.email, "NX"]]); if (!nr) return fail(409, "Bu kullanıcı ismi alınmış"); }
@@ -418,7 +429,7 @@ module.exports = async (req, res) => {
       }
       const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
       const bs = await mget(keys.map((k) => "bn:" + k.slice(2))), cs = await mget(keys.map((k) => "k:" + k.slice(2))), qs = await mget(keys.map((k) => "pwq:" + k.slice(2)));
-      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { code: cs[i] || "", req: !!qs[i], banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
+      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { code: cs[i] || "", nc: u.nc || "", req: !!qs[i], banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
         .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
       return ok({ users, pqn: ((await redis([["SCARD", "pwql"]]))[0]) || 0 });
     }
@@ -506,9 +517,9 @@ module.exports = async (req, res) => {
       const r = await redis([["SMEMBERS", "fl:" + s.email], ["SMEMBERS", "rq:" + s.email], ["SMEMBERS", "rs:" + s.email], ["HGETALL", "unr:" + s.email]]);
       const list = (r[0] || []).map(split), un = {}, h = r[3] || [];
       if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) un[h[i]] = Number(h[i + 1]); else Object.assign(un, h);
-      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now(), av = await avOf(list.map((f) => f.email));
+      const ps = list.length ? await mget(list.map((f) => "p:" + f.email)) : [], now = Date.now(), av = await avOf(list.map((f) => f.email)), nca = await ncOf(list.map((f) => f.email));
       return ok({
-        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, av: av[f.email], online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),
+        friends: list.map((f, i) => { const p = jp(ps[i]); return { name: f.name, nc: nca[f.email], av: av[f.email], online: !!p && now - p.t < 40000, t: p ? p.t : 0, p, unread: un[f.email] || 0 }; }),
         requests: (r[1] || []).map((x) => ({ name: split(x).name })), sent: (r[2] || []).map((x) => ({ name: split(x).name }))
       });
     }
@@ -612,11 +623,12 @@ module.exports = async (req, res) => {
       const c = jp((await redis([["GET", "cl:" + id]]))[0]);
       if (!c) { await redis([["DEL", "mc:" + s.email]]); return ok({ club: null }); }
       const [st] = await clubStats([id]), av = await avOf(null || (await redis([["SMEMBERS", "cm:" + id]]))[0].map((x) => split(x).email)), rk = await ranking(), pos = rk.findIndex((x) => x.id === id) + 1;
+      const ncm = await ncOf(st.members.map((m) => m.email));
       return ok({ club: {
         id, name: c.name, mineOwner: c.owner === s.email, mineOp: isOp(c, s.email), desc: c.desc || "", pp: c.pp || CAVS[0], join: c.join || "open", min: c.min || 0, cavs: CAVS,
         invites: isOp(c, s.email) ? undefined : undefined, rank: pos || null, of: rk.length,
         total: r2(st.total), cash: r2(st.cash), prop: r2(st.prop), other: r2(st.other), debt: r2(st.debt),
-        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, av: av[m.email], nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner, op: isOp(c, m.email), sen: (c.sen || []).includes(m.email) }))
+        members: st.members.sort((x, y) => y.nw - x.nw).map((m) => ({ name: m.name, nc: ncm[m.email], av: av[m.email], nw: r2(m.nw), cash: r2(m.cash), prop: r2(m.prop), debt: r2(m.debt), online: m.online, owner: m.email === c.owner, op: isOp(c, m.email), sen: (c.sen || []).includes(m.email) }))
       } });
     }
 
@@ -631,7 +643,7 @@ module.exports = async (req, res) => {
       if (a === "finish") {
         await acBase(s.email, START_NW, 1);
         const o = await redis([["DEL", "s:" + s.email], ...lb, ["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
-        return ok({ scores: top(o[3] || []) });
+        return ok({ scores: await withNc(top(o[3] || [])) });
       }
       const st = JSON.stringify({ ts: Number(b.ts) || Date.now(), state: b.state, sc });
       if (st.length > 500000) return fail(413, "Kayıt çok büyük");
