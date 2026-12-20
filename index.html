@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0c0a">
 <meta id="vp" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
 /* Sadece telefonda %80 ölçek (tablet/PC %100) */
@@ -1547,6 +1549,7 @@ function xAct(k, v, t) {
   playSound("click"); const a = getSelected(), err = () => playSound("error");
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
   if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
+  if (k === "p_on") return xPushOn(); if (k === "p_off") return xPushOff(); if (k === "p_test") return xPushTest();
   if (k === "mm") return mmMenu(); if (k === "mm_go") return mmStart(v); if (k === "mm_cont") { localStorage.setItem("bos_auto", "m-continue"); return location.reload(); }
   if (k === "mm_retry") return mmStart(MM.id); if (k === "mm_home") return location.reload(); if (k === "ncset") return xNcSet(v);
   if (xAcc(k, v, t)) return;
@@ -1772,6 +1775,9 @@ function xAcct(msg, good) {
     <div class="xs" style="margin-top:12px;text-align:left">İsim rengi — düz renkler ücretsiz, parlak renkler <b style="color:#facc15">$1.200</b> (oyun bakiyenden düşer)</div>
     ${xNcGrid()}
     <div class="modal-buttons" style="margin-top:12px"><button class="btn-modal secondary" data-x="thm">Renk Teması</button></div>
+    <div class="xs" style="margin-top:12px;text-align:left">Bildirimler (hediye, duyuru, kampanya)</div>
+    <div id="x-pst" class="xs" style="text-align:left;margin-top:4px">Kontrol ediliyor…</div>
+    <div class="modal-buttons" style="margin-top:6px"><button class="btn-modal" id="x-pon" data-x="p_on">Bildirimleri Aç</button><button class="btn-modal secondary" id="x-ptest" data-x="p_test">Test Gönder</button></div>
     <div class="xs" style="margin-top:12px;text-align:left">Şifre değiştirme isteği (yönetici onaylar)</div>
     <input id="x-po" class="xi" type="password" placeholder="Mevcut şifren" autocomplete="off" style="width:100%;margin-top:4px">
     <div style="display:flex;gap:6px;margin-top:4px"><input id="x-pn" class="xi" type="password" placeholder="Yeni şifren" autocomplete="new-password"><button class="btn-modal" data-x="a_pwreq">İstek At</button></div>
@@ -1798,7 +1804,7 @@ function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılı
 const xAdR = () => {
   const q = ((document.getElementById("x-adq") || {}).value || "").trim().toLowerCase(), el = document.getElementById("x-adl"); if (!el) return;
   const l = ADM.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q)); AD.list = l;
-  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? DOT1 : DOT0} ${xAv(u.av)} ${xNm(u.name, u.nc)}${u.admin ? " ♛︎" : ""}${u.banned ? " <span style=\"color:#f87171\">[BAN]</span>" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span><br><span class="xs">Kod: ${u.code ? `<b data-x="cp" style="color:#38bdf8;cursor:pointer">${esc(u.code)}</b>` : "-"} · Şifre: gizli (şifreli saklanır)${u.req ? ` · <span style="color:#facc15">şifre isteği var</span>` : ""}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="xl" style="color:#facc15;margin:0" data-x="a_pwset" data-v="${esc(u.email)}">Şifre Ata</span>${u.admin ? "" : `<span class="xl" style="color:#f87171;margin:0" data-x="a_adel" data-v="${esc(u.email)}">✕ Sil</span>`}</span></div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
+  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? DOT1 : DOT0} ${xAv(u.av)} ${xNm(u.name, u.nc)}${u.admin ? " ♛︎" : ""}${u.banned ? " <span style=\"color:#f87171\">[BAN]</span>" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span><br><span class="xs">Kod: ${u.code ? `<b data-x="cp" style="color:#38bdf8;cursor:pointer">${esc(u.code)}</b>` : "-"} · Şifre: gizli (şifreli saklanır)${u.push ? " · bildirim açık" : ""}${u.req ? ` · <span style="color:#facc15">şifre isteği var</span>` : ""}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="xl" style="color:#facc15;margin:0" data-x="a_pwset" data-v="${esc(u.email)}">Şifre Ata</span>${u.admin ? "" : `<span class="xl" style="color:#f87171;margin:0" data-x="a_adel" data-v="${esc(u.email)}">✕ Sil</span>`}</span></div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
@@ -1852,14 +1858,14 @@ function xAcc(k, v, t) {
   else if (k === "a_selall") { (AD.list || []).forEach(u => AD.sel.add(u.email)); xAdR(); }
   else if (k === "a_selnone") { AD.sel.clear(); xAdT(); }
   else if (k === "a_reply") { AD.sel = new Set([v]); AD.tab = "dm"; xAdT(); }
-  else if (k === "a_ansend") { if (confirm("Duyuru TÜM oyunculara gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "all", title: val("x-mt"), body: val("x-mb") }), () => "✉︎ Duyuru yayınlandı"); }
-  else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✓ " + j.n + " oyuncuya gönderildi");
-  else if (k === "a_gfsend") { const amt = +val("x-ga"); if (confirm(AD.sel.size + " oyuncuya +$" + amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt, body: val("x-mb") }), j => j.n + " oyuncuya hediye gönderildi"); }
+  else if (k === "a_ansend") { if (confirm("Duyuru TÜM oyunculara gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "all", title: val("x-mt"), body: val("x-mb") }), j => "✉︎ Duyuru yayınlandı (" + (j.pushed || 0) + " cihaza bildirim)"); }
+  else if (k === "a_dmsend") sent(xApi({ a: "asend", tok, mode: "to", emails: [...AD.sel], title: val("x-mt"), body: val("x-mb") }), j => "✓ " + j.n + " oyuncuya gönderildi (" + (j.pushed || 0) + " cihaza bildirim)");
+  else if (k === "a_gfsend") { const amt = +val("x-ga"); if (confirm(AD.sel.size + " oyuncuya +$" + amt + " hediye gönderilsin mi?")) sent(xApi({ a: "asend", tok, mode: "gift", emails: [...AD.sel], amt, body: val("x-mb") }), j => j.n + " oyuncuya hediye gönderildi (" + (j.pushed || 0) + " cihaza bildirim)"); }
   else if (k === "a_cpsend") {
     const amt = +val("x-ga"), on = id => document.getElementById(id + "-on").checked, start = on("x-gs") ? dtv("x-gs") : 0, until = on("x-ge") ? dtv("x-ge") : 0, reg = on("x-gr") ? dtv("x-gr") : 0;
     if (on("x-gs") && !start || on("x-ge") && !until || on("x-gr") && !reg) return xAcMsg("Seçtiğin tarih alanlarını doldur");
     const sm = "+$" + amt + " | Başlangıç: " + (start ? xTm(start) : "hemen") + " | Bitiş: " + (until ? xTm(until) : "süresiz") + " | Kayıt sınırı: " + (reg ? xTm(reg) : "yok");
-    if (confirm("Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), () => "Kampanya başlatıldı"); setTimeout(xAdT, 600);
+    if (confirm("Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), j => "Kampanya başlatıldı (" + (j.pushed || 0) + " cihaza bildirim)"); setTimeout(xAdT, 600);
   }
   else if (k === "a_cpdel") { if (confirm("Kampanya silinsin mi?")) xApi({ a: "agfdel", tok, id: v }).then(() => xAdT()).catch(e => xAcMsg(e.message)); }
   else if (k === "a_unban") { if (confirm("Bu hesabın banı kaldırılsın mı?")) xApi({ a: "aunban", tok, email: v }).then(() => { xAdT(); xAcMsg("Ban kaldırıldı", 1); }).catch(e => xAcMsg(e.message)); }
@@ -1903,6 +1909,7 @@ function xMaxInit() {
   b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
 }
 function xInit() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { });
   document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
   document.getElementById("btn-new-game").addEventListener("click", () => { X = fresh(); localStorage.removeItem(XK); updateUI(); drawChart(); });
   const f = () => document.documentElement.style.setProperty("--vh", innerHeight + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
@@ -1974,6 +1981,33 @@ function mmEnd(win, why) {
   document.getElementById("main-screen").appendChild(o); playSound(win ? "levelup" : "error");
 }
 const _uiOrig = updateUI; updateUI = function () { _uiOrig.apply(this, arguments); if (MODE === "m") { mmBar(); if (gameStarted && !MM.over && xNW() >= MM.target) mmEnd(true); } };
+
+/* ---- Gerçek bildirim (Web Push) ---- */
+const xB64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const xPushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol !== "file:";
+const xSwReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, j) => setTimeout(() => j(new Error("Servis çalışanı hazır değil (siteyi HTTPS üzerinden aç)")), 4000))]);
+async function xPushState() {
+  const st = document.getElementById("x-pst"), bt = document.getElementById("x-pon"), tt = document.getElementById("x-ptest"); if (!st) return;
+  if (!xPushOK()) { st.textContent = "Bu cihaz/uygulama bildirimi desteklemiyor. APK'nın Chrome tabanlı (TWA) olması gerekir."; bt.style.display = tt.style.display = "none"; return; }
+  if (Notification.permission === "denied") { st.textContent = "Bildirim izni engellenmiş. Cihaz ayarlarından uygulamaya bildirim izni ver."; bt.style.display = tt.style.display = "none"; return; }
+  let on = false; try { on = !!(await (await xSwReady()).pushManager.getSubscription()); } catch (e) { }
+  st.textContent = on ? "Bildirimler bu cihazda AÇIK." : "Bildirimler kapalı."; bt.textContent = on ? "Bildirimleri Kapat" : "Bildirimleri Aç"; bt.dataset.x = on ? "p_off" : "p_on"; tt.style.display = on ? "" : "none";
+}
+async function xPushOn() {
+  try {
+    if (!xPushOK()) return xAcMsg("Bu cihaz bildirimi desteklemiyor");
+    if (await Notification.requestPermission() !== "granted") return xAcMsg("Bildirim izni verilmedi");
+    const reg = await xSwReady(), k = (await xApi({ a: "vapid", tok: TOK() })).key; if (!k) return xAcMsg("Sunucuda bildirim anahtarı (VAPID) tanımlı değil");
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: xB64(k) });
+    await xApi({ a: "psub", tok: TOK(), sub: sub.toJSON() }); xAcct("✓ Bildirimler açıldı", 1);
+  } catch (e) { xAcMsg("Bildirim açılamadı: " + e.message); }
+}
+async function xPushOff() {
+  try { const sub = await (await xSwReady()).pushManager.getSubscription(); if (sub) { await xApi({ a: "punsub", tok: TOK(), endpoint: sub.endpoint }); await sub.unsubscribe(); } xAcct("Bildirimler kapatıldı", 1); } catch (e) { xAcMsg(e.message); }
+}
+async function xPushTest() { try { const j = await xApi({ a: "ptest", tok: TOK() }); xAcMsg(j.n ? "✓ Test bildirimi gönderildi" : "Gönderilemedi (sunucuda VAPID anahtarları tanımlı mı?)", !!j.n); } catch (e) { xAcMsg(e.message); } }
+{ const _xAcct = xAcct; xAcct = function (m, g) { _xAcct(m, g); xPushState(); }; }
 
 function init() { bindEvents(); xInit();
     if (MODE === "m") document.body.classList.add("mm");

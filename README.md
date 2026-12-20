@@ -11,6 +11,7 @@ Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kript
 - **Görev Modu:** ana oyundan tamamen ayrı (ayrı kayıt ve bakiye; skor tablosu, duyuru, arkadaş yok). Örnek görev: 2 günde 10.000 → 35.000
 - **Kişiselleştirme:** 2-22 karakterlik kullanıcı adı, isim rengi (düz renkler ücretsiz, parlak renkler oyun içi 1.200 $), 5 renk teması (Klasik Yeşil, Koyu Mavi, Bordo Kırmızı, Sarı Mat, Mor Gece)
 - **Admin paneli:** oyuncu listesi (Gmail, oyuncu kodu), şifre atama, şifre değiştirme istekleri, ban, duyuru, hediye
+- **Gerçek bildirimler (Web Push):** admin hediye gönderdiğinde, duyuru veya kampanya başlattığında uygulama kapalıyken bile cihaza bildirim düşer
 - **Ana Menü** tuşu ile oyundan çıkıp ilerlemeni kaydederek menüye dönebilirsin
 
 ## Dosya yapısı
@@ -19,7 +20,10 @@ Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kript
 /
 ├── index.html        # Oyun (tek dosya: HTML + CSS + JS)
 ├── intro.mp4         # Açılış videosu
-├── logo.png          # Sekme ikonu (kendi logonu ekle)
+├── logo.png          # Sekme/bildirim ikonu (kendi logonu ekle, 512x512 önerilir)
+├── sw.js             # Servis çalışanı (bildirimleri gösterir)
+├── manifest.webmanifest  # PWA bilgileri
+├── package.json      # web-push bağımlılığı
 ├── README.md
 └── api/
     └── scores.js     # Sunucu (Vercel Serverless Function)
@@ -35,6 +39,15 @@ Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kript
 4. Deploy et. Site `https://projeadi.vercel.app` gibi bir adreste açılır.
 
 Siteyi başka bir yerde barındırırsan `index.html` içindeki `API_BASE` değerine Vercel adresini yaz.
+
+## Gerçek bildirimler
+
+1. VAPID anahtarı üret: `npx web-push generate-vapid-keys`
+2. Vercel > Settings > Environment Variables bölümüne ekle: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (örn. `mailto:senin@gmail.com`). Sonra yeniden deploy et.
+3. Oyuncu: Hesap Ayarları > **Bildirimleri Aç**. İzin verince cihaz kaydedilir (hesap başına en fazla 5 cihaz). Test Gönder ile denenir.
+4. Admin: duyuru, hediye, özel mesaj ve hediye kampanyası gönderince bildirim otomatik gider. Admin paneli kaç cihaza gittiğini gösterir. Şifre isteği gelince adminlere, onay/ret olunca oyuncuya da bildirim gider.
+
+**APK notu:** Bildirimler Chrome'un push altyapısını kullanır. APK'yı PWABuilder veya Bubblewrap ile (TWA) oluşturursan çalışır. Genel "WebView" sarmalayıcılar (WebIntoApp, AppsGeyser vb.) Push API'yi desteklemez; bu durumda ayarlarda "cihaz bildirimi desteklemiyor" yazar. Site HTTPS ile açılmalıdır.
 
 ## Şifre güvenliği
 
