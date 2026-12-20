@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const NAME = /^[\p{L}\p{N} _.-]{2,16}$/u;
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
@@ -155,7 +155,7 @@ async function deleteUser(email) {
   (rs || []).forEach((x) => cmds.push(["SREM", "rq:" + split(x).email, e]));
   if (String(u.av || "").startsWith("img:")) cmds.push(["DEL", "ph:" + u.av.slice(4)]);
   cmds.push(["DEL", "u:" + email], ["DEL", "n:" + norm(u.name)], ["DEL", "s:" + email], ["DEL", "p:" + email], ["DEL", "k:" + email], ["DEL", "fl:" + email], ["DEL", "rq:" + email], ["DEL", "rs:" + email],
-    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "ib:" + email], ["DEL", "annr:" + email], ["DEL", "ac:" + email], ["DEL", "bn:" + email], ["DEL", "gc:" + email], ["DEL", "jt:" + email], ["DEL", "mc:" + email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
+    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "ib:" + email], ["DEL", "annr:" + email], ["DEL", "ac:" + email], ["DEL", "bn:" + email], ["DEL", "gc:" + email], ["DEL", "jt:" + email], ["DEL", "mc:" + email], ["DEL", "pwq:" + email], ["SREM", "pwql", email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
   if (k) cmds.push(["DEL", "c:" + k]);
   await redis(cmds); return true;
 }
@@ -287,6 +287,20 @@ module.exports = async (req, res) => {
       if (/^[a-f0-9]{64}$/.test(b.tok || "")) await redis([["DEL", "t:" + b.tok]]);
       return ok();
     }
+    if (a === "pwreq") { // şifre değiştirme isteği: giriş yapmadan da atılabilir; mevcut şifre doğrulanır, yeni şifre şifreli (hash) saklanır
+      const q = String(b.user || "").trim().slice(0, 60), npw = String(b.npw || "");
+      if (!q) return fail(400, "Kullanıcı adı veya Gmail yaz");
+      if (npw.length < 4 || npw.length > 64) return fail(400, "Yeni şifre en az 4 karakter olmalı");
+      const [n] = await redis([["INCR", "rlq:" + norm(q)], ["EXPIRE", "rlq:" + norm(q), 600]]);
+      if (n > 5) return fail(429, "Çok fazla deneme. 10 dakika sonra tekrar dene");
+      let email = norm(q), u = jp((await redis([["GET", "u:" + email]]))[0]);
+      if (!u) { const [em] = await redis([["GET", "n:" + norm(q)]]); if (em) { email = em; u = jp((await redis([["GET", "u:" + em]]))[0]); } }
+      if (!u || !crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h))) return fail(401, "Kullanıcı adı veya mevcut şifre hatalı");
+      const salt = crypto.randomBytes(16).toString("hex"), t = Date.now();
+      await redis([["SET", "pwq:" + email, JSON.stringify({ name: u.name, email, t, salt, h: hash(npw, salt) })], ["SADD", "pwql", email],
+        ["LPUSH", "ainb", JSON.stringify({ id: newId(), t, name: u.name, email, body: "Şifre değiştirme isteği gönderdi (Admin Paneli > Şifre sekmesinden onaylayabilirsin)." })], ["LTRIM", "ainb", 0, 199]]);
+      return ok();
+    }
     const s = await session(b.tok);
     if (!s) return fail(401, "Oturum süresi doldu");
     if (s.banned) return banRes();
@@ -386,8 +400,7 @@ module.exports = async (req, res) => {
       if (!isAdmin) return fail(403, "Yetkin yok");
       if (a === "agf") {
         const raw = (await redis([["LRANGE", "gfl", 0, 19]]))[0] || [], l = raw.map(jp).filter(Boolean), cs = l.length ? await redis(l.map((x) => ["SCARD", "gfm:" + x.id])) : [];
-        const uk = await scanKeys("u:*", 3000), uu = (await mget(uk)).map(jp).filter(Boolean), now = Date.now(); // her kampanya kaç oyuncuya görünüyor
-        return ok({ total: uu.length, camps: l.map((x, i) => Object.assign({}, x, { n: cs[i] || 0, elig: uu.filter((u) => campState(x, u.ct || 0, now) !== "no").length })) });
+        return ok({ camps: l.map((x, i) => Object.assign({}, x, { n: cs[i] || 0 })) });
       }
       if (a === "agfdel") {
         const raw = (await redis([["LRANGE", "gfl", 0, 19]]))[0] || [], hit = raw.find((x) => (jp(x) || {}).id === b.id); if (!hit) return fail(404, "Kampanya bulunamadı");
@@ -404,10 +417,33 @@ module.exports = async (req, res) => {
         return (await deleteUser(em)) ? ok() : fail(404, "Kullanıcı bulunamadı");
       }
       const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
-      const bs = await mget(keys.map((k) => "bn:" + k.slice(2)));
-      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
+      const bs = await mget(keys.map((k) => "bn:" + k.slice(2))), cs = await mget(keys.map((k) => "k:" + k.slice(2))), qs = await mget(keys.map((k) => "pwq:" + k.slice(2)));
+      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { code: cs[i] || "", req: !!qs[i], banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
         .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
-      return ok({ users });
+      return ok({ users, pqn: ((await redis([["SCARD", "pwql"]]))[0]) || 0 });
+    }
+
+    if (a === "apwset" || a === "apwq" || a === "apwok" || a === "apwno") { // ADMIN: şifre atama / şifre istekleri
+      if (!isAdmin) return fail(403, "Yetkin yok");
+      const note = (em, title, body) => [["LPUSH", "ib:" + em, JSON.stringify({ id: newId(), t: Date.now(), k: "admin", title, body, from: "Sistem", r: 0, c: 0 })], ["LTRIM", "ib:" + em, 0, 49]];
+      if (a === "apwq") {
+        const em = (await redis([["SMEMBERS", "pwql"]]))[0] || [], rs = em.length ? await mget(em.map((e) => "pwq:" + e)) : [], ks = em.length ? await mget(em.map((e) => "k:" + e)) : [];
+        const reqs = [], stale = []; em.forEach((e, i) => { const r = jp(rs[i]); if (r) reqs.push({ name: r.name, email: e, t: r.t, code: ks[i] || "" }); else stale.push(["SREM", "pwql", e]); });
+        if (stale.length) await redis(stale);
+        return ok({ reqs: reqs.sort((x, y) => y.t - x.t) });
+      }
+      const em = norm(b.email), u = jp((await redis([["GET", "u:" + em]]))[0]); if (!u) return fail(404, "Kullanıcı bulunamadı");
+      const done = [["DEL", "pwq:" + em], ["SREM", "pwql", em]];
+      if (a === "apwset") {
+        const pw = String(b.pw || ""); if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre 4-64 karakter olmalı");
+        u.salt = crypto.randomBytes(16).toString("hex"); u.h = hash(pw, u.salt);
+        await redis([["SET", "u:" + em, JSON.stringify(u)], ...done, ...(em === s.email ? [] : note(em, "Şifren değiştirildi", "Şifren yönetici tarafından değiştirildi. Yeni şifreni yöneticiden öğrenebilirsin."))]);
+        return ok();
+      }
+      const r = jp((await redis([["GET", "pwq:" + em]]))[0]); if (!r) return fail(404, "İstek bulunamadı");
+      if (a === "apwok") { u.salt = r.salt; u.h = r.h; await redis([["SET", "u:" + em, JSON.stringify(u)], ...done, ...note(em, "Şifren değiştirildi", "Şifre değiştirme isteğin onaylandı. Artık yeni şifrenle giriş yapabilirsin.")]); }
+      else await redis([...done, ...note(em, "Şifre isteği reddedildi", "Şifre değiştirme isteğin yönetici tarafından reddedildi.")]);
+      return ok();
     }
 
     if (a === "ping") { // canlı durum: 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır
