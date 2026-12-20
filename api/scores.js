@@ -4,11 +4,15 @@
 //
 // Opsiyonel ortam değişkeni:  ADMIN_EMAILS = "senin@gmail.com,baska@gmail.com"
 //   -> Sadece bu hesaplar Admin Paneli'ni görür (kullanıcı listesi + hesap silme).
+//
+// Gerçek bildirim (Web Push) için ortam değişkenleri (npx web-push generate-vapid-keys ile üret):
+//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT = "mailto:senin@gmail.com"
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
+const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
 const NCOL = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#f97316", "#a855f7", "#ec4899", "#22d3ee", "#ffffff"], NANIM = ["mk", "ag", "gm"], NC_COST = 1200; // isim renkleri: düz renk ücretsiz, parlak (animasyonlu) 1.200$
 const CNAME = /^[\p{L}\p{N} _.-]{3,20}$/u;
@@ -31,6 +35,25 @@ async function redis(cmds) {
   const r = await fetch(U + "/pipeline", { method: "POST", headers: { Authorization: "Bearer " + T, "Content-Type": "application/json" }, body: JSON.stringify(cmds) });
   return (await r.json()).map((x) => x.result);
 }
+// ---- Gerçek bildirim (Web Push): abonelikler "ps:<email>" hash'inde, abone e-postalar "psl" kümesinde ----
+let WP;
+function wpush() { if (WP !== undefined) return WP; WP = false; try { if (VPUB && VPRIV) { const w = require("web-push"); w.setVapidDetails(VSUBJ, VPUB, VPRIV); WP = w; } } catch (e) { } return WP; }
+async function push(to, p) { // to: "all" | [email, ...]  -> gönderilen cihaz sayısı
+  const w = wpush(); if (!w) return 0;
+  const work = (async () => {
+    const em = to === "all" ? ((await redis([["SMEMBERS", "psl"]]))[0] || []) : [...new Set((to || []).map(norm))].slice(0, 500);
+    if (!em.length) return 0;
+    const hs = await redis(em.map((e) => ["HGETALL", "ps:" + e])), jobs = [];
+    em.forEach((e, i) => { const h = hs[i] || [], o = {}; if (Array.isArray(h)) for (let k = 0; k < h.length; k += 2) o[h[k]] = h[k + 1]; else Object.assign(o, h); Object.keys(o).forEach((f) => { const sub = jp(o[f]); if (sub) jobs.push({ e, f, sub }); }); });
+    const payload = JSON.stringify({ title: String(p.title || "BorsaOS").slice(0, 80), body: String(p.body || "").slice(0, 200), tag: p.tag || "bos", url: "/" });
+    let sent = 0; const dead = [];
+    for (let i = 0; i < jobs.length; i += 25) await Promise.all(jobs.slice(i, i + 25).map(async (j) => { try { await w.sendNotification(j.sub, payload, { TTL: 86400, urgency: "high" }); sent++; } catch (err) { if (err && (err.statusCode === 404 || err.statusCode === 410)) dead.push(["HDEL", "ps:" + j.e, j.f]); } }));
+    if (dead.length) await redis(dead);
+    return sent;
+  })();
+  try { return await Promise.race([work, new Promise((r) => setTimeout(() => r(0), 8000))]); } catch (e) { return 0; }
+}
+
 async function mget(keys) { // 500'erli parçalarla MGET
   const out = [];
   for (let i = 0; i < keys.length; i += 500) { const [r] = await redis([["MGET", ...keys.slice(i, i + 500)]]); out.push(...(r || [])); }
@@ -158,7 +181,7 @@ async function deleteUser(email) {
   (rs || []).forEach((x) => cmds.push(["SREM", "rq:" + split(x).email, e]));
   if (String(u.av || "").startsWith("img:")) cmds.push(["DEL", "ph:" + u.av.slice(4)]);
   cmds.push(["DEL", "u:" + email], ["DEL", "n:" + norm(u.name)], ["DEL", "s:" + email], ["DEL", "p:" + email], ["DEL", "k:" + email], ["DEL", "fl:" + email], ["DEL", "rq:" + email], ["DEL", "rs:" + email],
-    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "ib:" + email], ["DEL", "annr:" + email], ["DEL", "ac:" + email], ["DEL", "bn:" + email], ["DEL", "gc:" + email], ["DEL", "jt:" + email], ["DEL", "mc:" + email], ["DEL", "pwq:" + email], ["SREM", "pwql", email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
+    ["DEL", "unr:" + email], ["DEL", "ci:" + email], ["DEL", "ib:" + email], ["DEL", "annr:" + email], ["DEL", "ac:" + email], ["DEL", "bn:" + email], ["DEL", "gc:" + email], ["DEL", "jt:" + email], ["DEL", "mc:" + email], ["DEL", "ps:" + email], ["SREM", "psl", email], ["DEL", "pwq:" + email], ["SREM", "pwql", email], ["ZREM", LB, u.name], ["DEL", "cache:clubs"]);
   if (k) cmds.push(["DEL", "c:" + k]);
   await redis(cmds); return true;
 }
@@ -302,6 +325,7 @@ module.exports = async (req, res) => {
       const salt = crypto.randomBytes(16).toString("hex"), t = Date.now();
       await redis([["SET", "pwq:" + email, JSON.stringify({ name: u.name, email, t, salt, h: hash(npw, salt) })], ["SADD", "pwql", email],
         ["LPUSH", "ainb", JSON.stringify({ id: newId(), t, name: u.name, email, body: "Şifre değiştirme isteği gönderdi (Admin Paneli > Şifre sekmesinden onaylayabilirsin)." })], ["LTRIM", "ainb", 0, 199]]);
+      await push(ADMINS, { title: "Şifre değiştirme isteği", body: u.name + " şifre değiştirmek istiyor.", tag: "pwq" });
       return ok();
     }
     const s = await session(b.tok);
@@ -314,6 +338,20 @@ module.exports = async (req, res) => {
       const u = jp((await redis([["GET", "u:" + s.email]]))[0]); if (String(u.av || "").startsWith("img:")) await redis([["DEL", "ph:" + u.av.slice(4)]]);
       u.av = b.av; await redis([["SET", "u:" + s.email, JSON.stringify(u)]]); return ok({ av: b.av });
     }
+    if (a === "vapid") return ok({ key: VPUB });
+    if (a === "psub") { // cihaz aboneliği kaydet (en fazla 5 cihaz)
+      const sub = b.sub || {}, ep = String(sub.endpoint || "");
+      if (!/^https:\/\//.test(ep) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return fail(400, "Geçersiz abonelik");
+      const f = crypto.createHash("sha1").update(ep).digest("hex").slice(0, 16), cur = (await redis([["HKEYS", "ps:" + s.email]]))[0] || [];
+      const cmds = [["HSET", "ps:" + s.email, f, JSON.stringify({ endpoint: ep, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } })], ["SADD", "psl", s.email]];
+      if (!cur.includes(f) && cur.length >= 5) cmds.push(["HDEL", "ps:" + s.email, cur[0]]);
+      await redis(cmds); return ok();
+    }
+    if (a === "punsub") {
+      const f = crypto.createHash("sha1").update(String(b.endpoint || "")).digest("hex").slice(0, 16);
+      await redis([["HDEL", "ps:" + s.email, f]]); const [n] = await redis([["HLEN", "ps:" + s.email]]); if (!n) await redis([["SREM", "psl", s.email]]); return ok();
+    }
+    if (a === "ptest") return ok({ n: await push([s.email], { title: "BorsaOS", body: "Test bildirimi: bildirimler çalışıyor.", tag: "test" }) });
     if (a === "setnc") { // isim rengi: düz renkler ücretsiz, parlak renkler NC_COST (oyundaki nakit; düşme istemcide yapılır)
       const c = String(b.c == null ? "" : b.c), anim = NANIM.includes(c);
       if (c && !anim && !NCOL.includes(c)) return fail(400, "Geçersiz renk");
@@ -368,14 +406,16 @@ module.exports = async (req, res) => {
       const title = String(b.title || "").trim().slice(0, 60), body = String(b.body || "").trim().slice(0, 500), t = Date.now();
       if (b.mode === "all") {
         if (!title || !body) return fail(400, "Başlık ve metin gerekli");
-        await redis([["LPUSH", "ann", JSON.stringify({ id: newId(), t, title, body })], ["LTRIM", "ann", 0, 49]]); return ok();
+        await redis([["LPUSH", "ann", JSON.stringify({ id: newId(), t, title, body })], ["LTRIM", "ann", 0, 49]]); return ok({ pushed: await push("all", { title, body, tag: "ann" }) });
       }
       if (b.mode === "giftall") { // herkese açık, tarihli kampanya
         const amt = Number(b.amt); if (!GIFT_AMTS.includes(amt)) return fail(400, "Geçersiz miktar");
         const start = Number(b.start) || 0, until = Number(b.until) || 0, reg = Number(b.reg) || 0;
         if (until && until <= t) return fail(400, "Bitiş tarihi geçmişte olamaz");
         if (start && until && start >= until) return fail(400, "Başlangıç, bitişten önce olmalı");
-        await redis([["LPUSH", "gfl", JSON.stringify({ id: newId(), t, amt, start, until, reg, note: body })], ["LTRIM", "gfl", 0, 19]]); return ok();
+        await redis([["LPUSH", "gfl", JSON.stringify({ id: newId(), t, amt, start, until, reg, note: body })], ["LTRIM", "gfl", 0, 19]]);
+        const pushed = await push("all", { title: "Yeni hediye kampanyası", body: "+$" + amt + " hediye seni bekliyor." + (start > t ? " Başlangıç: " + new Date(start).toLocaleDateString("tr-TR") + "." : "") + (body ? " " + body : ""), tag: "camp" });
+        return ok({ pushed });
       }
       const em = [...new Set((Array.isArray(b.emails) ? b.emails : []).map(norm))].slice(0, 200), us = em.length ? await mget(em.map((e) => "u:" + e)) : [], ok2 = em.filter((e, i) => us[i]);
       if (!ok2.length) return fail(400, "Önce oyuncu seç");
@@ -383,7 +423,9 @@ module.exports = async (req, res) => {
       if (b.mode === "gift") { const amt = Number(b.amt); if (!GIFT_AMTS.includes(amt)) return fail(400, "Geçersiz miktar"); it = { k: "gift", title: "🎁 Hediye para", body: body || "Yönetimden hediye!", amt }; }
       else { if (!title || !body) return fail(400, "Başlık ve metin gerekli"); it = { k: "admin", title, body }; }
       const cmds = []; ok2.forEach((e) => cmds.push(["LPUSH", "ib:" + e, JSON.stringify(Object.assign({ id: newId(), t, r: 0, c: 0 }, it))], ["LTRIM", "ib:" + e, 0, 49]));
-      await redis(cmds); return ok({ n: ok2.length });
+      await redis(cmds);
+      const pushed = await push(ok2, b.mode === "gift" ? { title: "Hediye para geldi", body: "+$" + it.amt + " gelen kutunda seni bekliyor.", tag: "gift" } : { title: it.title, body: it.body, tag: "dm" });
+      return ok({ n: ok2.length, pushed });
     }
     if (a === "cph") { // galeriden kulüp fotoğrafı (operatörler)
       const [id] = await redis([["GET", "mc:" + s.email]]); if (!id) return fail(400, "Kulüpte değilsin");
@@ -428,8 +470,8 @@ module.exports = async (req, res) => {
         return (await deleteUser(em)) ? ok() : fail(404, "Kullanıcı bulunamadı");
       }
       const keys = await scanKeys("u:*", 3000), us = await mget(keys), ps = await mget(keys.map((k) => "p:" + k.slice(2))), now = Date.now();
-      const bs = await mget(keys.map((k) => "bn:" + k.slice(2))), cs = await mget(keys.map((k) => "k:" + k.slice(2))), qs = await mget(keys.map((k) => "pwq:" + k.slice(2)));
-      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { code: cs[i] || "", nc: u.nc || "", req: !!qs[i], banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
+      const bs = await mget(keys.map((k) => "bn:" + k.slice(2))), pset = new Set((await redis([["SMEMBERS", "psl"]]))[0] || []), cs = await mget(keys.map((k) => "k:" + k.slice(2))), qs = await mget(keys.map((k) => "pwq:" + k.slice(2)));
+      const users = keys.map((k, i) => { const u = jp(us[i]) || {}, p = jp(ps[i]); return { code: cs[i] || "", push: pset.has(keys[i].slice(2)), nc: u.nc || "", req: !!qs[i], banned: !!bs[i], name: u.name || "?", av: u.av || "", email: k.slice(2), admin: ADMINS.includes(k.slice(2)), nw: p ? p.nw : null, online: !!p && now - p.t < 40000 }; })
         .sort((x, y) => (y.nw == null ? -1e13 : y.nw) - (x.nw == null ? -1e13 : x.nw)).slice(0, 500);
       return ok({ users, pqn: ((await redis([["SCARD", "pwql"]]))[0]) || 0 });
     }
@@ -452,8 +494,8 @@ module.exports = async (req, res) => {
         return ok();
       }
       const r = jp((await redis([["GET", "pwq:" + em]]))[0]); if (!r) return fail(404, "İstek bulunamadı");
-      if (a === "apwok") { u.salt = r.salt; u.h = r.h; await redis([["SET", "u:" + em, JSON.stringify(u)], ...done, ...note(em, "Şifren değiştirildi", "Şifre değiştirme isteğin onaylandı. Artık yeni şifrenle giriş yapabilirsin.")]); }
-      else await redis([...done, ...note(em, "Şifre isteği reddedildi", "Şifre değiştirme isteğin yönetici tarafından reddedildi.")]);
+      if (a === "apwok") { u.salt = r.salt; u.h = r.h; await redis([["SET", "u:" + em, JSON.stringify(u)], ...done, ...note(em, "Şifren değiştirildi", "Şifre değiştirme isteğin onaylandı. Artık yeni şifrenle giriş yapabilirsin.")]); await push([em], { title: "Şifren değiştirildi", body: "İsteğin onaylandı. Yeni şifrenle giriş yapabilirsin.", tag: "pw" }); }
+      else { await redis([...done, ...note(em, "Şifre isteği reddedildi", "Şifre değiştirme isteğin yönetici tarafından reddedildi.")]); await push([em], { title: "Şifre isteği reddedildi", body: "Şifre değiştirme isteğin yönetici tarafından reddedildi.", tag: "pw" }); }
       return ok();
     }
 
