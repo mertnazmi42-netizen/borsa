@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
 const NCOL = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#f97316", "#a855f7", "#ec4899", "#22d3ee", "#ffffff"], NANIM = ["mk", "ag", "gm"], NC_COST = 1200; // isim renkleri: düz renk ücretsiz, parlak (animasyonlu) 1.200$
