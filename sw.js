@@ -4,7 +4,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "BorsaOS", {
-    body: d.body || "", icon: "logo.png", badge: "logo.png", tag: d.tag || "bos", renotify: true, data: { url: d.url || "/" }
+    body: d.body || "", icon: "logo.png", badge: "badge.png", tag: d.tag || "bos", renotify: true, data: { url: d.url || "/" }
   }));
 });
 self.addEventListener("notificationclick", e => {

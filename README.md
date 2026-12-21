@@ -21,6 +21,7 @@ Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kript
 ├── index.html        # Oyun (tek dosya: HTML + CSS + JS)
 ├── intro.mp4         # Açılış videosu
 ├── logo.png          # Sekme/bildirim ikonu (kendi logonu ekle, 512x512 önerilir)
+├── badge.png         # Bildirim küçük ikonu (beyaz/saydam, 96x96)
 ├── sw.js             # Servis çalışanı (bildirimleri gösterir)
 ├── manifest.webmanifest  # PWA bilgileri
 ├── package.json      # web-push bağımlılığı
@@ -44,7 +45,7 @@ Siteyi başka bir yerde barındırırsan `index.html` içindeki `API_BASE` değe
 
 1. VAPID anahtarı üret: `npx web-push generate-vapid-keys`
 2. Vercel > Settings > Environment Variables bölümüne ekle: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (örn. `mailto:senin@gmail.com`). Sonra yeniden deploy et.
-3. Oyuncu: Hesap Ayarları > **Bildirimleri Aç**. İzin verince cihaz kaydedilir (hesap başına en fazla 5 cihaz). Test Gönder ile denenir.
+3. Oyuncular oyuna girip yaklaşık 2 dakika oynadıktan sonra otomatik olarak "Bildirimleri açalım mı?" penceresini görür; elle açmak için Hesap Ayarları > **Bildirimleri Aç**. İzin verilince cihaz kaydedilir (hesap başına en fazla 5 cihaz). Test Gönder ile denenir.
 4. Admin: duyuru, hediye, özel mesaj ve hediye kampanyası gönderince bildirim otomatik gider. Admin paneli kaç cihaza gittiğini gösterir. Şifre isteği gelince adminlere, onay/ret olunca oyuncuya da bildirim gider.
 
 **APK notu:** Bildirimler Chrome'un push altyapısını kullanır. APK'yı PWABuilder veya Bubblewrap ile (TWA) oluşturursan çalışır. Genel "WebView" sarmalayıcılar (WebIntoApp, AppsGeyser vb.) Push API'yi desteklemez; bu durumda ayarlarda "cihaz bildirimi desteklemiyor" yazar. Site HTTPS ile açılmalıdır.

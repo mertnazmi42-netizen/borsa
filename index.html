@@ -1549,6 +1549,9 @@ function xAct(k, v, t) {
   playSound("click"); const a = getSelected(), err = () => playSound("error");
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
   if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
+  if (k === "p_yes" || k === "p_never") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex";
+    if (k === "p_never") { localStorage.setItem("bos_pnever", "1"); return; }
+    xPushEnable(true).then(ok => { if (ok) xApi({ a: "ptest", tok: TOK() }); }).catch(() => { }); return; }
   if (k === "p_on") return xPushOn(); if (k === "p_off") return xPushOff(); if (k === "p_test") return xPushTest();
   if (k === "mm") return mmMenu(); if (k === "mm_go") return mmStart(v); if (k === "mm_cont") { localStorage.setItem("bos_auto", "m-continue"); return location.reload(); }
   if (k === "mm_retry") return mmStart(MM.id); if (k === "mm_home") return location.reload(); if (k === "ncset") return xNcSet(v);
@@ -1910,6 +1913,10 @@ function xMaxInit() {
 }
 function xInit() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { });
+  if (MODE !== "m") { // görev modu ana oyundan ayrı: bildirim isteği yok
+    setTimeout(() => xPushEnable(false).catch(() => { }), 6000); // izin zaten verilmişse sessizce abone ol
+    let pt = 0; const piv = setInterval(() => { if (!gameStarted || isPaused || document.hidden) return; pt += 10; if (pt >= 120) { clearInterval(piv); xPushAsk(); } }, 10000);
+  }
   document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
   document.getElementById("btn-new-game").addEventListener("click", () => { X = fresh(); localStorage.removeItem(XK); updateUI(); drawChart(); });
   const f = () => document.documentElement.style.setProperty("--vh", innerHeight + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
@@ -1993,15 +2000,28 @@ async function xPushState() {
   let on = false; try { on = !!(await (await xSwReady()).pushManager.getSubscription()); } catch (e) { }
   st.textContent = on ? "Bildirimler bu cihazda AÇIK." : "Bildirimler kapalı."; bt.textContent = on ? "Bildirimleri Kapat" : "Bildirimleri Aç"; bt.dataset.x = on ? "p_off" : "p_on"; tt.style.display = on ? "" : "none";
 }
+async function xPushEnable(ask) { // ask=true: izin penceresini aç; false: izin zaten verilmişse sessizce abone ol
+  if (!xPushOK() || !TOK()) return false;
+  if (Notification.permission === "default") { if (!ask) return false; if (await Notification.requestPermission() !== "granted") return false; }
+  if (Notification.permission !== "granted") return false;
+  const reg = await xSwReady(), k = (await xApi({ a: "vapid", tok: TOK() })).key; if (!k) throw new Error("Sunucuda bildirim anahtarı (VAPID) tanımlı değil");
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: xB64(k) });
+  await xApi({ a: "psub", tok: TOK(), sub: sub.toJSON() }); return true;
+}
 async function xPushOn() {
   try {
     if (!xPushOK()) return xAcMsg("Bu cihaz bildirimi desteklemiyor");
-    if (await Notification.requestPermission() !== "granted") return xAcMsg("Bildirim izni verilmedi");
-    const reg = await xSwReady(), k = (await xApi({ a: "vapid", tok: TOK() })).key; if (!k) return xAcMsg("Sunucuda bildirim anahtarı (VAPID) tanımlı değil");
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: xB64(k) });
-    await xApi({ a: "psub", tok: TOK(), sub: sub.toJSON() }); xAcct("✓ Bildirimler açıldı", 1);
+    if (Notification.permission === "denied") return xAcMsg("Bildirim izni engellenmiş (cihaz ayarlarından aç)");
+    if (await xPushEnable(true)) xAcct("✓ Bildirimler açıldı", 1); else xAcMsg("Bildirim izni verilmedi");
   } catch (e) { xAcMsg("Bildirim açılamadı: " + e.message); }
+}
+// Oyuna girip biraz oynadıktan sonra (2 dk) bir kez sor; "Kapat" = 2 gün sonra tekrar, "Bir daha sorma" = hiç sorma
+function xPushAsk() {
+  if (!xPushOK() || !TOK() || Notification.permission !== "default" || localStorage.getItem("bos_pnever")) return;
+  if (Date.now() - (+localStorage.getItem("bos_pask") || 0) < 2 * 86400000) return;
+  localStorage.setItem("bos_pask", Date.now());
+  xTop("x-pask", `<h2>Bildirimleri açalım mı?</h2><p style="font-size:12px;line-height:1.6;margin:6px 0">Hediye, duyuru ve kampanyalardan anında haberdar ol. Uygulama kapalıyken bile bildirim gelir.</p><div class="modal-buttons"><button class="btn-modal" data-x="p_yes">Bildirimleri Aç</button><button class="btn-modal secondary" data-x="p_never">Bir daha sorma</button></div>`);
 }
 async function xPushOff() {
   try { const sub = await (await xSwReady()).pushManager.getSubscription(); if (sub) { await xApi({ a: "punsub", tok: TOK(), endpoint: sub.endpoint }); await sub.unsubscribe(); } xAcct("Bildirimler kapatıldı", 1); } catch (e) { xAcMsg(e.message); }
