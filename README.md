@@ -1,17 +1,21 @@
 # BorsaOS Holding
 
-Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kripto, emtia ve mülk al-sat, yönetici ve bot kirala, bankadan borç al, arkadaşlarınla ve kulüplerle yarış.
+Tarayıcıda oynanan, Türkçe bir borsa ve yatırım simülasyonu. Hisse, kripto, emtia ve mülk al-sat, yönetici ve koç tut, bankadan borç al, arkadaşlarınla ve kulüplerle yarış.
 
 ## Özellikler
 
-- **Piyasa:** hisseler, kripto, emtia ve mülkler; boğa/ayı/yatay rejimler, sektör etkileri, piyasa çöküşleri ve balonlar
-- **Ekonomi:** temettü, kira, komisyon ve vergi, banka (borç/mevduat), yönetici ve bot sistemi, kalıcı başarılar
+- **Piyasa:** hisseler, kripto + emtia ve mülkler (3 sekme); boğa/ayı/yatay rejimler, sektör etkileri, piyasa çöküşleri ve balonlar
+- **Ekonomi:** temettü, kira, komisyon ve vergi, banka (borç/mevduat), yönetici ve koç sistemi, kalıcı başarılar
 - **Hesap sistemi:** Gmail ile kayıt/giriş, bulut kayıt, canlı skor tablosu
 - **Sosyal:** arkadaşlar, mesajlaşma, kulüpler ve kulüp sıralaması
 - **Görev Modu:** ana oyundan tamamen ayrı (ayrı kayıt ve bakiye; skor tablosu, duyuru, arkadaş yok). Örnek görev: 2 günde 10.000 → 35.000
 - **Kişiselleştirme:** 2-22 karakterlik kullanıcı adı, isim rengi (düz renkler ücretsiz, parlak renkler oyun içi 1.200 $), 5 renk teması (Klasik Yeşil, Koyu Mavi, Bordo Kırmızı, Sarı Mat, Mor Gece)
 - **Admin paneli:** oyuncu listesi (Gmail, oyuncu kodu), şifre atama, şifre değiştirme istekleri, ban, duyuru, hediye
 - **Gerçek bildirimler (Web Push):** admin hediye gönderdiğinde, duyuru veya kampanya başlattığında uygulama kapalıyken bile cihaza bildirim düşer
+- **Koç sistemi:** botların yerine geldi. Koçun kalitesi tahmin isabetini ve ipucu sıklığını belirler; bütçene göre "Salı 17:00 civarı BİM düşecek" gibi zamanlı ipuçları verir (günde en fazla 2, bazı haftalar hiç)
+- **Hafta günleri:** saat artık "76. gün Cumartesi 18:56" şeklinde gösterilir
+- **Şans avansı:** elinde bulunan varlığın yükselme ihtimali %50 yerine %53-57 olur
+- **Dil:** Türkçe ve İngilizce (başlangıç ekranı ve Hesap Ayarları'ndan seçilir)
 - **Ana Menü** tuşu ile oyundan çıkıp ilerlemeni kaydederek menüye dönebilirsin
 
 ## Dosya yapısı
@@ -45,7 +49,7 @@ Siteyi başka bir yerde barındırırsan `index.html` içindeki `API_BASE` değe
 
 1. VAPID anahtarı üret: `npx web-push generate-vapid-keys`
 2. Vercel > Settings > Environment Variables bölümüne ekle: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (örn. `mailto:senin@gmail.com`). Sonra yeniden deploy et.
-3. Oyuncular oyuna girip yaklaşık 2 dakika oynadıktan sonra otomatik olarak "Bildirimleri açalım mı?" penceresini görür; elle açmak için Hesap Ayarları > **Bildirimleri Aç**. İzin verilince cihaz kaydedilir (hesap başına en fazla 5 cihaz). Test Gönder ile denenir.
+3. Oyuncular oyuna girip yaklaşık 30 saniye oynadıktan sonra otomatik olarak "Bildirimleri açalım mı?" penceresini görür; elle açmak için Hesap Ayarları > **Bildirimleri Aç**. İzin verilince cihaz kaydedilir (hesap başına en fazla 5 cihaz). Test Gönder ile denenir.
 4. Admin: duyuru, hediye, özel mesaj ve hediye kampanyası gönderince bildirim otomatik gider. Admin paneli kaç cihaza gittiğini gösterir. Şifre isteği gelince adminlere, onay/ret olunca oyuncuya da bildirim gider.
 
 **APK notu:** Bildirimler Chrome'un push altyapısını kullanır. APK'yı PWABuilder veya Bubblewrap ile (TWA) oluşturursan çalışır. Genel "WebView" sarmalayıcılar (WebIntoApp, AppsGeyser vb.) Push API'yi desteklemez; bu durumda ayarlarda "cihaz bildirimi desteklemiyor" yazar. Site HTTPS ile açılmalıdır.
