@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -332,6 +332,16 @@ module.exports = async (req, res) => {
     if (!s) return fail(401, "Oturum süresi doldu");
     if (s.banned) return banRes();
     const isAdmin = ADMINS.includes(s.email);
+    // son giriş zamanı
+    if (a !== "seen") await redis([["HSET", "borsaos:seen", s.email, Date.now()]]);
+    if (a === "seen") {
+      const raw = (await redis([["HGETALL", "borsaos:seen"]]))[0] || [], m = {};
+      if (Array.isArray(raw)) for (let i = 0; i < raw.length; i += 2) m[raw[i]] = Number(raw[i + 1]); else for (const k in raw) m[k] = Number(raw[k]);
+      const em = Object.keys(m), users = em.length ? await mget(em.map((e) => "u:" + e)) : [];
+      const names = users.map((u, i) => ({ u: jp(u), t: m[em[i]] })).filter((x) => x.u);
+      const sc = names.length ? await redis(names.map((x) => ["ZSCORE", LB, x.u.name])) : [];
+      return ok({ list: names.map((x, i) => ({ name: x.u.name, t: x.t, nw: sc[i] == null ? null : Number(sc[i]) })).sort((x, y) => (y.nw ?? -1e15) - (x.nw ?? -1e15)).slice(0, 100) });
+    }
     if (a === "me") return ok({ code: await myCode(s), nc: s.nc, admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
     if (a === "setav") { // profil fotoğrafı (emoji)
       if (!AVS.includes(b.av)) return fail(400, "Geçersiz fotoğraf");
@@ -501,6 +511,9 @@ module.exports = async (req, res) => {
 
     if (a === "ping") { // canlı durum: 15 sn'de bir gelir, 40 sn gelmezse "çevrimdışı" sayılır
       const p = b.p || {}, n = (v) => (Math.abs(Number(v)) <= 1e12 ? r2(v) : 0);
+      // başarı ödülü + koç iadesi hile sayılmasın (hesap başına toplam en çok 1.000.000$)
+      const used = Number((await redis([["HGET", "borsaos:bonus", s.email]]))[0] || 0), add = Math.min(Math.max(0, n(p.bonus)), 1e6 - used);
+      if (add > 0) { await acAdd(s.email, add); await redis([["HSET", "borsaos:bonus", s.email, used + add]]); }
       if (await acCheck(s.email, s.name, n(p.nw), { cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), day: Number(p.day) })) return banRes();
       const tp = (Array.isArray(p.top) ? p.top : []).slice(0, 6).map((x) => [String(x[0]).slice(0, 24), n(x[1])]);
       const r = await redis([["SET", "p:" + s.email, JSON.stringify({ nw: n(p.nw), cash: n(p.cash), dep: n(p.dep), debt: n(p.debt), prop: n(p.prop), day: Math.min(9999, Number(p.day) || 0), cup: Math.min(999, Math.max(0, Number(p.cup) || 0)), top: tp, t: Date.now() })],
