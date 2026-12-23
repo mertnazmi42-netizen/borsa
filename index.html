@@ -19,7 +19,6 @@ try{xApplyTheme(localStorage.getItem("bos_theme")||"classic");}catch(e){}
 var LANG=(function(){try{return localStorage.getItem("bos_lang")==="en"?"en":"tr";}catch(e){return "tr";}})();
 window.BOS_LANG=LANG;document.documentElement.lang=LANG;
 if(LANG!=="en")return;
-var EX={"AL": "BUY", "SAT": "SELL", "Seç": "Select", "Kapat": "Close", "Değiştir": "Change", "Bitir": "Finish", "Ara": "Search", "Gönder": "Send", "Hepsi": "All", "Yok": "None", "Sil": "Delete", "Orta": "Medium", "Düşük": "Low", "Yüksek": "High", "Çok Yüksek": "Very High", "Üye": "Member", "Operatör": "Operator", "Kıdemli üye": "Senior member", "AKTİF": "ACTIVE", "KULLANIMDA": "IN USE", "Şifre": "Password", "Gmail": "Gmail", "Altın": "Gold", "Varsayılan": "Default", "Tekrar Oyna": "Play Again", "Sonraki Gün": "Next Day", "Devam Et": "Continue", "Yeni Oyun": "New Game", "Başarılar": "Achievements", "Portföy": "Portfolio", "Banka": "Bank", "Ana Menü": "Main Menu", "Seç ": "Select", "Başla": "Start", "Kabul": "Accept", "Reddet": "Reject", "Evet": "Yes", "Hayır": "No", "İstek": "Requests", "Kulüp": "Club", "Arkadaş": "Friends"},PH=[["Piyasa dönemleri, sektörler, krizler, mülkler, banka ve online skor tablosu.", "Market cycles, sectors, crises, properties, a bank and an online leaderboard."], ["◎ Görev Modu", "◎ Mission Mode"], ["♔ Skor Tablosu", "♔ Leaderboard"], ["◐ Renk Teması", "◐ Color Theme"], ["⚙︎ Hesap Ayarları", "⚙︎ Account Settings"], ["♛︎ Admin Paneli", "♛︎ Admin Panel"], ["Kayıtlar otomatik tutulur", "Progress is saved automatically"], ["Şifre (tekrar)", "Password (repeat)"], ["Kullanıcı ismi", "Username"], ["Kullanıcı adın veya Gmail", "Your username or Gmail"], ["Mevcut şifren", "Your current password"], ["Yeni şifre (tekrar)", "New password (repeat)"], ["Yeni şifren", "Your new password"], ["Kullanıcı adını ve mevcut şifreni yaz, yeni şifreni belirle. İsteğin yöneticiye gider; onaylayınca yeni şifren geçerli olur.", "Enter your username and current password, then choose a new one. The request goes to the admin; once approved, your new password takes effect."], ["İstek Gönder", "Send Request"], ["Hesabın yok mu?", "Don't have an account?"], ["Hesabın var mı?", "Already have an account?"], ["Vazgeçtin mi?", "Changed your mind?"], ["Şifremi değiştirmek istiyorum", "I want to change my password"], ["Şifre Değiştirme İsteği", "Password Change Request"], ["Giriş Yap", "Log In"], ["Giriş yap", "Log in"], ["Kayıt Ol", "Sign Up"], ["Kayıt ol", "Sign up"], ["Yeni şifreler aynı değil.", "The new passwords don't match."], ["Şifreler aynı değil.", "The passwords don't match."], ["✓ İsteğin yöneticiye iletildi. Onaylanınca yeni şifrenle giriş yapabilirsin.", "✓ Your request was sent to the admin. Once approved you can log in with your new password."], ["Sunucuya ulaşılamıyor", "Can't reach the server"], ["Skor tablosu", "Leaderboard"], ["Arkadaşlar ve kulüp", "Friends & club"], ["Hesap ayarları", "Account settings"], ["Bakiye:", "Balance:"], ["Gün:", "Day:"], ["SMA(7) • Yüksek / Düşük işaretli", "SMA(7) • High / Low marked"], ["📊 ARAŞTIRMA", "📊 RESEARCH"], ["Son 5 Değişim", "Last 5 Change"], ["Risk Skoru", "Risk Score"], ["Ort. Alış: ", "Avg. Buy: "], ["Ort. Alış", "Avg. Buy"], ["Potansiyel", "Potential"], ["Sahip Olunan:", "Owned:"], ["◀ MAX'ı sola kaydır: maksimum AL · sağa kaydır: hepsini SAT ▶", "◀ Slide MAX left: buy max · slide right: sell all ▶"], ["🕴️ YÖNETİCİ OFİSİ", "🕴️ MANAGER OFFICE"], ["🕴️ YÖNETİCİ", "🕴️ MANAGER"], ["🎓 KOÇ OFİSİ", "🎓 COACH OFFICE"], ["🎓 KOÇ", "🎓 COACH"], ["PORTFÖY & MÜLKLER", "PORTFOLIO & PROPERTIES"], ["Henüz varlık yok.", "No assets yet."], [" adet", " units"], ["Ucuzdan pahalıya sıralı. İşe al, aktif et, seviye yükselt.", "Sorted cheapest to priciest. Hire, activate, level up."], ["Koçlar; bütçene göre hangi varlığı ne zaman alıp satacağını söyler. Pahalı koç = daha isabetli ve daha sık ipucu. Ucuzdan pahalıya sıralı.", "Coaches tell you what to buy or sell and when, based on your budget. Pricier coach = more accurate and more frequent tips. Sorted cheapest to priciest."], ["Seviye Yükselt", "Upgrade"], ["Seviye", "Level"], ["İşe Al ($", "Hire ($"], ["Satın Al", "Buy"], ["KAPAT", "CLOSE"], ["🏆 KALICI BAŞARILAR", "🏆 PERMANENT ACHIEVEMENTS"], ["OYUN BİTTİ", "GAME OVER"], ["Unvan: ", "Title: "], ["Toplam Bakiye:", "Total Balance:"], ["İmparatorluk Envanteri:", "Empire Inventory:"], ["Hiç yatırım yapılmadı.", "No investments were made."], ["💰 Temettü & Kira Geliri:", "💰 Dividend & Rent Income:"], ["🎓 Koç İpuçları:", "🎓 Coach Tips:"], ["👔 Yönetici Bonusu:", "👔 Manager Bonus:"], ["🏆 Günlük Rozetler:", "🏆 Daily Badges:"], ["Alınanlar:", "Bought:"], ["Satılanlar:", "Sold:"], ["Net Kâr:", "Net Profit:"], ["Hiçbir şey alınmadı.", "Nothing was bought."], ["Hiçbir şey satılmadı.", "Nothing was sold."], ["Bugün özel rozet yok.", "No special badges today."], ["<b>Market Kaplanı:</b> Günü +$1.000 üzeri kârla kapattın!", "<b>Market Tiger:</b> You closed the day with over +$1,000 profit!"], ["<b>Koç Desteği:</b> Koçun bugün sana yol gösterdi.", "<b>Coach Support:</b> Your coach gave you guidance today."], ["<b>Pasif Gelir:</b> Temettü + Kira güzel geldi.", "<b>Passive Income:</b> Nice dividend + rent today."], ["💸 Komisyon+vergi: $", "💸 Fees + tax: $"], ["🏦 Borç faizi: −$", "🏦 Loan interest: −$"], [" · Mevduat: +$", " · Deposit: +$"], [" yeni ipucu", " new tips"], ["İlk alım veya satım yap", "Make your first buy or sell"], ["İlk İşlem", "First Trade"], ["50K Kulübü", "50K Club"], ["Bakiyen 50.000$ olsun", "Reach a $50,000 balance"], ["Holding Patronu", "Holding Boss"], ["Bakiyen 250.000$ olsun", "Reach a $250,000 balance"], ["Wall Street İmparatoru", "Wall Street Emperor"], ["Bakiyen 1.000.000$ olsun", "Reach a $1,000,000 balance"], ["Lüks Yaşam", "Luxury Life"], ["Lamborghini, Ferrari veya Bugatti al", "Buy a Lamborghini, Ferrari or Bugatti"], ["Ekip Kurucu", "Team Builder"], ["İlk yöneticiyi işe al", "Hire your first manager"], ["Koç Tuttun", "Coach Hired"], ["Bir koç işe al", "Hire a coach"], ["Dayanıklı", "Survivor"], ["10. güne ulaş", "Reach day 10"], ["Büyük Av", "Big Catch"], ["Tek günde 5.000$+ kâr et", "Make $5,000+ profit in a single day"], ["Efsane Yöneticisi", "Legendary Manager"], ["Efsane Atlas'ı işe al", "Hire Legend Atlas"], ["🏆 Başarı açıldı: ", "🏆 Achievement unlocked: "], ["Çaylak Trader", "Rookie Trader"], ["Piyasa Kaplanı", "Market Tiger"], ["Temel destek.", "Basic support."], ["Klasik yöntemler.", "Classic methods."], ["Gelir uzmanı.", "Income specialist."], ["Sakin stratejist.", "Calm strategist."], ["Emtia uzmanı.", "Commodity expert."], ["Kripto uzmanı.", "Crypto expert."], ["Risk yönetimi.", "Risk management."], ["Efsane trader.", "Legendary trader."], ["Gece işlemleri.", "Night trading."], ["Yüksek risk.", "High risk."], ["Kurumsal güç.", "Institutional power."], ["Uluslararası piyasa.", "International markets."], ["Algoritma ustası.", "Algorithm master."], ["Yapay zeka stratejisti.", "AI strategist."], ["Efsanevi yönetici.", "Legendary manager."], ["Yetersiz bakiye!", "Insufficient balance!"], ["Yeterli miktar yok!", "Not enough units!"], ["Oyun kaydedildi!", "Game saved!"], ["En fazla 3 favori ekleyebilirsin!", "You can add at most 3 favorites!"], ["Görevi bırakmak istediğine emin misin?", "Are you sure you want to give up the mission?"], ["Oyunu bitirmek istediğine emin misin?", "Are you sure you want to finish the game?"], ["Tüm varlıkların satılacak, borçların ödenecek ve final skorun kaydedilecek.", "All your assets will be sold, your debts paid and your final score recorded."], [" Seviye ", " Level "], [" oldu!", " reached the next level!"], ["💀 İFLAS! Net varlığın negatif.", "💀 BANKRUPT! Your net worth is negative."], ["İflas ettin.", "You went bankrupt."], ["Görevi bıraktın.", "You gave up the mission."], ["Süre doldu.", "Time is up."], ["🐂 Boğa", "🐂 Bull"], ["🐻 Ayı", "🐻 Bear"], ["➖ Yatay", "➖ Flat"], ["Günlük kira: $", "Daily rent: $"], [" (maks.)", " (max)"], ["Yükseltmek için önce satın al.", "Buy it first to upgrade."], ["⭐ Maksimum seviye", "⭐ Maximum level"], ["⬆ Seviye Yükselt ($", "⬆ Upgrade ($"], ["⭐Sv", "⭐Sv"], ["/ adet", "/ unit"], ["Alış $", "Buy $"], ["🏦 Banka", "🏦 Bank"], ["Nakit:", "Cash:"], ["Borç:", "Debt:"], ["Mevduat:", "Deposit:"], ["(günlük %1.2)", "(1.2% daily)"], ["(günlük %0.4)", "(0.4% daily)"], ["Kalan kredi limiti:", "Remaining credit limit:"], ["Net varlık eksiye düşerse iflas edersin.", "If your net worth drops below zero you go bankrupt."], ["Kredi Al", "Take a Loan"], ["Borç Öde", "Repay Debt"], ["Mevduata Yatır", "Deposit Money"], ["Mevduattan Çek", "Withdraw Deposit"], ["📊 Portföy", "📊 Portfolio"], ["Net varlık:", "Net worth:"], ["Varlık değeri:", "Asset value:"], ["Toplam K/Z:", "Total P/L:"], ["Net varlık geçmişi", "Net worth history"], ["Varlık yok.", "No assets."], ["Varlık yok", "No assets"], ["🥇 Skor Tablosu — İlk 10", "🥇 Leaderboard — Top 10"], ["Yükleniyor…", "Loading…"], ["Henüz skor yok.", "No scores yet."], ["⚠️ Skor tablosuna ulaşılamadı (siteyi Vercel'e yüklemen gerekir).", "⚠️ Couldn't reach the leaderboard (the site must be deployed on Vercel)."], [" · Skorun (varlık − borç): $", " · Your score (assets − debt): $"], ["[Çıkış]", "[Log out]"], [" (tasfiye sonrası net varlık)", " (net worth after liquidation)"], ["🏁 Final skorun: $", "🏁 Your final score: $"], ["☺︎ Sosyal", "☺︎ Social"], ["Oyuncu kodun:", "Your player code:"], ["(dokun: kopyala)", "(tap to copy)"], ["Arkadaşlık için istek atılır; kabul edilince ikiniz de birbirinizi görürsünüz", "A request is sent; once accepted you can both see each other"], ["☺︎ Arkadaş", "☺︎ Friends"], ["✉︎ İstek", "✉︎ Requests"], ["⌕ Ara", "⌕ Search"], ["◆ Kulüp", "◆ Club"], ["Henüz arkadaşın yok. ⌕ Ara sekmesinden oyuncu kodu (#1234567) veya kullanıcı adı ile istek at.", "You have no friends yet. Use the ⌕ Search tab to send a request by player code (#1234567) or username."], ["Gelen istekler", "Incoming requests"], ["Bekleyen istek yok.", "No pending requests."], ["Gönderdiklerin", "Sent by you"], ["… bekliyor", "… pending"], ["geri çek", "withdraw"], ["Bekleyen gönderdiğin istek yok.", "You have no pending sent requests."], ["✓ Kabul", "✓ Accept"], ["✖ Reddet", "✖ Reject"], ["✓ Kabul et", "✓ Accept"], ["Oyuncu kodu (#1234567) veya kullanıcı adı", "Player code (#1234567) or username"], ["Bir oyuncu kodu veya kullanıcı adı yaz", "Enter a player code or username"], ["✔ Arkadaşsınız", "✔ You are friends"], ["… İstek gönderildi", "… Request sent"], ["+ İstek At", "+ Send Request"], ["Sonuç yok.", "No results."], ["← Geri", "← Back"], ["Mesaj yaz…", "Write a message…"], ["Henüz mesaj yok. İlk mesajı sen yaz", "No messages yet. Write the first one"], ["Henüz veri yok", "No data yet"], ["Nakit $", "Cash $"], [" · Mevduat $", " · Deposit $"], [" · Mülk $", " · Property $"], [" · Borç $", " · Debt $"], [" · son: ", " · last: "], ["az önce", "just now"], [" dk önce", " min ago"], [" sa önce", " h ago"], [" gün önce", " days ago"], ["Arkadaşlıktan çıkarıldı", "Removed from friends"], [" arkadaşlıktan çıkarılsın?", " be removed from your friends?"], ["✓ Artık arkadaşsınız", "✓ You are now friends"], [" ile arkadaş oldunuz", " — you are now friends"], [" kişisine istek gönderildi", " — request sent"], ["● Herkese açık", "● Open to everyone"], ["✉︎ Yalnızca davetle", "✉︎ Invite only"], ["× Katılım kapalı", "× Closed"], ["★ Min ", "★ Min "], [" kupa", " trophies"], ["⚙︎ Kulüp Ayarları", "⚙︎ Club Settings"], ["← Kulübüm", "← My Club"], ["Kulüp adı (3-20)", "Club name (3-20)"], ["Katılım", "Joining"], ["Minimum kupa (kupa = açtığın kalıcı başarı sayısı; \"Min kupa\" seçiliyse geçerli)", "Minimum trophies (trophy = permanent achievements you unlocked; used when \"Min trophies\" is selected)"], ["✉︎ Davet gönder (oyuncu kodu veya kullanıcı adı) — davetli kulüplere yalnızca davetle girilir", "✉︎ Send an invite (player code or username) — invite-only clubs can only be joined by invite"], ["Kıdemli üye", "Senior member"], ["Sıra #", "Rank #"], ["−operatör", "−operator"], ["+operatör", "+operator"], ["−kıdemli", "−senior"], ["+kıdemli", "+senior"], ["★ Sıralama", "★ Ranking"], ["⇦ Ayrıl", "⇦ Leave"], ["Henüz kulübün yok. Kulüp kurma ücreti $2,500 (bakiyenden düşer). Kendi kulübünü kur ya da aşağıdan birine katıl (en fazla 20 kişi).", "You have no club yet. Creating one costs $2,500 (deducted from your balance). Start your own or join one below (max 20 members)."], ["★ Kulüp Sıralaması · puan = üyelerin (para + mülk − borç) toplamı", "★ Club Ranking · score = total of members' (cash + property − debt)"], ["Henüz kulüp yok. İlk kulübü sen kur!", "No clubs yet. Be the first to create one!"], ["Kulüp kurmak için önce oyunu başlat", "Start a game first to create a club"], ["Kulüp kurmak için $2,500 gerekir", "Creating a club costs $2,500"], ["Kulüp kuruldu (−$2,500)", "Club created (−$2,500)"], ["Kulübe katıldın", "You joined the club"], ["Kulüpten ayrılmak istiyor musun?", "Do you want to leave the club?"], ["Kulüpten ayrıldın", "You left the club"], [" kulüpten atılsın?", " be removed from the club?"], ["Üye atıldı", "Member removed"], ["Rol güncellendi", "Role updated"], ["▤ Kulüp ayarları kaydedildi", "▤ Club settings saved"], ["Kulübün hesap çiftliği şüphesiyle kapatıldı, üyeler çıkarıldı", "Your club was closed on suspicion of account farming; members were removed"], ["⚙︎ Hesap Ayarları", "⚙︎ Account Settings"], ["▣ Profil Fotoğrafı Değiştir", "▣ Change Profile Photo"], ["▣ Profil Fotoğrafı Seç", "▣ Choose Profile Photo"], ["▣ Galeriden seç", "▣ Pick from gallery"], ["…ya da bir emoji seç:", "…or pick an emoji:"], ["Çıkış Yap", "Log Out"], ["Renk Teması", "Color Theme"], ["✎︎ Kullanıcı adı değiştir — ücret:", "✎︎ Change username — fee:"], ["(oyun bakiyenden düşer)", "(deducted from your game balance)"], ["Yeni kullanıcı adı (2-22)", "New username (2-22)"], ["İsim rengi — düz renkler ücretsiz, parlak renkler", "Name color — plain colors are free, shiny colors cost"], ["Mavi↔Kırmızı", "Blue↔Red"], ["Mor↔Turkuaz", "Purple↔Turquoise"], ["Altın", "Gold"], ["Bildirimler (hediye, duyuru, kampanya)", "Notifications (gifts, announcements, campaigns)"], ["Kontrol ediliyor…", "Checking…"], ["Bildirimleri Aç", "Turn On Notifications"], ["Bildirimleri Kapat", "Turn Off Notifications"], ["Test Gönder", "Send Test"], ["Şifre değiştirme isteği (yönetici onaylar)", "Password change request (admin approves)"], ["Mevcut şifren", "Your current password"], ["İstek At", "Send Request"], ["✕ Hesabı Kalıcı Sil", "✕ Delete Account Permanently"], ["! Hesabın, kayıtların, arkadaşlıkların ve kulüp üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.", "! Your account, saves, friendships and club membership will be PERMANENTLY deleted. This can't be undone; you'd need a new account to play again."], ["Şifreni yaz", "Type your password"], ["✓ Kullanıcı adın ", "✓ Your username is now "], [" oldu", " "], ["Yeni bir kullanıcı adı yaz", "Enter a new username"], ["Önce bir oyun başlat (ücret oyun bakiyenden düşer)", "Start a game first (the fee is taken from your game balance)"], ["Yetersiz bakiye", "Insufficient balance"], ["Profil fotoğrafı güncellendi", "Profile photo updated"], ["▣ Profil fotoğrafı güncellendi", "▣ Profile photo updated"], ["▣ Kulüp fotoğrafı güncellendi", "▣ Club photo updated"], ["Fotoğraf okunamadı", "Couldn't read the photo"], ["Çıkış yapılsın mı? Hesabın silinmez. Kulüptesin ise bu cihazdan başka bir hesapla AYNI kulübe katılamazsın.", "Log out? Your account won't be deleted. If you're in a club, you can't join the SAME club from this device with another account."], ["Hesabın KALICI olarak silinecek. Emin misin?", "Your account will be PERMANENTLY deleted. Are you sure?"], ["Hesabın silindi.", "Your account was deleted."], ["Mevcut ve yeni şifreni yaz", "Enter your current and new password"], ["✓ İsteğin yöneticiye iletildi", "✓ Your request was sent to the admin"], ["Hediyeyi almak için önce oyunu başlat", "Start the game first to claim the gift"], ["✓ Mesajın yöneticiye iletildi", "✓ Your message was sent to the admin"], ["✦ +$", "✦ +$"], [" bakiyene eklendi", " added to your balance"], ["✉︎ Duyurular & Gelen Kutusu", "✉︎ Announcements & Inbox"], ["✉︎ Yöneticiye mesaj yaz", "✉︎ Message the admin"], ["Mesajın… (dakikada en fazla 3)", "Your message… (max 3 per minute)"], ["Oyunun renklerini seç. Seçim bu cihazda saklanır.", "Choose the game's colors. Your choice is stored on this device."], ["Klasik Yeşil", "Classic Green"], ["Koyu Mavi", "Dark Blue"], ["Bordo Kırmızı", "Burgundy Red"], ["Sarı Mat", "Matte Yellow"], ["Mor Gece", "Purple Night"], ["✓ Parlak renk alındı (−$1.200)", "✓ Shiny color purchased (−$1,200)"], ["✓ İsim rengi güncellendi", "✓ Name color updated"], ["Ana menüye dönülsün mü? İlerlemen kaydedilir.", "Return to the main menu? Your progress is saved."], ["Satacak varlık yok", "Nothing to sell"], [" alındı", " bought"], [" satıldı", " sold"], ["İşlem yapılamadı", "Couldn't complete the trade"], ["Görev Modu", "Mission Mode"], ["Ana oyundan tamamen ayrı çalışır: ayrı kayıt ve bakiye; skor tablosu, arkadaş, duyuru ve mesaj yok. Süre dolmadan hedef net varlığa ulaş.", "Runs completely separately from the main game: its own save and balance; no leaderboard, friends, announcements or messages. Reach the target net worth before time runs out."], ["Isınma Turu", "Warm-Up Lap"], ["Yıldırım Operasyonu", "Lightning Operation"], ["Hafta Vurgunu", "Weekly Heist"], ["Mülk Baronu", "Property Baron"], ["Sıfırdan Zirveye", "Zero to Hero"], ["Milyoner Yolu", "Road to Millionaire"], ["▶ Devam: ", "▶ Continue: "], [" hedef ", " target "], ["Devam eden bir görevin var. Yeni görev başlatırsan o görev silinir. Devam edilsin mi?", "You have a mission in progress. Starting a new one deletes it. Continue?"], ["GÖREV TAMAMLANDI", "MISSION COMPLETE"], ["GÖREV BAŞARISIZ", "MISSION FAILED"], ["Tekrar Dene", "Try Again"], ["Hedef:", "Target:"], ["Süre:", "Time limit:"], ["Servis çalışanı hazır değil (siteyi HTTPS üzerinden aç)", "Service worker isn't ready (open the site over HTTPS)"], ["Bu cihaz/uygulama bildirimi desteklemiyor. APK'nın Chrome tabanlı (TWA) olması gerekir.", "This device/app doesn't support notifications. The APK must be Chrome-based (TWA)."], ["Bildirim izni engellenmiş. Cihaz ayarlarından uygulamaya bildirim izni ver.", "Notification permission is blocked. Allow notifications for the app in your device settings."], ["Bildirimler bu cihazda AÇIK.", "Notifications are ON on this device."], ["Bildirimler kapalı.", "Notifications are off."], ["Sunucuda bildirim anahtarı (VAPID) tanımlı değil", "The server has no notification key (VAPID) configured"], ["Bildirim izni engellenmiş (cihaz ayarlarından aç)", "Notification permission is blocked (enable it in device settings)"], ["Bu cihaz bildirimi desteklemiyor", "This device doesn't support notifications"], ["✓ Bildirimler açıldı", "✓ Notifications turned on"], ["Bildirim izni verilmedi", "Notification permission wasn't granted"], ["Bildirim açılamadı: ", "Couldn't turn on notifications: "], ["Bildirimleri açalım mı?", "Turn on notifications?"], ["Hediye, duyuru ve kampanyalardan anında haberdar ol. Uygulama kapalıyken bile bildirim gelir.", "Get instant news about gifts, announcements and campaigns. Notifications arrive even when the app is closed."], ["Bir daha sorma", "Don't ask again"], ["Bildirimler kapatıldı", "Notifications turned off"], ["✓ Test bildirimi gönderildi", "✓ Test notification sent"], ["Gönderilemedi (sunucuda VAPID anahtarları tanımlı mı?)", "Couldn't send (are the VAPID keys set on the server?)"], ["Gmail veya şifre hatalı", "Wrong Gmail or password"], ["Bu gmail zaten kayıtlı", "This Gmail is already registered"], ["Bu kullanıcı ismi alınmış", "This username is taken"], ["Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı", "Username must be 2-22 characters (letters/digits)"], ["Gmail en az 3 karakter olmalı", "Gmail must be at least 3 characters"], ["Şifre 4-64 karakter olmalı", "Password must be 4-64 characters"], ["Yeni şifre en az 4 karakter olmalı", "New password must be at least 4 characters"], ["Şifre en az 4 karakter olmalı", "Password must be at least 4 characters"], ["Şifre hatalı", "Wrong password"], ["Kullanıcı adı veya mevcut şifre hatalı", "Wrong username or current password"], ["Kullanıcı adı veya Gmail yaz", "Enter a username or Gmail"], ["Oturum süresi doldu", "Session expired"], ["Sunucu hatası", "Server error"], ["Veritabanı bağlı değil", "Database not connected"], ["Bilinmeyen işlem", "Unknown action"], ["Çok fazla deneme. 10 dakika sonra tekrar dene", "Too many attempts. Try again in 10 minutes"], ["Çok hızlı yazıyorsun, biraz bekle", "You're typing too fast, wait a bit"], ["Hesabın hile şüphesiyle yasaklandı. İtiraz için yöneticiyle iletişime geç.", "Your account was banned on suspicion of cheating. Contact the admin to appeal."], ["Kullanıcı bulunamadı", "User not found"], ["Oyuncu bulunamadı", "Player not found"], ["Bulunamadı", "Not found"], ["Geçersiz", "Invalid"], ["Mesaj boş", "Message is empty"], ["Kendine istek atamazsın", "You can't send a request to yourself"], ["İstek zaten gönderilmiş", "Request already sent"], ["İstek bulunamadı", "Request not found"], ["Arkadaş listen dolu (", "Your friend list is full ("], ["Karşı tarafın arkadaş listesi dolu", "Their friend list is full"], ["zaten arkadaşın", "is already your friend"], ["Bu kişi arkadaşın değil", "This person isn't your friend"], ["Kulüp dolu (", "Club is full ("], ["Kulüp bulunamadı", "Club not found"], ["Kulüp kapatıldı", "Club closed"], ["Zaten bir kulüptesin", "You're already in a club"], ["Kulüpte değilsin", "You're not in a club"], ["Kulüp ismi 3-20 karakter olmalı", "Club name must be 3-20 characters"], ["Bu kulüp ismi alınmış", "This club name is taken"], ["Bu kulübe katılım kapalı", "Joining this club is closed"], ["Bu kulüp yalnızca davetle katılıma açık", "This club is invite-only"], ["Rolleri yalnızca kurucu değiştirebilir", "Only the founder can change roles"], ["Sadece operatörler üye atabilir", "Only operators can remove members"], ["Bu ayarı yalnızca operatörler değiştirebilir", "Only operators can change this setting"], ["Kurucunun rolü değişmez", "The founder's role can't change"], ["Bu üye atılamaz", "This member can't be removed"], ["Kulüp kurmak için $", "Creating a club costs $"], ["İsim değiştirmek için $", "Changing your name costs $"], ["Parlak renk için $", "A shiny color costs $"], ["Zaten bu renk seçili", "This color is already selected"], ["Geçersiz renk", "Invalid color"], ["Geçersiz miktar", "Invalid amount"], ["Geçersiz skor", "Invalid score"], ["Geçersiz fotoğraf", "Invalid photo"], ["Fotoğraf geçersiz veya çok büyük", "Photo invalid or too large"], ["Hediye zaten alındı", "Gift already claimed"], ["Bu hediye henüz başlamadı", "This gift hasn't started yet"], ["Bu hediyenin süresi doldu", "This gift has expired"], ["Önce hediyeyi al", "Claim the gift first"], ["Kayıt tarihin bu hediye için uygun değil", "Your registration date isn't eligible for this gift"], ["Yönetimden hediye!", "A gift from the admin!"], ["Test bildirimi: bildirimler çalışıyor.", "Test notification: notifications are working."], ["Geçersiz abonelik", "Invalid subscription"], ["Şifren değiştirildi", "Your password was changed"], ["📈 Hisseler", "📈 Stocks"], ["₿ Kripto + Emtia", "₿ Crypto + Commodities"], ["🏠 Mülkler", "🏠 Properties"], ["Portföy & Mülkler", "Portfolio & Properties"], ["PORTFÖY & MÜLKLER", "PORTFOLIO & PROPERTIES"], ["Ort. Alış: Yok", "Avg. Buy: None"], ["Değiştir ($", "Switch ($"], ["Sahip Olunan", "Owned"]],RX=[["\\bGün (\\d+)\\/(\\d+)", "Day $1/$2"], ["\\bGün (\\d+)", "Day $1"], ["(\\d+) gün\\b", "$1 days"], ["Hedefe (\\d+)\\. günde ulaştın!", "You reached the target on day $1!"], ["✔ (\\d+)\\. günde", "✔ on day $1"], ["Bonus: \\+%(\\d+)", "Bonus: +$1%"], ["^%([+\\-]?\\d[\\d.,]*)$", "$1%"]].map(function(r){return [new RegExp(r[0],"g"),r[1]];});
 PH.sort(function(a,b){return b[0].length-a[0].length;});
 var cache=new Map();
 function tr(s){
@@ -238,6 +237,26 @@ canvas{height:clamp(96px,17vh,150px)}
 @media (orientation:landscape) and (max-height:560px) and (max-width:900px){
   .content-panel{flex-direction:column}
 }
+/* ===== yeni arayüz ===== */
+header{padding:4px 8px;gap:4px 8px}header h2{display:none}header .hb{width:30px;height:30px}
+.start-screen.home{display:grid;gap:12px;padding:16px;overflow:auto;align-content:center;justify-content:stretch;align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"t t t t" "a a a a" "g g g m" "n n q q" "s s l l" "v v v v"}
+.home h1{grid-area:t;text-align:center;font-size:clamp(34px,8vw,60px);font-weight:900;margin:0}.home h1 span{opacity:.6}
+.home .btn-modal{margin:0;width:100%;min-height:72px;border-radius:26px;background:var(--bg5);border:2px solid var(--bd2);border-bottom-width:6px;color:var(--ac);font-size:clamp(16px,3.6vw,24px);font-weight:800}
+.home .btn-modal:active{transform:translateY(3px);border-bottom-width:3px}
+.home .hm-go{grid-area:g;background:var(--ac);color:var(--bg0);border-color:var(--ac2);min-height:120px;font-size:clamp(26px,6vw,40px)}
+.hm-new{grid-area:n}.hm-mm{grid-area:q}.hm-set{grid-area:s}.hm-lb{grid-area:l}
+.home:has(#btn-continue[style*="none"]) .hm-new{grid-area:g}.home:has(#btn-continue[style*="none"]) .hm-mm{grid-column:n-start/q-end}
+.home .hm-mail{grid-area:m;position:relative;font-size:42px}.hm-mail b{display:none;position:absolute;top:-6px;right:-4px;background:#ef4444;color:#fff;border-radius:99px;min-width:28px;font-size:15px;line-height:28px}
+.home .hm-adm{grid-area:a;justify-self:center;width:auto;min-height:46px;padding:6px 24px;color:#facc15;border-color:#facc15}
+.hm-live{grid-area:v;background:var(--bg3);border:2px solid var(--bd2);border-radius:26px;padding:14px;max-height:36vh;overflow:auto;font-size:14px}.hm-live h3{color:var(--ac);margin-bottom:8px}
+.hm-row{padding:6px 0;border-bottom:1px solid var(--bd)}.hm-row small{display:block;color:var(--mu)}.hm-row i{color:var(--ac);font-style:normal}
+@media (orientation:landscape){.start-screen.home{grid-template-columns:1fr 1fr 1fr 1.3fr;grid-template-areas:"t t a v" "g g m v" "n q . v" "s l . v"}.home h1{font-size:clamp(28px,5vw,56px)}.hm-live{max-height:calc(100vh - 90px)}.home .btn-modal{min-height:56px}.home .hm-go{min-height:90px}}
+.set-list{display:grid;gap:10px;margin:10px 0}
+#ui-toasts{position:fixed;left:0;right:0;top:12px;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.ui-toast{pointer-events:auto;max-width:min(420px,92vw);background:var(--bg4);color:#f3f4f6;border:1px solid var(--ac);border-left-width:8px;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.45;white-space:pre-line;box-shadow:0 8px 30px #000a}
+#ui-ask{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#ui-ask>div{width:min(440px,100%);background:var(--bg3);border:2px solid var(--ac);border-radius:24px;padding:20px;color:#f3f4f6;white-space:pre-line;text-align:center}
+#ui-ask button{margin:14px 6px 0;min-width:120px}
 </style>
 </head>
 <body>
@@ -286,20 +305,16 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
   <div style="font-size:12px;color:var(--mu)" data-notr="1">🌐 <span data-x="setlang" data-v="tr" style="cursor:pointer;color:#38bdf8">Türkçe</span> · <span data-x="setlang" data-v="en" style="cursor:pointer;color:#38bdf8">English</span></div>
  </div>
 </div>
-<div id="start-screen" class="start-screen">
-    <h1>❖ BorsaOS v5.9</h1>
-    <p>Piyasa dönemleri, sektörler, krizler, mülkler, banka ve online skor tablosu.</p>
-    <div class="start-btns">
-        <button class="btn-modal" id="btn-new-game">Yeni Oyun</button>
-        <button class="btn-modal secondary" id="btn-continue" style="display:none">Devam Et</button>
-        <button class="btn-modal secondary" data-x="mm">◎ Görev Modu</button>
-        <button class="btn-modal secondary" data-x="lb">♔ Skor Tablosu</button>
-        <button class="btn-modal secondary" data-x="thm">◐ Renk Teması</button>
-        <button class="btn-modal secondary" data-x="acct">⚙︎ Hesap Ayarları</button>
-        <button class="btn-modal secondary" data-x="lang" data-notr="1">🌐 Dil / Language</button>
-        <button class="btn-modal secondary" data-x="adm" style="display:none;color:#facc15">♛︎ Admin Paneli</button>
-    </div>
-    <div style="margin-top:12px;font-size:11px;color:#4b5563">Kayıtlar otomatik tutulur</div>
+<div id="start-screen" class="start-screen home">
+  <h1>Borsa OS <span>v5.9</span></h1>
+  <button class="btn-modal hm-adm" data-x="adm" style="display:none">♛︎ Admin Ayarları</button>
+  <button class="btn-modal hm-go" id="btn-continue" style="display:none">▶ Devam Et</button>
+  <button class="btn-modal hm-mail" data-x="inb" aria-label="Gelen kutusu">✉︎<b id="hm-bdg"></b></button>
+  <button class="btn-modal hm-new" id="btn-new-game">✚ Yeni Oyun</button>
+  <button class="btn-modal hm-mm" data-x="mm">◎ Görev Modu</button>
+  <button class="btn-modal hm-set" data-x="set">⚙︎ Ayarlar</button>
+  <button class="btn-modal hm-lb" data-x="lb">♔ Skor Tablosu</button>
+  <section class="hm-live"><h3>Canlı skor tablosu</h3><div id="hm-list">Giriş yapınca görünür.</div></section>
 </div>
 
 <header>
@@ -387,10 +402,7 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
                         </div>
                     </div>
                 </div>
-                <div class="manager-box" id="coach-box">
-                    <div class="section-title"><span>🎓 KOÇ</span> <span style="color:#0284c7;cursor:pointer" id="btn-change-coach">Değiştir</span></div>
-                    <div id="coach-body"></div>
-                </div>
+                
             </div>
         </div>
 
@@ -408,7 +420,6 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
         <h2 id="modal-day-title">GÜN 1 ÖZETİ</h2>
         <div style="font-size:12px;text-align:left;background:var(--bg0);padding:10px;border-radius:6px;margin-bottom:8px;border:1px solid var(--bd);line-height:1.7">
             💰 <b>Temettü & Kira Geliri:</b> <span id="day-dividend" style="color:var(--ac)">+$0.00</span><br>
-            🎓 <b>Koç İpuçları:</b> <span id="day-bot-profit" style="color:var(--ac)">+$0.00</span><br>
             👔 <b>Yönetici Bonusu:</b> <span id="day-mgr-bonus" style="color:var(--ac)">+$0.00</span>
         </div>
         <div style="text-align:left;font-weight:bold;color:#facc15;font-size:11px">🏆 Günlük Rozetler:</div>
@@ -436,16 +447,6 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
 </div>
 
 <!-- BOT -->
-<div id="bot-modal" class="modal-overlay">
-    <div class="modal">
-        <h2>🎓 KOÇ OFİSİ</h2>
-        <p style="font-size:11px;color:var(--mu);margin-bottom:10px">Koçlar; bütçene göre hangi varlığı ne zaman alıp satacağını söyler. Pahalı koç = daha isabetli ve daha sık ipucu. Ucuzdan pahalıya sıralı.</p>
-        <div id="bot-status-container"></div>
-        <button class="btn-modal secondary" style="margin-top:8px" id="btn-close-bot">Kapat</button>
-    </div>
-</div>
-
-<!-- ACHIEVEMENTS -->
 <div id="achievements-modal" class="modal-overlay">
     <div class="modal">
         <h2>🏆 KALICI BAŞARILAR</h2>
@@ -494,7 +495,7 @@ const L = (tr, en) => LANG === "en" ? en : tr;
 const DAYS = LANG === "en" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] : ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const dayName = d => DAYS[(((d || 1) - 1) % 7 + 7) % 7];
 const tabOf = c => (c === "crypto" || c === "commodities") ? "cc" : c;
-const clockText = () => dayName(gameDay) + " " + formatTime(timeMinutes);
+const clockText = () => formatTime(timeMinutes);
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(type) {
     if (audioCtx.state === "suspended") audioCtx.resume();
@@ -604,22 +605,7 @@ let activeManagerId = "m1";
 
 /* Bots - DENGELENMİŞ + ucuzdan pahalıya */
 let ownedBot = null;
-const coachTypes = {
-    basic:     { id: "basic",     name: "Stajyer Koç Kerem",      en: "Intern Coach Kerem",     cost: 5000,   acc: 0.56, icon: "🧑‍🏫" },
-    sniper:    { id: "sniper",    name: "Mahalle Koçu Nuri",      en: "Neighborhood Coach Nuri", cost: 12000,  acc: 0.59, icon: "🧔" },
-    scalper:   { id: "scalper",   name: "Kıdemli Koç Ayşe",       en: "Senior Coach Ayşe",      cost: 18000,  acc: 0.62, icon: "👩‍🏫" },
-    pro:       { id: "pro",       name: "Uzman Koç Murat",        en: "Expert Coach Murat",     cost: 25000,  acc: 0.65, icon: "🎯" },
-    grid:      { id: "grid",      name: "Analist Koç Derya",      en: "Analyst Coach Derya",    cost: 35000,  acc: 0.68, icon: "📐" },
-    momentum:  { id: "momentum",  name: "Trend Avcısı Koç Barış", en: "Trend Hunter Coach Barış", cost: 45000, acc: 0.71, icon: "🏹" },
-    whale:     { id: "whale",     name: "Balina Koçu Kaan",       en: "Whale Coach Kaan",       cost: 60000,  acc: 0.74, icon: "🐋" },
-    quantum:   { id: "quantum",   name: "Kuantum Koç Defne",      en: "Quantum Coach Defne",    cost: 80000,  acc: 0.77, icon: "⚛️" },
-    sentiment: { id: "sentiment", name: "Duygu Analisti Koç Ece", en: "Sentiment Coach Ece",    cost: 100000, acc: 0.80, icon: "🧠" },
-    arbitrage: { id: "arbitrage", name: "Arbitraj Koçu Tolga",    en: "Arbitrage Coach Tolga",  cost: 130000, acc: 0.83, icon: "⚖️" },
-    neural:    { id: "neural",    name: "Sinir Ağı Koç Orhan",    en: "Neural Coach Orhan",     cost: 180000, acc: 0.86, icon: "🕸️" },
-    phoenix:   { id: "phoenix",   name: "Anka Kuşu Koç Sibel",    en: "Phoenix Coach Sibel",    cost: 250000, acc: 0.89, icon: "🔥" },
-    omega:     { id: "omega",     name: "Omega Usta Koç",         en: "Omega Master Coach",     cost: 400000, acc: 0.92, icon: "👑" }
-};
-const botTypes = coachTypes; // eski kayıtlarla uyum: kayıtlı "ownedBot" anahtarları aynı
+const COACH_REFUND = {basic:5000,sniper:12000,scalper:18000,pro:25000,grid:35000,momentum:45000,whale:60000,quantum:80000,sentiment:100000,arbitrage:130000,neural:180000,phoenix:250000,omega:400000}; // koç kaldırıldı: eski alımlar iade edilir
 
 const permanentAchievements = {
     firstTrade:  { id: "firstTrade",  name: "İlk İşlem",            desc: "İlk alım veya satım yap", unlocked: false },
@@ -628,7 +614,6 @@ const permanentAchievements = {
     balance1m:   { id: "balance1m",   name: "Wall Street İmparatoru", desc: "Bakiyen 1.000.000$ olsun", unlocked: false },
     buyLuxury:   { id: "buyLuxury",   name: "Lüks Yaşam",           desc: "Lamborghini, Ferrari veya Bugatti al", unlocked: false },
     hireManager: { id: "hireManager", name: "Ekip Kurucu",          desc: "İlk yöneticiyi işe al", unlocked: false },
-    ownBot:      { id: "ownBot",      name: "Koç Tuttun",           desc: "Bir koç işe al", unlocked: false },
     day10:       { id: "day10",       name: "Dayanıklı",            desc: "10. güne ulaş", unlocked: false },
     profit5k:    { id: "profit5k",    name: "Büyük Av",             desc: "Tek günde 5.000$+ kâr et", unlocked: false },
     legendMgr:   { id: "legendMgr",   name: "Efsane Yöneticisi",    desc: "Efsane Atlas'ı işe al", unlocked: false }
@@ -775,7 +760,134 @@ function _loadGame() {
     }
 }
 
+
+/* ===== 100 ödüllü başarı ===== */
+let S, B, D, N, C, U, M, K;
+const H = f => assets.some(f), O = c => assets.filter(a => a.owned > 0 && a.category === c).length;
+const XA = [
+["İlk Fire","Bir satışta zarar et",1000,()=>S.loss>0],
+["Yaradan Dönme","3 zarardan sonra kârlı sat",2500,()=>S.come>0],
+["Kara Seri","Üst üste 5 kez zararına sat",2000,()=>S.ls>=5],
+["Sıcak El","Üst üste 3 kârlı satış",1500,()=>S.ws>=3],
+["Durdurulamaz","Üst üste 8 kârlı satış",5000,()=>S.ws>=8],
+["Kıl Payı","100$'dan az kârla sat",1000,()=>S.tiny>0],
+["Acı Reçete","Tek satışta 2.000$+ kaybet",2000,()=>S.bl>=2000],
+["Turnayı Gözünden","Tek satışta 3.000$+ kazan",3000,()=>S.bw>=3000],
+["İkiye Katladın","Bir varlığı 2 katına sat",7500,()=>S.x2>0],
+["Panik Butonu","Alışın %30 altında sat",1500,()=>S.panic>0],
+["Elmas Eller","%20 ekside 3 gün tut",3000,()=>S.diam>=3],
+["Sabır Taşı","3 gün hiç işlem yapma",1500,()=>S.idle>=3],
+["Keşiş","7 gün hiç işlem yapma",3000,()=>S.idle>=7],
+["Hiperaktif","Bir günde 20 işlem",2000,()=>S.td>=20],
+["Parmak Krampı","Bir günde 50 işlem",3500,()=>S.td>=50],
+["Al-Sat Ustası","Toplam 100 işlem",2500,()=>S.n>=100],
+["Borsa Emektarı","Toplam 500 işlem",6000,()=>S.n>=500],
+["Tek Lokma","Tek seferde 100 adet al",1500,()=>S.q>=100],
+["Toptancı","Tek seferde 1.000 adet al",3000,()=>S.q>=1000],
+["Bozuk Para","Tek seferde sadece 1 adet al",1000,()=>S.one>0],
+["Uğurlu Yedi","Tek seferde tam 7 adet al",1000,()=>S.q7>0],
+["Cesur Yürek","Paranın %90'ını tek alıma yatır",2500,()=>S.allin>0],
+["Pişmanlık","Sattığını aynı gün geri al",1000,()=>S.back>0],
+["Kapkaç","Aldığını aynı gün kârla sat",2000,()=>S.day1>0],
+["Gece Kuşu","Saat 20:00'den sonra işlem yap",1000,()=>timeMinutes>=1200&&S.td>0],
+["Sabah Çayı","Saat 09:00'dan önce işlem yap",1000,()=>timeMinutes<540&&S.td>0],
+["Öğle Arası","12:00-13:00 arasında işlem yap",1000,()=>timeMinutes>=720&&timeMinutes<780&&S.td>0],
+["Pazartesi Sendromu","Pazartesi zararına sat",1500,()=>S.mon>0],
+["Cuma Neşesi","Cuma günü kârla sat",1500,()=>S.fri>0],
+["Hafta Sonu Mesaisi","Hafta sonu 5 işlem yap",2000,()=>S.we>=5],
+["Yeşil Gün","Günü kârla kapat",1000,()=>S.gd>0],
+["Yeşil Hafta","Üst üste 7 kârlı gün",7500,()=>S.gs>=7],
+["Üçleme","Üst üste 3 kârlı gün",2500,()=>S.gs>=3],
+["Kırmızı Alarm","Üst üste 3 zararlı gün",2000,()=>S.rs>=3],
+["Anka Kuşu","3 kötü günden sonra kârlı kapat",4000,()=>S.phx>0],
+["Komisyoncunun Dostu","Toplam 1.000$ komisyon öde",1500,()=>S.fee>=1000],
+["Vergi Rekortmeni","Toplam 10.000$ komisyon ve vergi öde",5000,()=>S.fee>=10000],
+["Meraklı","2 farklı varlık tut",1000,()=>N>=2],
+["Sepetçi","5 farklı varlık tut",2000,()=>N>=5],
+["Koleksiyoncu","10 farklı varlık tut",4000,()=>N>=10],
+["Müze Müdürü","20 farklı varlık tut",8000,()=>N>=20],
+["Yumurtalar Ayrı Sepette","3 farklı türden varlık tut",2000,()=>C>=3],
+["Her Telden","Tüm varlık türlerine sahip ol",5000,()=>C>=Object.keys(FEE).length],
+["Zincirsiz","3 farklı kripto tut",2000,()=>O("crypto")>=3],
+["Blok Ağası","6 farklı kripto tut",4000,()=>O("crypto")>=6],
+["Madenci","2 farklı emtia tut",1500,()=>O("commodities")>=2],
+["Kervan Başı","4 farklı emtia tut",3500,()=>O("commodities")>=4],
+["Tapu Heyecanı","İlk mülkünü al",1500,()=>O("mulk")>=1],
+["Emlak Zinciri","4 farklı mülk tut",4000,()=>O("mulk")>=4],
+["Mahallenin Sahibi","8 farklı mülk tut",8000,()=>O("mulk")>=8],
+["Sadece Kripto","Yalnızca kripto tut, en az 3 çeşit",2500,()=>O("crypto")>=3&&N==O("crypto")],
+["Toprak Adamı","Yalnızca mülk tut, en az 3 çeşit",2500,()=>O("mulk")>=3&&N==O("mulk")],
+["Yalnız Kurt","50. işleminde tek varlık tut",2000,()=>S.n>=50&&N==1],
+["Usta Tadilatçı","Bir mülkü yükselt",1000,()=>U>=1],
+["Mimar","Bir mülkü 5. seviye yap",5000,()=>Object.values(X.up).some(v=>v>=5)],
+["Şantiye Şefi","Toplam 10 yükseltme yap",5000,()=>U>=10],
+["Düzine","Bir varlıktan tam 12 adet tut",1000,()=>H(a=>a.owned==12)],
+["Şeytanın Sayısı","Bir varlıktan 66 adet tut",1500,()=>H(a=>a.owned==66)],
+["Ayna Ayna","Bir varlıktan 111 adet tut",1500,()=>H(a=>a.owned==111)],
+["Stokçu","Bir varlıktan 5.000 adet tut",4000,()=>H(a=>a.owned>=5000)],
+["Uçuşta","Elindeki bir varlık %50 artsın",3000,()=>H(a=>a.owned&&a.price>=a.avgBuyPrice*1.5)],
+["Roket","Elindeki bir varlık 3'e katlansın",8000,()=>H(a=>a.owned&&a.price>=a.avgBuyPrice*3)],
+["Dipte Bekleyen","Elindeki bir varlık %50 düşsün",2000,()=>H(a=>a.owned&&a.price<=a.avgBuyPrice*.5)],
+["Kumbara","Bankaya para yatır",1000,()=>X.dep>0],
+["Faiz Keyfi","Mevduatın borcundan 20.000$ fazla olsun",2500,()=>X.dep-X.debt>=20000],
+["Kredi Notu","İlk kez borç al",1000,()=>X.debt>0],
+["Kaldıraç Canavarı","25.000$ borçlan",2000,()=>X.debt>=25000],
+["Borçsuz Baş","Borç aldıktan sonra tamamen öde",2000,()=>S.hadDebt&&X.debt<1],
+["İp Üstünde","Borcun bakiyenden fazla olsun",1500,()=>X.debt>B&&X.debt>1000],
+["Cepte Akrep","Günü 100$'dan az nakitle kapat",2000,()=>S.broke>0],
+["Nakit Kraldır","Hiç varlığın yokken 10. güne ulaş",2000,()=>D>=10&&N==0],
+["Sıfır Noktası","Bakiyen 1$'ın altına insin",1500,()=>B<1],
+["Küllerinden","Nakit 100$ altına inip 20.000$'a dön",5000,()=>S.broke>0&&B>=20000],
+["Yuvarlak Hesap","Nakitte kuruş kalmasın (10. günden sonra)",1000,()=>D>10&&B%1==0],
+["Şanslı Kuruş","Nakitin 77 kuruşla bitsin",1000,()=>Math.round(B*100)%100==77],
+["İlk Hafta","8. güne ulaş",1000,()=>D>=8],
+["Bir Ay","30. güne ulaş",3000,()=>D>=30],
+["Mevsimlik","90. güne ulaş",6000,()=>D>=90],
+["Yıllık İzin","365. güne ulaş",10000,()=>D>=365],
+["Ayın 13'ü","13. günde kârlı sat",1300,()=>D==13&&S.win>0],
+["Ekip Ruhu","3 yönetici işe al",3000,()=>M>=3],
+["Kalabalık Ofis","6 yönetici işe al",5000,()=>M>=6],
+["İnsan Kaynakları","10 yönetici işe al",8000,()=>M>=10],
+["Terfi","Bir yöneticiyi 3. seviye yap",2000,()=>managers.some(m=>m.hired&&m.level>=3)],
+["Akıl Hocası","Bir yöneticiyi 5. seviye yap",4000,()=>managers.some(m=>m.hired&&m.level>=5)],
+["Vitrin","Bir varlığı favorile",1000,()=>starredAssets.length>=1],
+["Üçlü Takip","3 favori seç",1000,()=>starredAssets.length>=3],
+["Sözünün Eri","3 favorinin üçüne de sahip ol",2500,()=>starredAssets.length>=3&&starredAssets.every(i=>H(a=>a.id==i&&a.owned))],
+["Ressam","Renk temasını değiştir",1000,()=>localStorage.getItem("bos_theme")&&localStorage.getItem("bos_theme")!="classic"],
+["Dünya Vatandaşı","Oyunu İngilizce oyna",1000,()=>document.documentElement.lang=="en"],
+["Yan Bakış","Tableti yan çevirip oyna",1000,()=>innerWidth>innerHeight&&S.n>0],
+["Dik Duruş","Dik ekranda 10 işlem yap",1000,()=>innerWidth<innerHeight&&S.n>=10],
+["Hızlı Başlangıç","İlk gün 5 işlem yap",1500,()=>D==1&&S.td>=5],
+["İlk Zafer","Kârla bir satış yap",1000,()=>S.win>0],
+["Onuncu Zafer","10 kârlı satış yap",2500,()=>S.win>=10],
+["Ellinci Zafer","50 kârlı satış yap",5000,()=>S.win>=50],
+["Yüzüncü Gün","100. güne ulaş",7000,()=>D>=100],
+["Ödül Avcısı","25 başarı aç",5000,()=>K>=25],
+["Yarı Yol","55 başarı aç",7500,()=>K>=55],
+["Efsane Vitrin","90 başarı aç",10000,()=>K>=90]];
+XA.forEach((x, i) => permanentAchievements["x" + i] = { id: "x" + i, name: x[0], desc: x[1] + " · +$" + x[2], reward: x[2], unlocked: false });
+const achSt = () => X.st || (X.st = { n:0,win:0,loss:0,ls:0,ws:0,come:0,tiny:0,bl:0,bw:0,x2:0,panic:0,diam:0,idle:0,td:0,q:0,one:0,q7:0,allin:0,back:0,day1:0,mon:0,fri:0,we:0,gd:0,gs:0,rs:0,phx:0,fee:0,broke:0,hadDebt:0,sold:{},bought:{} });
+function achCheck() {
+  if (!gameStarted) return;
+  S = achSt(); B = balance; D = gameDay; const own = assets.filter(a => a.owned > 0); N = own.length; C = new Set(own.map(a => a.category)).size;
+  U = Object.values(X.up).reduce((a, b) => a + b, 0); M = managers.filter(m => m.hired).length - 1; K = Object.values(permanentAchievements).filter(a => a.unlocked).length;
+  if (X.debt > 0) S.hadDebt = 1;
+  XA.forEach((x, i) => { if (!permanentAchievements["x" + i].unlocked && x[3]()) unlockAchievement("x" + i); });
+}
+function achTrade(a, t, n, before, avg, fee) {
+  const s = achSt(), d = dayName(gameDay), di = DAYS.indexOf(d); s.n++; s.td++; s.fee += fee; if (di >= 5) s.we++;
+  if (t === "buy") { s.q = Math.max(s.q, n); if (n === 1) s.one = 1; if (n === 7) s.q7 = 1; if (a.price * n >= before * .9) s.allin = 1; if (s.sold[a.id] === gameDay) s.back = 1; s.bought[a.id] = gameDay; return; }
+  const p = (a.price - avg) * n; s.sold[a.id] = gameDay;
+  if (p > 0) { s.win++; if (s.ls >= 3) s.come = 1; s.ws++; s.ls = 0; s.bw = Math.max(s.bw, p); if (p < 100) s.tiny = 1; if (a.price >= avg * 2) s.x2 = 1; if (s.bought[a.id] === gameDay) s.day1 = 1; if (di === 4) s.fri = 1; }
+  else if (p < 0) { s.loss++; s.ls++; s.ws = 0; s.bl = Math.max(s.bl, -p); if (a.price <= avg * .7) s.panic = 1; if (di === 0) s.mon = 1; }
+}
+function achDay(profit) {
+  const s = achSt(); s.idle = s.td ? 0 : s.idle + 1; if (balance < 100) s.broke = 1;
+  if (profit > 0) { s.gd++; if (s.rs >= 3) s.phx = 1; s.gs++; s.rs = 0; } else if (profit < 0) { s.rs++; s.gs = 0; }
+  s.diam = assets.some(a => a.owned && a.price <= a.avgBuyPrice * .8) ? s.diam + 1 : 0; s.td = 0;
+}
 function checkPermanentAchievements() {
+    achCheck();
     if (!permanentAchievements.firstTrade.unlocked && Object.keys(allTimeStats.bought).length > 0) unlockAchievement("firstTrade");
     if (!permanentAchievements.balance50k.unlocked && balance >= 50000) unlockAchievement("balance50k");
     if (!permanentAchievements.balance250k.unlocked && balance >= 250000) unlockAchievement("balance250k");
@@ -792,7 +904,6 @@ function checkPermanentAchievements() {
     let hiredCount = 0;
     for (let k = 0; k < managers.length; k++) if (managers[k].hired) hiredCount++;
     if (!permanentAchievements.hireManager.unlocked && hiredCount > 1) unlockAchievement("hireManager");
-    if (!permanentAchievements.ownBot.unlocked && ownedBot) unlockAchievement("ownBot");
     if (!permanentAchievements.day10.unlocked && gameDay >= 10) unlockAchievement("day10");
     if (!permanentAchievements.profit5k.unlocked && dailyStats.profit >= 5000) unlockAchievement("profit5k");
     if (!permanentAchievements.legendMgr.unlocked) {
@@ -809,7 +920,8 @@ function unlockAchievement(id) {
     if (permanentAchievements[id] && !permanentAchievements[id].unlocked) {
         permanentAchievements[id].unlocked = true;
         playSound("levelup");
-        alert("🏆 Başarı açıldı: " + permanentAchievements[id].name);
+        const w = permanentAchievements[id].reward || 0; if (w) { balance += w; X.pb = (X.pb || 0) + w; }
+        alert("🏆 Başarı açıldı: " + permanentAchievements[id].name + (w ? " · +$" + w : ""));
         saveGame();
     }
 }
@@ -1175,10 +1287,6 @@ function _endDay() {
     }
 
     let botProfit = 0;
-    if (ownedBot && botTypes[ownedBot]) {
-        const botSpec = botTypes[ownedBot];
-        botProfit = xBot(botSpec);
-    }
 
     let activeMgr = null;
     for (let m = 0; m < managers.length; m++) {
@@ -1191,7 +1299,6 @@ function _endDay() {
 
     document.getElementById("modal-day-title").textContent = L("GÜN " + gameDay + " · " + dayName(gameDay).toLocaleUpperCase("tr-TR") + " ÖZETİ", "DAY " + gameDay + " · " + dayName(gameDay).toUpperCase() + " SUMMARY");
     document.getElementById("day-dividend").textContent = "+$" + fmt(subTotal);
-    document.getElementById("day-bot-profit").textContent = (X.td || 0) + L(" yeni ipucu", " new tips") + (X.cd ? L(" · isabet %", " · hit rate ") + Math.round(100 * X.ch / X.cd) + (LANG === "en" ? "%" : "") : "");
     document.getElementById("day-mgr-bonus").textContent = "+$" + fmt(mgrBonusAmt);
 
     let achHTML = "";
@@ -1262,40 +1369,6 @@ function openManagerModal() {
         listEl.appendChild(card);
     }
     document.getElementById("manager-modal").style.display = "flex";
-}
-
-function openBotModal() {
-    isPaused = true;
-    playSound("click");
-    const container = document.getElementById("bot-status-container");
-    container.innerHTML = "";
-    const sorted = Object.keys(coachTypes).sort((a, b) => coachTypes[a].cost - coachTypes[b].cost);
-    for (let i = 0; i < sorted.length; i++) {
-        const key = sorted[i];
-        const spec = coachTypes[key];
-        const isOwned = ownedBot === key;
-        const card = document.createElement("div");
-        card.style.cssText = "background:var(--bg0);border:1px solid var(--bd);padding:10px;border-radius:6px;margin-bottom:8px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px";
-        if (isOwned) { card.style.borderColor = "var(--ac)"; card.style.background = "var(--bg5)"; }
-        const left = document.createElement("div");
-        const freq = Math.round((0.2 + 0.2 * ((spec.acc - 0.55) / 0.37)) * 7 * 10) / 10;
-        left.innerHTML = '<b style="font-size:13px;color:#fff">' + spec.icon + ' ' + cn(spec) + '</b><br><span style="font-size:10px;color:var(--mu)">' +
-            L("Tahmin gücü: ~%", "Accuracy: ~") + Math.round(spec.acc * 100) + (LANG === "en" ? "%" : "") + ' · ' + L("Haftada ~", "~") + freq + L(" ipucu", " tips/week") + '</span>';
-        const right = document.createElement("div");
-        if (isOwned) {
-            right.innerHTML = '<b style="color:var(--ac);font-size:11px">KULLANIMDA</b>';
-        } else {
-            const buyBtn = document.createElement("button");
-            buyBtn.className = "btn btn-buy";
-            buyBtn.textContent = (ownedBot ? "Değiştir" : "Satın Al") + " ($" + fmt(spec.cost) + ")";
-            buyBtn.setAttribute("data-bot", key);
-            right.appendChild(buyBtn);
-        }
-        card.appendChild(left);
-        card.appendChild(right);
-        container.appendChild(card);
-    }
-    document.getElementById("bot-modal").style.display = "flex";
 }
 
 function openAchievementsModal() {
@@ -1385,16 +1458,10 @@ function bindEvents() {
         });
     }
 
-    document.getElementById("btn-change-coach").addEventListener("click", openBotModal);
     document.getElementById("btn-change-mgr").addEventListener("click", openManagerModal);
     document.getElementById("btn-achievements").addEventListener("click", openAchievementsModal);
     document.getElementById("btn-close-mgr").addEventListener("click", function () {
         document.getElementById("manager-modal").style.display = "none";
-        isPaused = false;
-        playSound("click");
-    });
-    document.getElementById("btn-close-bot").addEventListener("click", function () {
-        document.getElementById("bot-modal").style.display = "none";
         isPaused = false;
         playSound("click");
     });
@@ -1492,24 +1559,6 @@ function bindEvents() {
         }
     });
 
-    document.getElementById("bot-status-container").addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-bot]");
-        if (btn) {
-            const type = btn.getAttribute("data-bot");
-            const spec = botTypes[type];
-            if (balance >= spec.cost) {
-                balance -= spec.cost;
-                ownedBot = type;
-                openBotModal();
-                updateUI();
-                playSound("success");
-                saveGame();
-            } else {
-                playSound("error");
-                alert("Yetersiz bakiye!");
-            }
-        }
-    });
 }
 
 /* ===== v5.9 EKLENTİ: dönemler, sektörler, krizler, emirler, banka, mum grafik, skor tablosu ===== */
@@ -1543,11 +1592,10 @@ function xMap() {
   return XM;
 }
 function xNW() { let s = balance + X.dep - X.debt; assets.forEach(a => s += a.owned * a.price); return s; }
-function xTick() { coachTick(); SH = {}; for (const s in SV) SH[s] = xg(); X.nw.push(xNW()); if (X.nw.length > 150) X.nw.shift(); }
+function xTick() { SH = {}; for (const s in SV) SH[s] = xg(); X.nw.push(xNW()); if (X.nw.length > 150) X.nw.shift(); }
 function xChg(a) {
   const m = xMap()[a.id]; let d = RG[X.reg.t] * m.b;
   X.evs.forEach(e => { if (!e.delay && (e.s === "all" || e.s === m.s)) d += e.d * (e.s === "all" ? m.b : 1); });
-  d += coachDrift(a, m.v);
   let c = d + m.v * (.6 * SH[m.s] + .8 * xg()); if (m.s === "aero") c -= .3 * m.v * SH.en;
   // Oyuncu bir varlığa sahipse %3-7 "şans avansı": düşüş adımlarının bir kısmı yükselişe döner
   const eg = X.edge && X.edge[a.id];
@@ -1557,7 +1605,7 @@ function xChg(a) {
 }
 function xBan() { } // haber bandı kaldırıldı
 function doTrade(a, t, n, quiet) {
-  const g = a.price * n, f = g * FEE[a.category];
+  const g = a.price * n, f = g * FEE[a.category], before = balance, avg = a.avgBuyPrice;
   if (t === "buy") {
     if (balance < g + f) { if (!quiet) { playSound("error"); alert("Yetersiz bakiye!"); } return false; }
     balance -= g + f; a.avgBuyPrice = (a.owned * a.avgBuyPrice + g) / (a.owned + n); a.owned += n;
@@ -1570,7 +1618,7 @@ function doTrade(a, t, n, quiet) {
     balance += g - f - tax; dailyStats.profit += p - f - tax; X.fee += f + tax; a.owned -= n;
     dailyStats.sold[a.name] = (dailyStats.sold[a.name] || 0) + n; if (!a.owned) { a.avgBuyPrice = 0; if (X.edge) delete X.edge[a.id]; }
   }
-  addXPToActiveManager(5); playSound(t); saveGame(); return true;
+  achTrade(a, t, n, before, avg, f + (t === "sell" ? Math.max(0, (a.price - avg) * n) * TAX : 0)); addXPToActiveManager(5); playSound(t); saveGame(); return true;
 }
 function trade(type, nf) {
   const n = parseInt(document.getElementById("trade-count").value, 10) || 0, a = getSelected(); if (!a || n <= 0) return;
@@ -1600,13 +1648,14 @@ function xRent(a) { return a.rentRate * (1 + .25 * (X.up[a.id] || 0)); }
 function xBot() { return 0; } // botlar kaldırıldı: yerine Koç var
 function xDayEnd() { X.di = X.debt * .012; X.dd = X.dep * .004; X.debt += X.di; X.dep += X.dd; X.nw.push(xNW()); if (xNW() < 0) X.bk = 1; }
 function endDay() {
-  _endDay(); const e = document.getElementById("day-achievements-list"), z = e.innerHTML === "Bugün özel rozet yok.";
+  const pr = dailyStats.profit; achCheck(); achDay(pr); _endDay(); const e = document.getElementById("day-achievements-list"), z = e.innerHTML === "Bugün özel rozet yok.";
   e.innerHTML = (z ? "" : e.innerHTML + "<br>") + "💸 Komisyon+vergi: $" + fmt(X.fee) + (X.debt || X.dep || X.di ? "<br>🏦 Borç faizi: −$" + fmt(X.di) + " · Mevduat: +$" + fmt(X.dd) : "") + "";
   if (X.bk) { alert("💀 İFLAS! Net varlığın negatif."); finishGame(); }
   else if (MODE === "m") mmDayCheck();
 }
 function saveGame() { _saveGame(); if (gameStarted) { localStorage.setItem(XK, JSON.stringify(X)); xSync(); } }
-function loadGame() { const ok = _loadGame(); if (ok) { try { X = Object.assign(fresh(), JSON.parse(localStorage.getItem(XK) || "{}")); } catch (e) { } } return ok; }
+function loadGame() { const ok = _loadGame(); if (ok) { try { X = Object.assign(fresh(), JSON.parse(localStorage.getItem(XK) || "{}")); } catch (e) { }
+  const r = COACH_REFUND[ownedBot]; ownedBot = null; if (r) { balance += r; X.pb = (X.pb || 0) + r; delete X.sched; delete X.tips; setTimeout(() => { saveGame(); alert("Koç sistemi kaldırıldı. $" + fmt(r) + " hesabına iade edildi."); }, 800); } } return ok; }
 /* ---- Grafik: çizgi (orijinal) + mum/hacim/RSI + alış fiyatı çizgisi ---- */
 function xBuy(c, cv, a, yf) {
   if (a.owned <= 0) return; const y = yf(a.avgBuyPrice); if (y < 0 || y > cv.height) return;
@@ -1621,7 +1670,6 @@ function drawChart() {
 /* ---- Arayüz ---- */
 function xCost(a) { const l = X.up[a.id] || 0; return Math.ceil(a.price * .06 * (l + 1) * Math.max(1, a.owned)); }
 function xUI() {
-  coachUI();
   const a = getSelected(), c = document.getElementById("x-upc"); if (!c) return;
   const ok = a && a.category === "mulk"; c.style.display = ok ? "block" : "none";
   if (ok) {
@@ -1669,14 +1717,7 @@ function xAct(k, v, t) {
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
   if (k === "setlang") { try { if (gameStarted) saveGame(); } catch (e) { } localStorage.setItem("bos_lang", v === "en" ? "en" : "tr"); location.reload(); return; }
   if (k === "lang") return xLangModal();
-  if (k === "coach_tips") return coachTips();
-  if (k === "coach_go") {
-    const as = assets.find(x => x.id === v), ov = t && t.closest ? t.closest(".modal-overlay") : null;
-    if (ov) { ov.style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; }
-    if (as) { selectedAssetId = as.id; currentTab = tabOf(as.category); updateUI(); drawChart(); updateResearchPanel(); }
-    return;
-  }
-  if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
+  if (k === "set") return xTop("x-set", `<h2>⚙︎ Ayarlar</h2><div class="set-list"><button class="btn-modal secondary" data-x="thm">◐ Renk Teması</button><button class="btn-modal secondary" data-x="acct">☻ Hesap Ayarları</button><button class="btn-modal secondary" data-x="lang">🌐 Dil / Language</button></div>`); if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
   if (k === "p_yes" || k === "p_never") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex";
     if (k === "p_never") { localStorage.setItem("bos_pnever", "1"); return; }
     xPushEnable(true).then(ok => { if (ok) xApi({ a: "ptest", tok: TOK() }); }).catch(() => { }); return; }
@@ -1748,7 +1789,8 @@ function xPing() { // her 15 sn'de kendi durumunu sunucuya bildirir (arkadaş/ku
   if (!TOK() || !gameStarted || MODE === "m") return;
   const own = assets.filter(a => a.owned > 0), tp = own.map(a => [a.name, Math.round(a.owned * a.price)]).sort((x, y) => y[1] - x[1]).slice(0, 6),
     prop = own.filter(a => a.category === "mulk").reduce((s, a) => s + a.owned * a.price, 0);
-  xApi({ a: "ping", tok: TOK(), p: { nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(j => { xNote(j.req || 0, j.unr || 0); xInbNote(j.inb || 0); }).catch(() => { });
+  const pb = X.pb || 0;
+  xApi({ a: "ping", tok: TOK(), p: { bonus: pb, nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(() => { X.pb = Math.max(0, (X.pb || 0) - pb); }).then(j => { xNote(j.req || 0, j.unr || 0); xInbNote(j.inb || 0); }).catch(() => { });
 }
 setInterval(xPing, 15000);
 
@@ -2186,80 +2228,17 @@ function tipText(t) {
   return L("📉 " + nm + ": " + atTxt(t.s) + " düşüşe geçecek, " + untilTxt(t.e) + " sürecek. " + (a && a.owned > 0 ? "Elindeysen sat." : "Şimdilik uzak dur."),
            "📉 " + nm + ": expected to start falling " + atTxt(t.s) + " and last " + untilTxt(t.e) + ". " + (a && a.owned > 0 ? "Sell if you hold it." : "Stay away for now."));
 }
-function coachPlan() {
-  X.cday = gameDay; X.sched = [];
-  const c = coachTypes[ownedBot]; if (!c) return;
-  const wk = Math.floor((gameDay - 1) / 7);
-  if (X.qwk !== wk) { X.qwk = wk; X.qw = xr() < .15; }          // bazı haftalar koç hiç konuşmaz
-  if (X.qw) return;
-  const q = Math.max(0, Math.min(1, (c.acc - .55) / .37));
-  if (xr() < .2 + .2 * q) {                                        // o gün ipucu var mı?
-    const n = xr() < .25 ? 2 : 1, base = (gameDay - 1) * 840;     // en fazla 2
-    for (let i = 0; i < n; i++) X.sched.push(base + 16 + Math.floor(xr() * 95) * 8);
-    X.sched.sort((x, y) => x - y);
-  }
-}
-function coachGen() {
-  const c = coachTypes[ownedBot]; if (!c) return;
-  const A = absT(), tradables = assets.filter(a => a.category !== "mulk"), own = tradables.filter(a => a.owned > 0);
-  const afford = tradables.filter(a => a.price <= balance * .6);
-  let kind, a;
-  const r = xr();
-  if (own.length && r < .3) { kind = "fall_own"; a = own[Math.floor(xr() * own.length)]; }
-  else if (r < .45 && tradables.length) { kind = "fall_at"; a = tradables[Math.floor(xr() * tradables.length)]; }
-  else {
-    if (!afford.length) return;
-    const st = afford.filter(x => x.category === "stocks"), pool = st.length && xr() < .7 ? st : afford;
-    a = pool[Math.floor(xr() * pool.length)]; kind = xr() < .55 ? "rise_now" : "rise_at";
-  }
-  const dir = (kind === "rise_now" || kind === "rise_at") ? 1 : -1, delay = (kind === "rise_at" || kind === "fall_at") ? 8 * (22 + Math.floor(xr() * 80)) : 0;
-  const s = A + delay, dur = 840 * (1 + Math.floor(xr() * 3)), e = Math.ceil((s + dur) / 60) * 60, kk = .08 + xr() * .06, ok = xr() < c.acc;
-  const k = ok ? dir * kk : (xr() < .4 ? -dir * kk : 0);
-  const t = { a: a.id, kind, dir, s, e, k, at: A, n: Math.max(1, Math.floor(balance * .5 / a.price)), p0: null, res: null };
-  X.tips = (X.tips || []).filter(x => x.res == null || x.e > A - 840 * 14).slice(-11); X.tips.push(t); X.td = (X.td || 0) + 1;
-  coachToast(t);
-}
-function coachTick() {
-  X.edge = X.edge || {}; X.tips = X.tips || []; X.sched = X.sched || [];
-  const A = absT(); if (X.cday !== gameDay) coachPlan();
-  while (X.sched.length && X.sched[0] <= A) { X.sched.shift(); coachGen(); }
-  X.tips.forEach(t => {
-    const a = assets.find(x => x.id === t.a); if (!a) return;
-    if (t.p0 == null && A >= t.s) t.p0 = a.price;
-    if (t.res == null && t.p0 != null && A >= t.e) { t.res = t.dir * (a.price - t.p0) > 0 ? 1 : 0; X.ch = (X.ch || 0) + t.res; X.cd = (X.cd || 0) + 1; }
-  });
-  assets.forEach(a => { if (a.category === "mulk") return; if (a.owned > 0) { if (!X.edge[a.id]) X.edge[a.id] = .03 + xr() * .04; } else if (X.edge[a.id]) delete X.edge[a.id]; });
-}
-function coachDrift(a, v) {
-  if (!X.tips || !X.tips.length) return 0; const A = absT(); let d = 0;
-  X.tips.forEach(t => { if (t.a === a.id && t.k && A >= t.s && A < t.e) d += t.k * v; });
-  return d;
-}
-function coachToast(t) {
-  let el = document.getElementById("x-toast");
-  if (!el) { el = document.createElement("div"); el.id = "x-toast"; el.setAttribute("data-x", "coach_tips"); document.getElementById("main-screen").appendChild(el); }
-  el.innerHTML = "<b>🎓 " + esc(cn(coachTypes[ownedBot])) + "</b><br>" + esc(tipText(t));
-  el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = "none"; }, 10000); playSound("news");
-}
-function coachUI() {
-  const el = document.getElementById("coach-body"); if (!el) return;
-  const c = coachTypes[ownedBot];
-  if (!c) { el.innerHTML = '<div style="font-size:11px;color:var(--mu);line-height:1.5">' + L("Henüz bir koçun yok. Koç; bütçene göre hangi varlığı ne zaman alıp satacağını söyler. Değiştir’e dokunup bir koç işe al.", "You don’t have a coach yet. A coach tells you what to buy or sell and when, based on your budget. Tap Change to hire one.") + '</div>'; return; }
-  const last = (X.tips || []).slice(-1)[0], acc = X.cd ? Math.round(100 * X.ch / X.cd) + "%" : "-";
-  el.innerHTML = '<div class="manager-card-mini"><span style="font-size:20px">' + c.icon + '</span><div style="flex:1;overflow:hidden"><b style="font-size:12px">' + esc(cn(c)) + '</b><br><span style="font-size:10px;color:var(--mu)">' +
-    L("Tahmin gücü: ~%", "Skill: ~") + Math.round(c.acc * 100) + (LANG === "en" ? "%" : "") + ' · ' + L("Tutan: ", "Hit rate: ") + acc + '</span></div></div>' +
-    (last ? '<div class="coach-tip" data-x="coach_tips">' + esc(tipText(last)) + '</div>' : '<div style="font-size:11px;color:var(--mu);margin-top:6px;line-height:1.5">' + L("Henüz ipucu yok. Koç sadece değerli bir şey görünce yazar; bazen bir hafta sessiz kalabilir.", "No tips yet. Your coach only speaks up when something is worth it; some weeks stay quiet.") + '</div>');
-}
-function coachTips() {
-  const A = absT(), tp = (X.tips || []).slice().reverse();
-  const rows = tp.map(t => { const st = t.res === 1 ? "✅" : t.res === 0 ? "❌" : (A < t.s ? "⏳" : "🔄");
-    return '<div class="xr" data-x="coach_go" data-v="' + esc(t.a) + '" style="cursor:pointer">' + st + ' ' + esc(tipText(t)) + '<div class="xs">' + L("Verildi: ", "Given: ") + dayName(dOf(t.at)) + ' ' + cOf(t.at) + '</div></div>'; }).join("") || '<div class="xs">' + L("Henüz ipucu yok.", "No tips yet.") + '</div>';
-  const t0 = document.getElementById("x-toast"); if (t0) t0.style.display = "none";
-  xModal("x-ctips", "<h2>🎓 " + L("Koç Mesajları", "Coach Messages") + "</h2><div class='xs' style='margin-bottom:6px'>" + L("⏳ başlamadı · 🔄 sürüyor · ✅ tuttu · ❌ tutmadı. Dokun: varlığa git.", "⏳ not started · 🔄 running · ✅ right · ❌ wrong. Tap to jump to the asset.") + "</div><div class='modal-list' style='max-height:320px;text-align:left'>" + rows + "</div>");
-}
-const xLangBtns = () => '<div class="xs" style="margin-top:12px;text-align:left" data-notr="1">Dil / Language</div><div class="modal-buttons" style="margin-top:4px" data-notr="1"><button class="btn-modal' + (LANG === "tr" ? "" : " secondary") + '" data-x="setlang" data-v="tr">Türkçe</button><button class="btn-modal' + (LANG === "en" ? "" : " secondary") + '" data-x="setlang" data-v="en">English</button></div>';
 function xLangModal() { xTop("x-lgm", "<h2>🌐 Dil / Language</h2>" + xLangBtns()); }
 
+async function hmLive() {
+  const sc = document.getElementById("start-screen"), el = document.getElementById("hm-list"); if (!sc || sc.style.display === "none" || document.hidden) return;
+  const b = document.querySelector("#x-inbb .bdg"), h = document.getElementById("hm-bdg"), c = b && b.style.display !== "none" ? b.textContent : ""; h.textContent = c; h.style.display = c ? "block" : "none";
+  if (!TOK()) return;
+  try { const list = (await xApi({ a: "seen", tok: TOK() })).list, p = n => String(n).padStart(2, "0");
+    el.innerHTML = list.map((u, i) => { const d = new Date(u.t); return '<div class="hm-row">' + (i + 1) + ". <b>" + esc(u.name) + "</b> " + (Date.now() - u.t < 60000 ? "<i>●</i>" : "") + "<small>" + (u.nw == null ? "" : "$" + fmt(u.nw) + " · ") + (u.t ? "En son giriş " + p(d.getFullYear() % 100) + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) : "Henüz görülmedi") + "</small></div>"; }).join("");
+  } catch (e) { el.textContent = "Liste şu an alınamadı."; }
+}
+setTimeout(hmLive, 1500); setInterval(hmLive, 10000);
 function init() { bindEvents(); xInit();
     if (MODE === "m") document.body.classList.add("mm");
     if (_au) { localStorage.removeItem("bos_auto"); if (MODE === "m") document.getElementById(_au === "m-continue" ? "btn-continue" : "btn-new-game").click(); }
@@ -2274,6 +2253,17 @@ if (document.readyState === "loading") {
     init();
 }
 })();
+</script>
+<script>
+/* özel uyarı ve onay pencereleri, tam ekran, ana menü canlı listesi */
+window.alert = m => { let w = document.getElementById("ui-toasts"); if (!w) { w = document.createElement("div"); w.id = "ui-toasts"; document.body.appendChild(w); }
+  const t = document.createElement("div"); t.className = "ui-toast"; t.textContent = m; t.onclick = () => t.remove(); w.appendChild(t); while (w.children.length > 4) w.firstChild.remove(); setTimeout(() => t.remove(), 4500); };
+(function () { let last, ok; document.addEventListener("click", e => { if (!e.target.closest("#ui-ask")) last = e.target.closest("button,[data-x],[id]"); }, true);
+  window.confirm = m => { if (ok === m) { ok = null; return true; } const el = last, o = document.createElement("div"); o.id = "ui-ask";
+    o.innerHTML = '<div><p></p><button class="btn-modal secondary">Vazgeç</button><button class="btn-modal">Evet</button></div>'; o.querySelector("p").textContent = m; document.body.appendChild(o);
+    const b = o.querySelectorAll("button"); b[0].onclick = () => o.remove();
+    b[1].onclick = () => { o.remove(); if (!el) return; ok = m; const gone = !el.isConnected; if (gone) { el.hidden = true; document.getElementById("main-screen").appendChild(el); } el.click(); if (gone) el.remove(); ok = null; }; return false; }; })();
+document.addEventListener("click", e => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && matchMedia("(pointer:coarse)").matches && !e.target.closest("input,select,textarea")) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }, true);
 </script>
 </body>
 </html>
