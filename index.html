@@ -252,11 +252,17 @@ header{padding:4px 8px;gap:4px 8px}header h2{display:none}header .hb{width:30px;
 .hm-row{padding:6px 0;border-bottom:1px solid var(--bd)}.hm-row small{display:block;color:var(--mu)}.hm-row i{color:var(--ac);font-style:normal}
 @media (orientation:landscape){.start-screen.home{grid-template-columns:1fr 1fr 1fr 1.3fr;grid-template-areas:"t t a v" "g g m v" "n q . v" "s l . v"}.home h1{font-size:clamp(28px,5vw,56px)}.hm-live{max-height:calc(100vh - 90px)}.home .btn-modal{min-height:56px}.home .hm-go{min-height:90px}}
 .set-list{display:grid;gap:10px;margin:10px 0}
-#ui-toasts{position:fixed;left:0;right:0;top:12px;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#ui-toasts{position:fixed;left:0;right:0;bottom:56px;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .ui-toast{pointer-events:auto;max-width:min(420px,92vw);background:var(--bg4);color:#f3f4f6;border:1px solid var(--ac);border-left-width:8px;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.45;white-space:pre-line;box-shadow:0 8px 30px #000a}
 #ui-ask{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 #ui-ask>div{width:min(440px,100%);background:var(--bg3);border:2px solid var(--ac);border-radius:24px;padding:20px;color:#f3f4f6;white-space:pre-line;text-align:center}
 #ui-ask button{margin:14px 6px 0;min-width:120px}
+#x-mkb{display:flex;align-items:center;gap:6px;background:var(--bg5);border:2px solid #22d3ee;border-radius:14px;padding:6px 12px;color:#e0fbff;font-size:16px;cursor:pointer;margin-right:auto}#x-mkb svg{width:24px;height:24px}#x-mkb span{font-size:12px}
+#x-mk .modal{max-height:88vh;overflow:auto;width:min(460px,94%)}#x-mk h2 svg{width:22px;height:22px;vertical-align:middle}#x-mk h3{font-size:14px;margin:12px 0 6px;text-align:left}
+.mk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);text-align:left}.mk-row small{display:block;color:var(--mu)}.mk-row .btn-modal{margin:0;white-space:nowrap}
+.mk-sale{background:#facc15;color:#111;border-radius:8px;padding:6px;font-weight:bold}.mk-tip{color:#22d3ee;padding:4px 0;text-align:left}
+.gem-fly{position:fixed;left:calc(50% - 60px);top:calc(50% - 60px);width:120px;height:120px;z-index:10000;pointer-events:none;filter:drop-shadow(0 0 18px #22d3ee) drop-shadow(0 0 40px #22d3ee)}
+.hm-row{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -288,7 +294,7 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
    <input id="x-em2" name="email" type="email" inputmode="email" placeholder="Gmail" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
    <input id="x-rpw" name="new-password" type="password" placeholder="Şifre" autocomplete="new-password">
    <input id="x-rpw2" name="confirm-password" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password">
-   <input id="x-un" name="nickname" placeholder="Kullanıcı ismi" maxlength="22" autocomplete="nickname">
+   <input id="x-un" name="nickname" placeholder="Kullanıcı ismi" autocomplete="nickname">
    <button class="btn-modal" type="submit">Kayıt Ol</button>
   </form>
   <form id="x-qf" class="xaf" novalidate autocomplete="off" method="post" action="#" style="display:none">
@@ -318,7 +324,7 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
 </div>
 
 <header>
-    <div><h2 style="color:var(--ac);font-size:15px">❖ BorsaOS v5.9 Holding</h2></div>
+    <button id="x-mkb" data-x="mk" aria-label="Market"></button>
     <div style="display:flex;gap:12px;align-items:center">
         <div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
         <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
@@ -865,7 +871,7 @@ const XA = [
 ["Ödül Avcısı","25 başarı aç",5000,()=>K>=25],
 ["Yarı Yol","55 başarı aç",7500,()=>K>=55],
 ["Efsane Vitrin","90 başarı aç",10000,()=>K>=90]];
-XA.forEach((x, i) => permanentAchievements["x" + i] = { id: "x" + i, name: x[0], desc: x[1] + " · +$" + x[2], reward: x[2], unlocked: false });
+XA.forEach((x, i) => permanentAchievements["x" + i] = { id: "x" + i, name: x[0], desc: x[1], unlocked: false });
 const achSt = () => X.st || (X.st = { n:0,win:0,loss:0,ls:0,ws:0,come:0,tiny:0,bl:0,bw:0,x2:0,panic:0,diam:0,idle:0,td:0,q:0,one:0,q7:0,allin:0,back:0,day1:0,mon:0,fri:0,we:0,gd:0,gs:0,rs:0,phx:0,fee:0,broke:0,hadDebt:0,sold:{},bought:{} });
 function achCheck() {
   if (!gameStarted) return;
@@ -920,9 +926,7 @@ function unlockAchievement(id) {
     if (permanentAchievements[id] && !permanentAchievements[id].unlocked) {
         permanentAchievements[id].unlocked = true;
         playSound("levelup");
-        const w = permanentAchievements[id].reward || 0; if (w) { balance += w; X.pb = (X.pb || 0) + w; }
-        alert("🏆 Başarı açıldı: " + permanentAchievements[id].name + (w ? " · +$" + w : ""));
-        saveGame();
+                saveGame();
     }
 }
 
@@ -1600,6 +1604,7 @@ function xChg(a) {
   // Oyuncu bir varlığa sahipse %3-7 "şans avansı": düşüş adımlarının bir kısmı yükselişe döner
   const eg = X.edge && X.edge[a.id];
   if (eg && a.owned > 0 && c < 0 && xr() < 2 * eg) c = -c;
+  const pr = (X.pred || []).find(p => p.id === a.id && gameDay <= p.u); if (pr) c = d + m.v * (.12 * pr.dir + .6 * xg());
   c = Math.max(-.2, Math.min(.2, c));
   return c;
 }
@@ -1670,6 +1675,7 @@ function drawChart() {
 /* ---- Arayüz ---- */
 function xCost(a) { const l = X.up[a.id] || 0; return Math.ceil(a.price * .06 * (l + 1) * Math.max(1, a.owned)); }
 function xUI() {
+  mkBtn();
   const a = getSelected(), c = document.getElementById("x-upc"); if (!c) return;
   const ok = a && a.category === "mulk"; c.style.display = ok ? "block" : "none";
   if (ok) {
@@ -1717,6 +1723,7 @@ function xAct(k, v, t) {
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
   if (k === "setlang") { try { if (gameStarted) saveGame(); } catch (e) { } localStorage.setItem("bos_lang", v === "en" ? "en" : "tr"); location.reload(); return; }
   if (k === "lang") return xLangModal();
+  if (k === "mk") return xMarket(); if (k === "mkbuy") return mkBuy(v); if (k === "mkcode") return mkCode(); if (k === "prof") return profSwitch();
   if (k === "set") return xTop("x-set", `<h2>⚙︎ Ayarlar</h2><div class="set-list"><button class="btn-modal secondary" data-x="thm">◐ Renk Teması</button><button class="btn-modal secondary" data-x="acct">☻ Hesap Ayarları</button><button class="btn-modal secondary" data-x="lang">🌐 Dil / Language</button></div>`); if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
   if (k === "p_yes" || k === "p_never") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex";
     if (k === "p_never") { localStorage.setItem("bos_pnever", "1"); return; }
@@ -1745,7 +1752,7 @@ function xAct(k, v, t) {
 const SAVE = "borsaOS_save_v58", TOK = () => localStorage.getItem("bos_tok"), $v = id => document.getElementById(id).value.trim();
 let xAM = "login", st, XEM = "";
 const DEV = (() => { let d = localStorage.getItem("bos_dev"); if (!/^[a-f0-9]{16,40}$/.test(d || "")) { d = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bos_dev", d); } return d; })();
-async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
+async function xApi(b) { b.main = localStorage.getItem("bos_prof") === "main"; const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.banned && b.tok && !window.__banned) { window.__banned = 1; ["bos_tok", "bos_user"].forEach(k => localStorage.removeItem(k)); alert(j.error); location.reload(); } throw new Error(j.error || "Hata"); } return j; }
 function xApply(s, ts) { s.main ? localStorage.setItem(SAVE, s.main) : localStorage.removeItem(SAVE); s.x ? localStorage.setItem(XK, s.x) : localStorage.removeItem(XK); localStorage.setItem("bos_ts", ts); }
 function xSwap(m) {
@@ -1944,7 +1951,7 @@ function xAcct(msg, good) {
     <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_out">Çıkış Yap</button></div>
     <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_avp">▣ Profil Fotoğrafı Değiştir</button></div>
     <div class="xs" style="margin-top:12px;text-align:left">✎︎ Kullanıcı adı değiştir — ücret: <b style="color:#facc15">${cs}</b> (oyun bakiyenden düşer)</div>
-    <div style="display:flex;gap:6px;margin-top:4px"><input id="x-rn" class="xi" placeholder="Yeni kullanıcı adı (2-22)" maxlength="22" autocomplete="off"><button class="btn-modal" data-x="a_ren">Değiştir</button></div>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="x-rn" class="xi" placeholder="Yeni kullanıcı adı (2-22)" autocomplete="off"><button class="btn-modal" data-x="a_ren">Değiştir</button></div>
     <div class="xs" style="margin-top:12px;text-align:left">İsim rengi — düz renkler ücretsiz, parlak renkler <b style="color:#facc15">$1.200</b> (oyun bakiyenden düşer)</div>
     ${xNcGrid()}
     ${xLangBtns()}
@@ -1982,6 +1989,7 @@ const xAdR = () => {
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
+  if (!document.getElementById("x-prof")) document.getElementById("x-adt").insertAdjacentHTML("beforebegin", `<button id="x-prof" class="btn-modal" data-x="prof" style="margin:6px 0">${prof() === "main" ? "Admin hesabına geç" : "Ana hesaba geç"}</button>`);
   document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"], ["pq", "Şifre" + (AD.pqn ? " (" + AD.pqn + ")" : "")]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   const el = document.getElementById("x-adb2"), n = AD.sel.size,
     sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — ☺︎ Oyuncular sekmesinde kutucukları işaretle.</div>`,
@@ -2228,6 +2236,7 @@ function tipText(t) {
   return L("📉 " + nm + ": " + atTxt(t.s) + " düşüşe geçecek, " + untilTxt(t.e) + " sürecek. " + (a && a.owned > 0 ? "Elindeysen sat." : "Şimdilik uzak dur."),
            "📉 " + nm + ": expected to start falling " + atTxt(t.s) + " and last " + untilTxt(t.e) + ". " + (a && a.owned > 0 ? "Sell if you hold it." : "Stay away for now."));
 }
+const xLangBtns = () => '<div class="xs" style="margin-top:12px;text-align:left" data-notr="1">Dil / Language</div><div class="modal-buttons" style="margin-top:4px" data-notr="1"><button class="btn-modal' + (LANG === "tr" ? "" : " secondary") + '" data-x="setlang" data-v="tr">Türkçe</button><button class="btn-modal' + (LANG === "en" ? "" : " secondary") + '" data-x="setlang" data-v="en">English</button></div>';
 function xLangModal() { xTop("x-lgm", "<h2>🌐 Dil / Language</h2>" + xLangBtns()); }
 
 async function hmLive() {
@@ -2239,6 +2248,69 @@ async function hmLive() {
   } catch (e) { el.textContent = "Liste şu an alınamadı."; }
 }
 setTimeout(hmLive, 1500); setInterval(hmLive, 10000);
+/* ===== elmas marketi ===== */
+const GEM = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#22d3ee"/><path d="M2 9h20M8 9l4 12 4-12-4-6z" fill="none" stroke="#e0fbff" stroke-width="1"/></svg>';
+const prof = () => localStorage.getItem("bos_prof") === "main" ? "main" : "admin";
+function mkBtn() { const b = document.getElementById("x-mkb"); if (b) b.innerHTML = GEM + "<b>" + (X.gem || 0) + "</b><span>Market</span>"; }
+function mkDisc() {
+  let v = null; try { v = JSON.parse(localStorage.getItem("bos_sale")); } catch (e) { }
+  const now = Date.now();
+  if (!v || now > v.next) { const on = xr() < .5; v = { p: on ? [10, 15, 20, 30][xr() * 4 | 0] : 0, until: now + 72e5, next: now + 72e5 }; localStorage.setItem("bos_sale", JSON.stringify(v)); }
+  const code = X.code && !X.used ? 40 : 0;
+  return { p: Math.max(code, v.p), code, sale: v.p, min: Math.ceil((v.until - now) / 6e4) };
+}
+function mkOffers() {
+  if (X.mk && gameDay - X.mk.day < 5) return X.mk.list;
+  const nw = Math.max(1000, +xNW().toPrecision(2)), k = nw < 25000 ? .1 : nw < 100000 ? .4 : nw < 1e6 ? 1 : 1 + Math.round(nw / 1e6);
+  const list = [[1, 3], [2, 5], [4, 10], [10, 20]].map(([m, g]) => ({ cash: nw * m, gem: g, m }));
+  [["bim", 100, 3], ["thy", 200, 17], ["openai", 500, 25], ["osman", 1000, 12]].forEach(([key, q, g]) => {
+    const a = assets.find(x => (x.id + " " + x.name).toLocaleLowerCase("tr").replace(/ı/g, "i").includes(key));
+    if (a) list.push({ id: a.id, qty: Math.max(1, Math.round(q * k)), gem: Math.max(1, Math.round(g * Math.min(1, k * 2))) });
+  });
+  X.mk = { day: gameDay, list }; return list;
+}
+function xMarket(msg) {
+  const d = mkDisc(), f = 1 - d.p / 100, list = mkOffers(), row = (t, sub, k, btn) => '<div class="mk-row"><div><b>' + t + "</b><small>" + sub + '</small></div><button class="btn-modal" data-x="mkbuy" data-v="' + k + '">' + btn + "</button></div>";
+  xTop("x-mk", "<h2>" + GEM + " Market · " + (X.gem || 0) + " elmas</h2>" + (d.p ? '<div class="mk-sale">%' + d.p + " indirim" + (d.code === d.p ? " (ilk alım, üretici kodu)" : " · " + d.min + " dakika kaldı") + "</div>" : "") + '<div class="xs" style="color:#facc15">' + (msg || "") + "</div><h3>Elmas kazan</h3>" +
+    list.map((o, i) => { if (o.cash) return row(o.gem + " elmas", "$" + fmt(o.cash * f) + " nakit öde (teklif anındaki varlığın ×" + o.m + ")", "o" + i, "Al"); const a = assets.find(x => x.id === o.id), q = Math.ceil(o.qty * f); return row(o.gem + " elmas", q + " adet " + esc(a.name) + " ver (yaklaşık $" + fmt(q * a.price) + ") · sende " + a.owned, "o" + i, "Takas et"); }).join("") +
+    "<h3>Gelecek bilgisi</h3>" + [[1, 6], [2, 10], [3, 13]].map(([n, c]) => row(n + " tahmin", "1 gün içinde ne yükselecek, ne düşecek", "p" + n, Math.ceil(c * f) + " elmas")).join("") +
+    (X.pred || []).filter(p => p.u >= gameDay).map(p => { const a = assets.find(x => x.id === p.id); return '<div class="mk-tip">' + esc(a.name) + (p.dir > 0 ? " yükselecek" : " düşecek" + (a.owned ? ", elindekini sat" : "")) + "</div>"; }).join("") +
+    '<h3>İçerik üreticisi kodu</h3><div class="mk-row"><input id="mk-code" class="xi" placeholder="Kodu gir" value="' + esc(X.code || "") + '"><button class="btn-modal" data-x="mkcode">Uygula</button></div>');
+}
+function gemFly() {
+  const g = document.createElement("div"); g.className = "gem-fly"; g.innerHTML = GEM; document.body.appendChild(g);
+  const r = document.getElementById("x-mkb").getBoundingClientRect(), dx = r.left + 18 - innerWidth / 2, dy = r.top + 18 - innerHeight / 2;
+  g.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.3)", opacity: 1, offset: .25 }, { transform: "scale(1)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(.2)" }], { duration: 1600, easing: "ease-in-out" }).onfinish = () => { g.remove(); mkBtn(); };
+}
+function mkBuy(v) {
+  const d = mkDisc(), f = 1 - d.p / 100, n = +v.slice(1);
+  if (v[0] === "o") {
+    const o = mkOffers()[n];
+    if (o.cash) { if (balance < o.cash * f) return xMarket("Yetersiz bakiye."); balance -= o.cash * f; }
+    else { const a = assets.find(x => x.id === o.id), q = Math.ceil(o.qty * f); if (a.owned < q) return xMarket("Yeterli " + esc(a.name) + " yok."); a.owned -= q; if (!a.owned) a.avgBuyPrice = 0; }
+    X.gem = (X.gem || 0) + o.gem; document.getElementById("x-mk").style.display = "none"; isPaused = false; gemFly();
+  } else {
+    const cost = Math.ceil([6, 10, 13][n - 1] * f); if ((X.gem || 0) < cost) return xMarket("Yeterli elmas yok.");
+    X.gem -= cost; const pool = assets.filter(a => a.category !== "mulk").map(a => [(a.owned ? 0 : 1) + xr() / 2 + (a.owned ? xr() : 0), a]).sort((x, y) => x[0] - y[0]);
+    X.pred = pool.slice(0, n).map(([, a]) => ({ id: a.id, dir: xr() < .5 ? -1 : 1, u: gameDay + 1 }));
+  }
+  if (d.code && d.p === d.code) X.used = 1;
+  saveGame(); updateUI(); if (v[0] === "p") xMarket("Tahminler hazır (büyük olasılıkla tutar).");
+}
+async function mkCode() {
+  const c = document.getElementById("mk-code").value.trim();
+  if (X.used) return xMarket("İlk alım indirimi zaten kullanıldı.");
+  try { await xApi({ a: "code", tok: TOK(), code: c }); X.code = c; saveGame(); xMarket("Kod geçerli: ilk alımda %40 indirim."); } catch (e) { xMarket(esc(e.message)); }
+}
+function profSwitch() {
+  if (MODE === "m") return alert("Önce görev modundan çık.");
+  if (gameStarted) saveGame(); gameStarted = false;
+  const cur = prof(), nxt = cur === "main" ? "admin" : "main";
+  localStorage.setItem("bos_stash_" + cur, JSON.stringify([localStorage.getItem(SAVE), localStorage.getItem(XK)]));
+  const v = JSON.parse(localStorage.getItem("bos_stash_" + nxt) || "[null,null]");
+  [SAVE, XK].forEach((k, i) => v[i] ? localStorage.setItem(k, v[i]) : localStorage.removeItem(k));
+  localStorage.setItem("bos_prof", nxt); localStorage.setItem("bos_ts", Date.now()); location.reload();
+}
 function init() { bindEvents(); xInit();
     if (MODE === "m") document.body.classList.add("mm");
     if (_au) { localStorage.removeItem("bos_auto"); if (MODE === "m") document.getElementById(_au === "m-continue" ? "btn-continue" : "btn-new-game").click(); }
@@ -2257,7 +2329,7 @@ if (document.readyState === "loading") {
 <script>
 /* özel uyarı ve onay pencereleri, tam ekran, ana menü canlı listesi */
 window.alert = m => { let w = document.getElementById("ui-toasts"); if (!w) { w = document.createElement("div"); w.id = "ui-toasts"; document.body.appendChild(w); }
-  const t = document.createElement("div"); t.className = "ui-toast"; t.textContent = m; t.onclick = () => t.remove(); w.appendChild(t); while (w.children.length > 4) w.firstChild.remove(); setTimeout(() => t.remove(), 4500); };
+  const t = document.createElement("div"); t.className = "ui-toast"; t.textContent = m; t.onclick = () => t.remove(); w.replaceChildren(t); setTimeout(() => t.remove(), 2500); };
 (function () { let last, ok; document.addEventListener("click", e => { if (!e.target.closest("#ui-ask")) last = e.target.closest("button,[data-x],[id]"); }, true);
   window.confirm = m => { if (ok === m) { ok = null; return true; } const el = last, o = document.createElement("div"); o.id = "ui-ask";
     o.innerHTML = '<div><p></p><button class="btn-modal secondary">Vazgeç</button><button class="btn-modal">Evet</button></div>'; o.querySelector("p").textContent = m; document.body.appendChild(o);

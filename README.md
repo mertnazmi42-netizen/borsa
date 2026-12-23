@@ -16,4 +16,6 @@ Tarayıcıda oynanan Türkçe/İngilizce borsa oyunu: hisse, kripto, emtia, mül
 - Canlı skor listesi ve herkesin görebildiği "En son giriş"
 - Özel uyarı ve onay pencereleri, dokununca tam ekran
 - Koç sistemi kaldırıldı, koç ücreti iade edilir
-- 100 yeni ödüllü başarı
+- 100 yeni başarı (para vermez, sessiz açılır)
+- Elmas marketi, gelecek bilgisi, üretici kodu
+- Adminler için "ana hesap" modu ve serbest isim
