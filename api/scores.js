@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -289,7 +289,7 @@ module.exports = async (req, res) => {
       const email = norm(b.email), pw = String(b.pw || ""), name = String(b.name || "").trim();
       if (!/^[^\s|]{3,60}$/.test(email)) return fail(400, "Gmail en az 3 karakter olmalı");
       if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre en az 4 karakter olmalı");
-      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
+      if (!NAME.test(name) && !(ADMINS.includes(email) && /^[^|]{1,200}$/.test(name))) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
       const [nr] = await redis([["SET", "n:" + norm(name), email, "NX"]]);
       if (!nr) return fail(409, "Bu kullanıcı ismi alınmış");
       const salt = crypto.randomBytes(16).toString("hex");
@@ -332,15 +332,23 @@ module.exports = async (req, res) => {
     if (!s) return fail(401, "Oturum süresi doldu");
     if (s.banned) return banRes();
     const isAdmin = ADMINS.includes(s.email);
+    // admin modu skor tablosunda görünmez; "ana hesap" modu normal oyuncu gibidir
+    const hide = isAdmin && !b.main;
+    if (isAdmin && b.main) await redis([["SET", "mainp:" + s.email, "1"]]);
+    else if (hide && !(await redis([["GET", "mainp:" + s.email]]))[0]) await redis([["ZREM", LB, s.name]]);
+    if (a === "code") { // içerik üreticisi kodu = bir adminin kullanıcı adı
+      const us = ADMINS.length ? await mget(ADMINS.map((e) => "u:" + e)) : [], c = String(b.code || "").trim().toLocaleLowerCase("tr");
+      return us.some((u) => u && jp(u).name.toLocaleLowerCase("tr") === c) ? ok({}) : fail(400, "Geçersiz kod");
+    }
     // son giriş zamanı
     if (a !== "seen") await redis([["HSET", "borsaos:seen", s.email, Date.now()]]);
     if (a === "seen") {
       const raw = (await redis([["HGETALL", "borsaos:seen"]]))[0] || [], m = {};
       if (Array.isArray(raw)) for (let i = 0; i < raw.length; i += 2) m[raw[i]] = Number(raw[i + 1]); else for (const k in raw) m[k] = Number(raw[k]);
       const em = Object.keys(m), users = em.length ? await mget(em.map((e) => "u:" + e)) : [];
-      const names = users.map((u, i) => ({ u: jp(u), t: m[em[i]] })).filter((x) => x.u);
+      const names = users.map((u, i) => ({ u: jp(u), t: m[em[i]], i })).filter((x) => x.u);
       const sc = names.length ? await redis(names.map((x) => ["ZSCORE", LB, x.u.name])) : [];
-      return ok({ list: names.map((x, i) => ({ name: x.u.name, t: x.t, nw: sc[i] == null ? null : Number(sc[i]) })).sort((x, y) => (y.nw ?? -1e15) - (x.nw ?? -1e15)).slice(0, 100) });
+      return ok({ list: names.map((x, i) => ({ name: x.u.name, adm: ADMINS.includes(em[x.i]), t: x.t, nw: sc[i] == null ? null : Number(sc[i]) })).filter((x) => !x.adm || x.nw != null).sort((x, y) => (y.nw ?? -1e15) - (x.nw ?? -1e15)).slice(0, 100) });
     }
     if (a === "me") return ok({ code: await myCode(s), nc: s.nc, admin: isAdmin, name: s.name, av: s.av, avs: AVS, cavs: CAVS, renameCost: RENAME_COST });
     if (a === "setav") { // profil fotoğrafı (emoji)
@@ -445,7 +453,7 @@ module.exports = async (req, res) => {
     }
     if (a === "rename") { // 5.000 gerekir (oyundaki nakit; istemci bakiyeyi bildirir, düşme istemcide yapılır)
       const nn = String(b.name || "").trim();
-      if (!NAME.test(nn)) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
+      if (!NAME.test(nn) && !(ADMINS.includes(s.email) && /^[^|]{1,200}$/.test(nn))) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
       if (norm(nn) === norm(s.name) && nn === s.name) return fail(400, "Zaten bu isimdesin");
       if (Number(b.cash) < RENAME_COST) return fail(400, "İsim değiştirmek için $" + RENAME_COST + " gerekir");
       if (norm(nn) !== norm(s.name)) { const [nr] = await redis([["SET", "n:" + norm(nn), s.email, "NX"]]); if (!nr) return fail(409, "Bu kullanıcı ismi alınmış"); }
@@ -694,7 +702,7 @@ module.exports = async (req, res) => {
       if (!isFinite(score) || Math.abs(score) > 1e12) return fail(400, "Geçersiz skor");
       const sc = Math.round(score * 100) / 100;
       if (await acCheck(s.email, s.name, sc, {})) return banRes();
-      const lb = [["ZADD", LB, sc, s.name], ["ZREMRANGEBYRANK", LB, 0, -11]];
+      const lb = [...(hide ? [] : [["ZADD", LB, sc, s.name]]), ["ZREMRANGEBYRANK", LB, 0, -11]];
       if (a === "finish") {
         await acBase(s.email, START_NW, 1);
         const o = await redis([["DEL", "s:" + s.email], ...lb, ["ZREVRANGE", LB, 0, 9, "WITHSCORES"]]);
