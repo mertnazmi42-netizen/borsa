@@ -7,8 +7,10 @@
 <meta id="vp" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
 /* Sadece telefonda %80 ölçek (tablet/PC %100) */
-(function(){var p=matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600;
-if(p)document.getElementById("vp").setAttribute("content","width=device-width, initial-scale=0.8, minimum-scale=0.8, maximum-scale=0.8, viewport-fit=cover");})();
+(function(){if(!(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600))return;
+function fit(){var a=screen.width,b=screen.height,w=Math.round((matchMedia("(orientation:portrait)").matches?Math.min(a,b):Math.max(a,b))/0.8),m=document.getElementById("vp"),c="width="+w+", user-scalable=no, viewport-fit=cover";if(m.getAttribute("content")!==c)m.setAttribute("content",c);}
+fit();["resize","orientationchange"].forEach(function(e){addEventListener(e,fit);});
+document.addEventListener("fullscreenchange",function(){document.getElementById("vp").setAttribute("content","width=device-width");setTimeout(fit,250);});})();
 var THEMES={classic:{n:"Klasik Yeşil",ac:"#a3e635",ac2:"#84cc16",bg0:"#050705",bg1:"#0a0c0a",bg2:"#0c100c",bg3:"#0f140f",bg4:"#111e11",bg5:"#102010",bd:"#1a2e1a",bd2:"#224422",mu:"#859985"},blue:{n:"Koyu Mavi",ac:"#38bdf8",ac2:"#0ea5e9",bg0:"#03060f",bg1:"#070b17",bg2:"#0a1022",bg3:"#0d1530",bg4:"#11203d",bg5:"#0f1d36",bd:"#1b2c4d",bd2:"#24406b",mu:"#7f95b8"},bordo:{n:"Bordo Kırmızı",ac:"#ff8fa3",ac2:"#fb7185",bg0:"#0c0305",bg1:"#120508",bg2:"#170709",bg3:"#1f0a0e",bg4:"#2a1015",bg5:"#2a0f14",bd:"#3d1620",bd2:"#5a2230",mu:"#b58a93"},mat:{n:"Sarı Mat",ac:"#d4b24c",ac2:"#b8962e",bg0:"#0b0a05",bg1:"#12100a",bg2:"#17140c",bg3:"#1e1a0f",bg4:"#2a2415",bg5:"#262010",bd:"#3a3219",bd2:"#54491f",mu:"#a39a7a"},purple:{n:"Mor Gece",ac:"#c084fc",ac2:"#a855f7",bg0:"#07040d",bg1:"#0d0816",bg2:"#120b1f",bg3:"#18102a",bg4:"#221637",bg5:"#1e1432",bd:"#2f1f4d",bd2:"#46306e",mu:"#9b8bb5"}};
 function xApplyTheme(id){var t=THEMES[id]||THEMES.classic,r=document.documentElement.style;Object.keys(t).forEach(function(k){if(k!=="n")r.setProperty("--"+k,t[k]);});try{localStorage.setItem("bos_theme",id);}catch(e){}}
 try{xApplyTheme(localStorage.getItem("bos_theme")||"classic");}catch(e){}
@@ -257,12 +259,13 @@ header{padding:4px 8px;gap:4px 8px}header h2{display:none}header .hb{width:30px;
 #ui-ask{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 #ui-ask>div{width:min(440px,100%);background:var(--bg3);border:2px solid var(--ac);border-radius:24px;padding:20px;color:#f3f4f6;white-space:pre-line;text-align:center}
 #ui-ask button{margin:14px 6px 0;min-width:120px}
-#x-mkb{display:flex;align-items:center;gap:6px;background:var(--bg5);border:2px solid #22d3ee;border-radius:14px;padding:6px 12px;color:#e0fbff;font-size:16px;cursor:pointer;margin-right:auto}#x-mkb svg{width:24px;height:24px}#x-mkb span{font-size:12px}
-#x-mk .modal{max-height:88vh;overflow:auto;width:min(460px,94%)}#x-mk h2 svg{width:22px;height:22px;vertical-align:middle}#x-mk h3{font-size:14px;margin:12px 0 6px;text-align:left}
-.mk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);text-align:left}.mk-row small{display:block;color:var(--mu)}.mk-row .btn-modal{margin:0;white-space:nowrap}
-.mk-sale{background:#facc15;color:#111;border-radius:8px;padding:6px;font-weight:bold}.mk-tip{color:#22d3ee;padding:4px 0;text-align:left}
-.gem-fly{position:fixed;left:calc(50% - 60px);top:calc(50% - 60px);width:120px;height:120px;z-index:10000;pointer-events:none;filter:drop-shadow(0 0 18px #22d3ee) drop-shadow(0 0 40px #22d3ee)}
 .hm-row{overflow-wrap:anywhere}
+.set-list .acc,#acc-back .acc{width:100%;margin:4px 0;overflow-wrap:anywhere}#acc-back{margin-bottom:10px;width:100%}
+.btn-modal:disabled{opacity:.45}
+#x-inl .xr.gift{display:block;text-align:center;margin:10px 0;padding:16px;border:2px solid #facc15;border-radius:20px;background:linear-gradient(160deg,#3a2c05,#141005 70%)!important;color:#fff7d6;box-shadow:0 0 18px #facc1540}
+#x-inl .gift::before{content:"";display:block;width:52px;height:52px;margin:0 auto 6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8S10 2 7.500 4 12 8 12 8s2-6 4.500-4S12 8 12 8'/%3E%3C/svg%3E") center/contain no-repeat}
+.gift-amt{font-size:32px;font-weight:900;color:#facc15;margin:8px 0}#x-inl .gift button{width:100%;min-height:46px;font-size:16px;background:#facc15;color:#141005;border:0;border-radius:14px;font-weight:800}
+#x-inl .gift.done{filter:grayscale(.8);opacity:.7}
 </style>
 </head>
 <body>
@@ -324,7 +327,7 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
 </div>
 
 <header>
-    <button id="x-mkb" data-x="mk" aria-label="Market"></button>
+    
     <div style="display:flex;gap:12px;align-items:center">
         <div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
         <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
@@ -1604,7 +1607,6 @@ function xChg(a) {
   // Oyuncu bir varlığa sahipse %3-7 "şans avansı": düşüş adımlarının bir kısmı yükselişe döner
   const eg = X.edge && X.edge[a.id];
   if (eg && a.owned > 0 && c < 0 && xr() < 2 * eg) c = -c;
-  const pr = (X.pred || []).find(p => p.id === a.id && gameDay <= p.u); if (pr) c = d + m.v * (.12 * pr.dir + .6 * xg());
   c = Math.max(-.2, Math.min(.2, c));
   return c;
 }
@@ -1675,7 +1677,6 @@ function drawChart() {
 /* ---- Arayüz ---- */
 function xCost(a) { const l = X.up[a.id] || 0; return Math.ceil(a.price * .06 * (l + 1) * Math.max(1, a.owned)); }
 function xUI() {
-  mkBtn();
   const a = getSelected(), c = document.getElementById("x-upc"); if (!c) return;
   const ok = a && a.category === "mulk"; c.style.display = ok ? "block" : "none";
   if (ok) {
@@ -1723,7 +1724,7 @@ function xAct(k, v, t) {
   if (k === "close") { clearInterval(xFT); t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex"; return; }
   if (k === "setlang") { try { if (gameStarted) saveGame(); } catch (e) { } localStorage.setItem("bos_lang", v === "en" ? "en" : "tr"); location.reload(); return; }
   if (k === "lang") return xLangModal();
-  if (k === "mk") return xMarket(); if (k === "mkbuy") return mkBuy(v); if (k === "mkcode") return mkCode(); if (k === "prof") return profSwitch();
+  if (k === "acc") return accSwitch(v);
   if (k === "set") return xTop("x-set", `<h2>⚙︎ Ayarlar</h2><div class="set-list"><button class="btn-modal secondary" data-x="thm">◐ Renk Teması</button><button class="btn-modal secondary" data-x="acct">☻ Hesap Ayarları</button><button class="btn-modal secondary" data-x="lang">🌐 Dil / Language</button></div>`); if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
   if (k === "p_yes" || k === "p_never") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex";
     if (k === "p_never") { localStorage.setItem("bos_pnever", "1"); return; }
@@ -1752,7 +1753,7 @@ function xAct(k, v, t) {
 const SAVE = "borsaOS_save_v58", TOK = () => localStorage.getItem("bos_tok"), $v = id => document.getElementById(id).value.trim();
 let xAM = "login", st, XEM = "";
 const DEV = (() => { let d = localStorage.getItem("bos_dev"); if (!/^[a-f0-9]{16,40}$/.test(d || "")) { d = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bos_dev", d); } return d; })();
-async function xApi(b) { b.main = localStorage.getItem("bos_prof") === "main"; const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
+async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.banned && b.tok && !window.__banned) { window.__banned = 1; ["bos_tok", "bos_user"].forEach(k => localStorage.removeItem(k)); alert(j.error); location.reload(); } throw new Error(j.error || "Hata"); } return j; }
 function xApply(s, ts) { s.main ? localStorage.setItem(SAVE, s.main) : localStorage.removeItem(SAVE); s.x ? localStorage.setItem(XK, s.x) : localStorage.removeItem(XK); localStorage.setItem("bos_ts", ts); }
 function xSwap(m) {
@@ -1778,7 +1779,8 @@ async function xAuth() {
     let j;
     if (!reg) j = await xApi({ a: "login", email: em, pw });
     else { if (pw !== g("x-rpw2")) { m.textContent = "Şifreler aynı değil."; return; } j = await xApi({ a: "register", email: em, pw, name: $v("x-un") }); }
-    if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts"); }
+    if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts");
+      const all = accts(), old = all[j.name]; if (old) { ACK().forEach((k, i) => i > 1 && old[i] != null && localStorage.setItem(k, old[i])); delete all[j.name]; localStorage.setItem("bos_accts", JSON.stringify(all)); } }
     localStorage.setItem("bos_tok", j.token); localStorage.setItem("bos_user", j.name);
     if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) xApply(j.state, j.ts);
     try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: j.name })); } catch (x) { } // Google/Chrome: şifreyi kaydet
@@ -1948,6 +1950,7 @@ function xAcct(msg, good) {
   if (!TOK()) { document.getElementById("x-auth").style.display = "flex"; return; }
   const c = ME.renameCost || 5000, cs = "$" + fmt(c).replace(".00", "");
   xTop("x-acm", `<h2>⚙︎ Hesap Ayarları</h2><div style="text-align:center;font-size:46px">${ME.av ? xAv(ME.av, 64) : "☻"}</div><div style="text-align:center;font-weight:bold;font-size:15px;margin-bottom:4px">${xNm(localStorage.getItem("bos_user") || "", ME.nc)}</div><div class="xam" style="min-height:14px;font-size:11px;text-align:center"></div>
+    <h3>Hesap seç</h3><div class="set-list">${accBtns()}<button class="btn-modal" data-x="acc" data-v="">+ Hesap ekle</button></div>
     <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_out">Çıkış Yap</button></div>
     <div class="modal-buttons"><button class="btn-modal secondary" data-x="a_avp">▣ Profil Fotoğrafı Değiştir</button></div>
     <div class="xs" style="margin-top:12px;text-align:left">✎︎ Kullanıcı adı değiştir — ücret: <b style="color:#facc15">${cs}</b> (oyun bakiyenden düşer)</div>
@@ -1989,7 +1992,6 @@ const xAdR = () => {
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
-  if (!document.getElementById("x-prof")) document.getElementById("x-adt").insertAdjacentHTML("beforebegin", `<button id="x-prof" class="btn-modal" data-x="prof" style="margin:6px 0">${prof() === "main" ? "Admin hesabına geç" : "Ana hesaba geç"}</button>`);
   document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"], ["pq", "Şifre" + (AD.pqn ? " (" + AD.pqn + ")" : "")]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   const el = document.getElementById("x-adb2"), n = AD.sel.size,
     sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — ☺︎ Oyuncular sekmesinde kutucukları işaretle.</div>`,
@@ -2025,7 +2027,7 @@ async function xInb() {
   xTop("x-inbm", `<h2>✉︎ Duyurular & Gelen Kutusu</h2><div class="xam" style="min-height:14px;font-size:11px"></div><div class="xs" style="text-align:left">✉︎ Yöneticiye mesaj yaz</div><div style="display:flex;gap:6px"><input id="x-tm" class="xi" maxlength="300" placeholder="Mesajın… (dakikada en fazla 3)" autocomplete="off"><button class="btn-modal" data-x="i_send">Gönder</button></div><div class="modal-list" id="x-inl" style="max-height:300px;text-align:left;margin-top:8px">Yükleniyor…</div>`);
   try {
     const j = await xApi({ a: "inbox", tok: TOK() }); xInbNote(0);
-    document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr" style="${m.isNew ? "background:var(--bg5)" : ""}"><b>${m.k === "ann" ? "✉︎" : m.k === "gift" ? "✦" : "◆"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : m.camp && m.state === "exp" ? `<span class="xs" style="color:#f87171">Süresi doldu (+$${fmt(m.amt).replace(".00", "")} alınamaz)</span>` : m.camp && m.state === "soon" ? `<span class="xs">+$${fmt(m.amt).replace(".00", "")} · Başlangıç: ${xTm(m.start)}</span>` : `<span class="xl" style="color:var(--ac);margin:0" data-x="i_claim" data-v="${m.id}">+$${fmt(m.amt).replace(".00", "")} AL</span>` + (m.camp && m.until ? `<span class="xs"> · Son: ${xTm(m.until)}</span>` : "")) : "") + (m.k !== "ann" && !m.camp && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
+    document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr ${m.k === "gift" ? "gift" + (m.claimed ? " done" : "") : ""}" style="${m.isNew ? "background:var(--bg5)" : ""}"><b>${m.k === "ann" ? "✉︎" : m.k === "gift" ? "✦" : "◆"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>${m.k === "gift" ? `<div class="gift-amt">+$${fmt(m.amt).replace(".00", "")}</div>` : ""}` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : m.camp && m.state === "exp" ? `<span class="xs" style="color:#f87171">Süresi doldu (+$${fmt(m.amt).replace(".00", "")} alınamaz)</span>` : m.camp && m.state === "soon" ? `<span class="xs">+$${fmt(m.amt).replace(".00", "")} · Başlangıç: ${xTm(m.start)}</span>` : `<span class="xl" style="color:var(--ac);margin:0" data-x="i_claim" data-v="${m.id}">+$${fmt(m.amt).replace(".00", "")} AL</span>` + (m.camp && m.until ? `<span class="xs"> · Son: ${xTm(m.until)}</span>` : "")) : "") + (m.k !== "ann" && !m.camp && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
   } catch (e) { xAcMsg(e.message); }
 }
 function xInbNote(n) { xBdg(document.getElementById("x-inbb"), n); }
@@ -2090,6 +2092,7 @@ function xMaxInit() {
   const end = () => { if (sx == null) return; const d = dx; sx = null; b.classList.remove("drag", "ml", "mr"); b.style.transform = ""; if (d <= -LIM * .75) xMaxGo("buy"); else if (d >= LIM * .75) xMaxGo("sell"); };
   b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
 }
+function cloudLock(on) { ["btn-continue", "btn-new-game"].forEach(i => document.getElementById(i).disabled = on); clearTimeout(cloudLock.t); if (on) cloudLock.t = setTimeout(() => cloudLock(false), 8000); }
 function xInit() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { });
   if (MODE !== "m") { // görev modu ana oyundan ayrı: bildirim isteği yok
@@ -2101,7 +2104,7 @@ function xInit() {
   const f = () => document.documentElement.style.setProperty("--vh", innerHeight + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
   document.addEventListener("visibilitychange", () => { if (document.hidden) xSync(1); });
   if (!TOK()) document.getElementById("x-auth").style.display = "flex";
-  else if (MODE !== "m") xMe(), xApi({ a: "load", tok: TOK() }).then(j => { if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) { xApply(j.state, j.ts); location.reload(); } }).catch(e => { if (e.message === "Oturum süresi doldu") { localStorage.removeItem("bos_tok"); document.getElementById("x-auth").style.display = "flex"; } });
+  else if (MODE !== "m") xMe(), cloudLock(true), xApi({ a: "load", tok: TOK() }).finally(() => cloudLock(false)).then(j => { if (!gameStarted && j.state && j.state.main && +j.ts > +(localStorage.getItem("bos_ts") || 0)) { xApply(j.state, j.ts); location.reload(); } }).catch(e => { if (e.message === "Oturum süresi doldu") { localStorage.removeItem("bos_tok"); document.getElementById("x-auth").style.display = "flex"; } });
 }
 
 /* ---- Renk teması ---- */
@@ -2248,70 +2251,24 @@ async function hmLive() {
   } catch (e) { el.textContent = "Liste şu an alınamadı."; }
 }
 setTimeout(hmLive, 1500); setInterval(hmLive, 10000);
-/* ===== elmas marketi ===== */
-const GEM = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#22d3ee"/><path d="M2 9h20M8 9l4 12 4-12-4-6z" fill="none" stroke="#e0fbff" stroke-width="1"/></svg>';
-const prof = () => localStorage.getItem("bos_prof") === "main" ? "main" : "admin";
-function mkBtn() { const b = document.getElementById("x-mkb"); if (b) b.innerHTML = GEM + "<b>" + (X.gem || 0) + "</b><span>Market</span>"; }
-function mkDisc() {
-  let v = null; try { v = JSON.parse(localStorage.getItem("bos_sale")); } catch (e) { }
-  const now = Date.now();
-  if (!v || now > v.next) { const on = xr() < .5; v = { p: on ? [10, 15, 20, 30][xr() * 4 | 0] : 0, until: now + 72e5, next: now + 72e5 }; localStorage.setItem("bos_sale", JSON.stringify(v)); }
-  const code = X.code && !X.used ? 40 : 0;
-  return { p: Math.max(code, v.p), code, sale: v.p, min: Math.ceil((v.until - now) / 6e4) };
-}
-function mkOffers() {
-  if (X.mk && gameDay - X.mk.day < 5) return X.mk.list;
-  const nw = Math.max(1000, +xNW().toPrecision(2)), k = nw < 25000 ? .1 : nw < 100000 ? .4 : nw < 1e6 ? 1 : 1 + Math.round(nw / 1e6);
-  const list = [[1, 3], [2, 5], [4, 10], [10, 20]].map(([m, g]) => ({ cash: nw * m, gem: g, m }));
-  [["bim", 100, 3], ["thy", 200, 17], ["openai", 500, 25], ["osman", 1000, 12]].forEach(([key, q, g]) => {
-    const a = assets.find(x => (x.id + " " + x.name).toLocaleLowerCase("tr").replace(/ı/g, "i").includes(key));
-    if (a) list.push({ id: a.id, qty: Math.max(1, Math.round(q * k)), gem: Math.max(1, Math.round(g * Math.min(1, k * 2))) });
-  });
-  X.mk = { day: gameDay, list }; return list;
-}
-function xMarket(msg) {
-  const d = mkDisc(), f = 1 - d.p / 100, list = mkOffers(), row = (t, sub, k, btn) => '<div class="mk-row"><div><b>' + t + "</b><small>" + sub + '</small></div><button class="btn-modal" data-x="mkbuy" data-v="' + k + '">' + btn + "</button></div>";
-  xTop("x-mk", "<h2>" + GEM + " Market · " + (X.gem || 0) + " elmas</h2>" + (d.p ? '<div class="mk-sale">%' + d.p + " indirim" + (d.code === d.p ? " (ilk alım, üretici kodu)" : " · " + d.min + " dakika kaldı") + "</div>" : "") + '<div class="xs" style="color:#facc15">' + (msg || "") + "</div><h3>Elmas kazan</h3>" +
-    list.map((o, i) => { if (o.cash) return row(o.gem + " elmas", "$" + fmt(o.cash * f) + " nakit öde (teklif anındaki varlığın ×" + o.m + ")", "o" + i, "Al"); const a = assets.find(x => x.id === o.id), q = Math.ceil(o.qty * f); return row(o.gem + " elmas", q + " adet " + esc(a.name) + " ver (yaklaşık $" + fmt(q * a.price) + ") · sende " + a.owned, "o" + i, "Takas et"); }).join("") +
-    "<h3>Gelecek bilgisi</h3>" + [[1, 6], [2, 10], [3, 13]].map(([n, c]) => row(n + " tahmin", "1 gün içinde ne yükselecek, ne düşecek", "p" + n, Math.ceil(c * f) + " elmas")).join("") +
-    (X.pred || []).filter(p => p.u >= gameDay).map(p => { const a = assets.find(x => x.id === p.id); return '<div class="mk-tip">' + esc(a.name) + (p.dir > 0 ? " yükselecek" : " düşecek" + (a.owned ? ", elindekini sat" : "")) + "</div>"; }).join("") +
-    '<h3>İçerik üreticisi kodu</h3><div class="mk-row"><input id="mk-code" class="xi" placeholder="Kodu gir" value="' + esc(X.code || "") + '"><button class="btn-modal" data-x="mkcode">Uygula</button></div>');
-}
-function gemFly() {
-  const g = document.createElement("div"); g.className = "gem-fly"; g.innerHTML = GEM; document.body.appendChild(g);
-  const r = document.getElementById("x-mkb").getBoundingClientRect(), dx = r.left + 18 - innerWidth / 2, dy = r.top + 18 - innerHeight / 2;
-  g.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.3)", opacity: 1, offset: .25 }, { transform: "scale(1)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(.2)" }], { duration: 1600, easing: "ease-in-out" }).onfinish = () => { g.remove(); mkBtn(); };
-}
-function mkBuy(v) {
-  const d = mkDisc(), f = 1 - d.p / 100, n = +v.slice(1);
-  if (v[0] === "o") {
-    const o = mkOffers()[n];
-    if (o.cash) { if (balance < o.cash * f) return xMarket("Yetersiz bakiye."); balance -= o.cash * f; }
-    else { const a = assets.find(x => x.id === o.id), q = Math.ceil(o.qty * f); if (a.owned < q) return xMarket("Yeterli " + esc(a.name) + " yok."); a.owned -= q; if (!a.owned) a.avgBuyPrice = 0; }
-    X.gem = (X.gem || 0) + o.gem; document.getElementById("x-mk").style.display = "none"; isPaused = false; gemFly();
-  } else {
-    const cost = Math.ceil([6, 10, 13][n - 1] * f); if ((X.gem || 0) < cost) return xMarket("Yeterli elmas yok.");
-    X.gem -= cost; const pool = assets.filter(a => a.category !== "mulk").map(a => [(a.owned ? 0 : 1) + xr() / 2 + (a.owned ? xr() : 0), a]).sort((x, y) => x[0] - y[0]);
-    X.pred = pool.slice(0, n).map(([, a]) => ({ id: a.id, dir: xr() < .5 ? -1 : 1, u: gameDay + 1 }));
-  }
-  if (d.code && d.p === d.code) X.used = 1;
-  saveGame(); updateUI(); if (v[0] === "p") xMarket("Tahminler hazır (büyük olasılıkla tutar).");
-}
-async function mkCode() {
-  const c = document.getElementById("mk-code").value.trim();
-  if (X.used) return xMarket("İlk alım indirimi zaten kullanıldı.");
-  try { await xApi({ a: "code", tok: TOK(), code: c }); X.code = c; saveGame(); xMarket("Kod geçerli: ilk alımda %40 indirim."); } catch (e) { xMarket(esc(e.message)); }
-}
-function profSwitch() {
+/* ===== birden çok hesap ===== */
+const accts = () => { try { return JSON.parse(localStorage.getItem("bos_accts")) || {}; } catch (e) { return {}; } };
+const ACK = () => ["bos_tok", "bos_user", "bos_ts", SAVE, XK, MSK, MXK, "bos_mm"];
+const accBtns = () => Object.keys(accts()).map(n => '<button class="btn-modal secondary acc" data-x="acc" data-v="' + esc(n) + '">' + esc(n) + "</button>").join("");
+async function accSwitch(name) { // name boşsa: yeni hesap ekle
   if (MODE === "m") return alert("Önce görev modundan çık.");
-  if (gameStarted) saveGame(); gameStarted = false;
-  const cur = prof(), nxt = cur === "main" ? "admin" : "main";
-  localStorage.setItem("bos_stash_" + cur, JSON.stringify([localStorage.getItem(SAVE), localStorage.getItem(XK)]));
-  const v = JSON.parse(localStorage.getItem("bos_stash_" + nxt) || "[null,null]");
-  [SAVE, XK].forEach((k, i) => v[i] ? localStorage.setItem(k, v[i]) : localStorage.removeItem(k));
-  localStorage.setItem("bos_prof", nxt); localStorage.setItem("bos_ts", Date.now()); location.reload();
+  if (gameStarted) { saveGame(); const ts = Date.now(); try { await xApi({ a: "save", tok: TOK(), score: xNW(), ts, state: { main: localStorage.getItem(SAVE), x: localStorage.getItem(XK) } }); localStorage.setItem("bos_ts", ts); } catch (e) { } }
+  gameStarted = false; clearTimeout(st);
+  const all = accts(), cur = localStorage.getItem("bos_user"), next = name && all[name];
+  if (cur && TOK()) all[cur] = ACK().map(k => localStorage.getItem(k));
+  if (next) delete all[name];
+  localStorage.setItem("bos_accts", JSON.stringify(all));
+  ACK().forEach((k, i) => next && next[i] != null ? localStorage.setItem(k, next[i]) : localStorage.removeItem(k));
+  location.reload();
 }
-function init() { bindEvents(); xInit();
+function init() { bindEvents();
+    document.addEventListener("click", e => { if (e.target.closest("#btn-new-game") && localStorage.getItem(SK) && !confirm("Kayıtlı oyunun silinip yeni oyun başlasın mı?")) e.stopImmediatePropagation(); }, true);
+    if (!TOK() && accBtns()) document.getElementById("x-af").insertAdjacentHTML("beforebegin", '<div id="acc-back"><small>Kayıtlı hesaplar</small>' + accBtns() + "</div>"); xInit();
     if (MODE === "m") document.body.classList.add("mm");
     if (_au) { localStorage.removeItem("bos_auto"); if (MODE === "m") document.getElementById(_au === "m-continue" ? "btn-continue" : "btn-new-game").click(); }
     if (localStorage.getItem(SK)) {
