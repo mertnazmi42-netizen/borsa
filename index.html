@@ -9,8 +9,11 @@
 /* Sadece telefonda %80 ölçek (tablet/PC %100) */
 (function(){if(!(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600))return;
 function fit(){var a=screen.width,b=screen.height,w=Math.round((matchMedia("(orientation:portrait)").matches?Math.min(a,b):Math.max(a,b))/0.8),m=document.getElementById("vp"),c="width="+w+", user-scalable=no, viewport-fit=cover";if(m.getAttribute("content")!==c)m.setAttribute("content",c);}
-fit();["resize","orientationchange"].forEach(function(e){addEventListener(e,fit);});
-document.addEventListener("fullscreenchange",function(){document.getElementById("vp").setAttribute("content","width=device-width");setTimeout(fit,250);});})();
+function zoom(){var a=screen.width,c=screen.height,w=(matchMedia("(orientation:portrait)").matches?Math.min(a,c):Math.max(a,c))/0.8,z=innerWidth/w,d=document.documentElement;
+z=z>0.97?1:Math.max(0.8,z);window.BOS_Z=z;d.style.zoom=z;d.toggleAttribute("data-z",z<1);d.style.setProperty("--vh",innerHeight/z+"px");}
+function all(){fit();clearTimeout(all.t);all.t=setTimeout(zoom,300);}
+fit();setTimeout(zoom,300);["resize","orientationchange","load"].forEach(function(e){addEventListener(e,all);});
+document.addEventListener("fullscreenchange",function(){all();setTimeout(zoom,900);});})();
 var THEMES={classic:{n:"Klasik Yeşil",ac:"#a3e635",ac2:"#84cc16",bg0:"#050705",bg1:"#0a0c0a",bg2:"#0c100c",bg3:"#0f140f",bg4:"#111e11",bg5:"#102010",bd:"#1a2e1a",bd2:"#224422",mu:"#859985"},blue:{n:"Koyu Mavi",ac:"#38bdf8",ac2:"#0ea5e9",bg0:"#03060f",bg1:"#070b17",bg2:"#0a1022",bg3:"#0d1530",bg4:"#11203d",bg5:"#0f1d36",bd:"#1b2c4d",bd2:"#24406b",mu:"#7f95b8"},bordo:{n:"Bordo Kırmızı",ac:"#ff8fa3",ac2:"#fb7185",bg0:"#0c0305",bg1:"#120508",bg2:"#170709",bg3:"#1f0a0e",bg4:"#2a1015",bg5:"#2a0f14",bd:"#3d1620",bd2:"#5a2230",mu:"#b58a93"},mat:{n:"Sarı Mat",ac:"#d4b24c",ac2:"#b8962e",bg0:"#0b0a05",bg1:"#12100a",bg2:"#17140c",bg3:"#1e1a0f",bg4:"#2a2415",bg5:"#262010",bd:"#3a3219",bd2:"#54491f",mu:"#a39a7a"},purple:{n:"Mor Gece",ac:"#c084fc",ac2:"#a855f7",bg0:"#07040d",bg1:"#0d0816",bg2:"#120b1f",bg3:"#18102a",bg4:"#221637",bg5:"#1e1432",bd:"#2f1f4d",bd2:"#46306e",mu:"#9b8bb5"}};
 function xApplyTheme(id){var t=THEMES[id]||THEMES.classic,r=document.documentElement.style;Object.keys(t).forEach(function(k){if(k!=="n")r.setProperty("--"+k,t[k]);});try{localStorage.setItem("bos_theme",id);}catch(e){}}
 try{xApplyTheme(localStorage.getItem("bos_theme")||"classic");}catch(e){}
@@ -266,6 +269,11 @@ header{padding:4px 8px;gap:4px 8px}header h2{display:none}header .hb{width:30px;
 #x-inl .gift::before{content:"";display:block;width:52px;height:52px;margin:0 auto 6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8S10 2 7.500 4 12 8 12 8s2-6 4.500-4S12 8 12 8'/%3E%3C/svg%3E") center/contain no-repeat}
 .gift-amt{font-size:32px;font-weight:900;color:#facc15;margin:8px 0}#x-inl .gift button{width:100%;min-height:46px;font-size:16px;background:#facc15;color:#141005;border:0;border-radius:14px;font-weight:800}
 #x-inl .gift.done{filter:grayscale(.8);opacity:.7}
+html[data-z] .laptop-bezel{width:100%!important;max-width:none!important}
+#x-alerts{display:flex;gap:6px;overflow-x:auto;padding:0 8px;flex:none}#x-alerts button{white-space:nowrap;margin:4px 0;background:#ef4444;color:#fff;border:0;border-radius:99px;padding:4px 12px;font-size:12px}
+#x-kl .modal{width:min(460px,94%)}.kl-tabs{display:flex;gap:6px;margin:8px 0}.kl-tabs button{flex:1;margin:0}
+#kl-body{max-height:48vh;overflow:auto;text-align:left;font-size:13px}.kl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);overflow-wrap:anywhere}.kl-row small{display:block;color:var(--mu)}
+.kl-msg{padding:4px 0;overflow-wrap:anywhere}.kl-msg b{color:var(--ac)}#kl-send{gap:6px;margin-top:8px}#kl-send input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -331,9 +339,10 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
     <div style="display:flex;gap:12px;align-items:center">
         <div class="stat-box">Gün: <span id="day-counter" class="stat-value" style="color:#fff">1</span></div>
         <div class="stat-box">Bakiye: <span id="wallet-balance" class="stat-value wallet">$10,000.00</span></div>
-        <div class="hgrid"><button class="hb" style="--c:#facc15" title="Başarılar" aria-label="Başarılar" id="btn-achievements"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><i class="bdg"></i></button><button class="hb" style="--c:var(--ac)" title="Portföy" aria-label="Portföy" data-x="port"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#38bdf8" title="Banka" aria-label="Banka" data-x="bank"><svg viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#fb923c" title="Skor tablosu" aria-label="Skor tablosu" data-x="lb"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#f472b6" title="Arkadaşlar ve kulüp" aria-label="Arkadaşlar ve kulüp" data-x="fr" id="x-frb"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#94a3b8" title="Hesap ayarları" aria-label="Hesap ayarları" data-x="acct"><svg viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#22d3ee" title="Duyurular ve gelen kutusu" aria-label="Duyurular ve gelen kutusu" data-x="inb" id="x-inbb"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#facc15;display:none" title="Admin paneli" aria-label="Admin paneli" data-x="adm"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><i class="bdg"></i></button></div>
+        <div class="hgrid"><button class="hb" style="--c:#facc15" title="Başarılar" aria-label="Başarılar" id="btn-achievements"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><i class="bdg"></i></button><button class="hb" style="--c:var(--ac)" title="Portföy" aria-label="Portföy" data-x="port"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#38bdf8" title="Banka" aria-label="Banka" data-x="bank"><svg viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#fb923c" title="Skor tablosu" aria-label="Skor tablosu" data-x="lb"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#f472b6" title="Arkadaşlar ve klan" aria-label="Arkadaşlar ve klan" data-x="fr" id="x-frb"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#a78bfa" title="Klan ve sezon" aria-label="Klan ve sezon" data-x="klan" id="x-klb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#94a3b8" title="Hesap ayarları" aria-label="Hesap ayarları" data-x="acct"><svg viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#22d3ee" title="Duyurular ve gelen kutusu" aria-label="Duyurular ve gelen kutusu" data-x="inb" id="x-inbb"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bdg"></i></button><button class="hb" style="--c:#facc15;display:none" title="Admin paneli" aria-label="Admin paneli" data-x="adm"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><i class="bdg"></i></button></div>
     </div>
 </header>
+<div id="x-alerts"></div>
 
 <div id="x-ban"></div>
 <div id="mm-bar"></div>
@@ -618,7 +627,7 @@ const COACH_REFUND = {basic:5000,sniper:12000,scalper:18000,pro:25000,grid:35000
 
 const permanentAchievements = {
     firstTrade:  { id: "firstTrade",  name: "İlk İşlem",            desc: "İlk alım veya satım yap", unlocked: false },
-    balance50k:  { id: "balance50k",  name: "50K Kulübü",           desc: "Bakiyen 50.000$ olsun", unlocked: false },
+    balance50k:  { id: "balance50k",  name: "50K Klanı",           desc: "Bakiyen 50.000$ olsun", unlocked: false },
     balance250k: { id: "balance250k", name: "Holding Patronu",      desc: "Bakiyen 250.000$ olsun", unlocked: false },
     balance1m:   { id: "balance1m",   name: "Wall Street İmparatoru", desc: "Bakiyen 1.000.000$ olsun", unlocked: false },
     buyLuxury:   { id: "buyLuxury",   name: "Lüks Yaşam",           desc: "Lamborghini, Ferrari veya Bugatti al", unlocked: false },
@@ -1725,6 +1734,9 @@ function xAct(k, v, t) {
   if (k === "setlang") { try { if (gameStarted) saveGame(); } catch (e) { } localStorage.setItem("bos_lang", v === "en" ? "en" : "tr"); location.reload(); return; }
   if (k === "lang") return xLangModal();
   if (k === "acc") return accSwitch(v);
+  if (k === "klan") return xKlan(); if (k.slice(0, 3) === "kl_") return klAct(k, v);
+  if (k === "klan_yonet") { document.getElementById("x-kl").style.display = "none"; xFr(); SO.tab = "cl"; return xSoR(); }
+  if (k === "lb") { localStorage.removeItem("bos_lbr"); xBdg(document.querySelector('header [data-x="lb"]'), 0); }
   if (k === "set") return xTop("x-set", `<h2>⚙︎ Ayarlar</h2><div class="set-list"><button class="btn-modal secondary" data-x="thm">◐ Renk Teması</button><button class="btn-modal secondary" data-x="acct">☻ Hesap Ayarları</button><button class="btn-modal secondary" data-x="lang">🌐 Dil / Language</button></div>`); if (k === "menu") return xMenu(); if (k === "thm") return xTheme(); if (k === "th") { xApplyTheme(v); return xTheme(); }
   if (k === "p_yes" || k === "p_never") { t.closest(".modal-overlay").style.display = "none"; isPaused = !gameStarted || document.getElementById("day-end-modal").style.display === "flex" || document.getElementById("game-over-modal").style.display === "flex";
     if (k === "p_never") { localStorage.setItem("bos_pnever", "1"); return; }
@@ -1794,29 +1806,30 @@ function xSync(now) { // bulut kayıt + canlı skor (varlık − borç)
 /* ---- Arkadaşlar: canlı durum ---- */
 let xFT;
 const xAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "az önce" : m < 60 ? m + " dk önce" : m < 1440 ? Math.round(m / 60) + " sa önce" : Math.round(m / 1440) + " gün önce"; };
-function xPing() { // her 15 sn'de kendi durumunu sunucuya bildirir (arkadaş/kulüp verisi buradan beslenir)
+function xPing() { // her 15 sn'de kendi durumunu sunucuya bildirir (arkadaş/klan verisi buradan beslenir)
   if (!TOK() || !gameStarted || MODE === "m") return;
   const own = assets.filter(a => a.owned > 0), tp = own.map(a => [a.name, Math.round(a.owned * a.price)]).sort((x, y) => y[1] - x[1]).slice(0, 6),
     prop = own.filter(a => a.category === "mulk").reduce((s, a) => s + a.owned * a.price, 0);
   const pb = X.pb || 0;
-  xApi({ a: "ping", tok: TOK(), p: { bonus: pb, nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(() => { X.pb = Math.max(0, (X.pb || 0) - pb); }).then(j => { xNote(j.req || 0, j.unr || 0); xInbNote(j.inb || 0); }).catch(() => { });
+  xApi({ a: "ping", tok: TOK(), p: { bonus: pb, nw: xNW(), cash: balance, dep: X.dep, debt: X.debt, prop, day: gameDay, cup: Object.values(permanentAchievements).filter(a => a.unlocked).length, top: tp } }).then(j => { X.pb = Math.max(0, (X.pb || 0) - pb); return j; }).then(j => { xNote(j.req || 0, j.unr || 0); xInbNote(j.inb || 0); }).catch(() => { });
 }
 setInterval(xPing, 15000);
 
-/* ---- Sosyal: arkadaş isteği · arama · mesaj · kulüp ---- */
+/* ---- Sosyal: arkadaş isteği · arama · mesaj · klan ---- */
 let SO = { tab: "fr", chat: null, cv: "mine", d: null };
 const xBg = n => n > 0 ? `<span class="xb">${n}</span>` : "";
 const DOT1 = '<span style="color:var(--ac2)">●</span>', DOT0 = '<span style="color:#6b7280">●</span>';
 const xMon = v => (v < 0 ? "−$" : "$") + fmt(Math.abs(v));
 const xMsg = (t, good) => { const e = document.getElementById("x-sm"); if (e) { e.style.color = good ? "var(--ac)" : "#f87171"; e.textContent = t || ""; } };
 function xBdg(b, n) { const e = b && b.querySelector(".bdg"); if (!e) return; e.textContent = n > 99 ? "99+" : n; e.style.display = n > 0 ? "block" : "none"; }
-function xNote(r, u) { // yeni istek/mesaj varsa ☺︎ butonunda kırmızı rozet
+function xNote(r, u) {
+  NT.req = r; NT.msg = u; xAlerts(); // yeni istek/mesaj varsa ☺︎ butonunda kırmızı rozet
   const b = document.getElementById("x-frb"); if (!b) return;
   xBdg(b, r + u);
 }
 function xSoT() {
   const d = SO.d || { friends: [], requests: [] }, un = d.friends.reduce((s, f) => s + f.unread, 0);
-  document.getElementById("x-st").innerHTML = [["fr", "☺︎ Arkadaş" + xBg(un)], ["rq", "✉︎ İstek" + xBg(d.requests.length)], ["se", "⌕ Ara"], ["cl", "◆ Kulüp"]]
+  document.getElementById("x-st").innerHTML = [["fr", "☺︎ Arkadaş" + xBg(un)], ["rq", "✉︎ İstek" + xBg(d.requests.length)], ["se", "⌕ Ara"], ["cl", "◆ Klan"]]
     .map(t => `<button class="${SO.tab === t[0] ? "on" : ""}" data-x="s_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
 }
 function xFr() {
@@ -1876,21 +1889,21 @@ async function xChatLoad() {
   } catch (e) { xMsg(e.message); }
 }
 const xJL = (j, n) => ({ open: "● Herkese açık", invite: "✉︎ Yalnızca davetle", closed: "× Katılım kapalı", min: "★ Min " + n + " kupa" })[j] || "● Herkese açık";
-function xCSet(m) { // kulüp ayarları (yalnızca operatörler)
+function xCSet(m) { // klan ayarları (yalnızca operatörler)
   SO.pp = m.pp;
-  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span> <b>⚙︎ Kulüp Ayarları</b><div class="xs" style="margin-top:8px">Kulüp adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Kulüp fotoğrafı: <span id="x-cpv">${xAv(m.pp, 28)}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><button class="btn-modal" style="padding:4px 8px" data-x="a_gal" data-v="c">▣ Galeriden seç</button><input type="file" id="x-file-c" accept="image/*" style="display:none">` +
+  document.getElementById("x-sb").innerHTML = `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Klanım</span> <b>⚙︎ Klan Ayarları</b><div class="xs" style="margin-top:8px">Klan adı (3-20)</div><input id="x-cs-n" class="xi" style="width:100%" maxlength="20" value="${esc(m.name)}"><div class="xs" style="margin-top:6px">Açıklama</div><input id="x-cs-d" class="xi" style="width:100%" maxlength="120" value="${esc(m.desc)}"><div class="xs" style="margin-top:6px">Klan fotoğrafı: <span id="x-cpv">${xAv(m.pp, 28)}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><button class="btn-modal" style="padding:4px 8px" data-x="a_gal" data-v="c">▣ Galeriden seç</button><input type="file" id="x-file-c" accept="image/*" style="display:none">` +
     m.cavs.map(e => `<button class="btn-modal secondary" style="padding:4px 8px;font-size:18px;${e === m.pp ? "outline:2px solid var(--ac)" : ""}" data-x="s_cpp" data-v="${e}">${e}</button>`).join("") +
     `</div><div class="xs" style="margin-top:6px">Katılım</div><select id="x-cs-j" class="xi" style="width:100%">` + ["open", "invite", "closed", "min"].map(j => `<option value="${j}"${j === m.join ? " selected" : ""}>${xJL(j, "…")}</option>`).join("") +
     `</select><div class="xs" style="margin-top:6px">Minimum kupa (kupa = açtığın kalıcı başarı sayısı; "Min kupa" seçiliyse geçerli)</div><input id="x-cs-m" class="xi" style="width:100%" type="number" min="0" max="999" value="${m.min}"><div class="modal-buttons"><button class="btn-modal" data-x="s_csave">▤ Kaydet</button></div>` +
-    `<div class="xs" style="margin-top:10px">✉︎ Davet gönder (oyuncu kodu veya kullanıcı adı) — davetli kulüplere yalnızca davetle girilir</div><div style="display:flex;gap:6px"><input id="x-cs-i" class="xi" placeholder="#1234567 veya isim" maxlength="40" autocomplete="off"><button class="btn-modal" data-x="s_cinv">Davet Et</button></div>`;
+    `<div class="xs" style="margin-top:10px">✉︎ Davet gönder (oyuncu kodu veya kullanıcı adı) — davetli klanlare yalnızca davetle girilir</div><div style="display:flex;gap:6px"><input id="x-cs-i" class="xi" placeholder="#1234567 veya isim" maxlength="40" autocomplete="off"><button class="btn-modal" data-x="s_cinv">Davet Et</button></div>`;
 }
 async function xClub(poll) {
   if (poll && SO.cv === "set") return; // ayar formu yazılırken yenileme
   const sb = document.getElementById("x-sb"), mr = await xApi({ a: "cmine", tok: TOK() }), m = mr.club;
-  if (mr.dissolved) { SO.cv = "mine"; xMsg("Kulübün hesap çiftliği şüphesiyle kapatıldı, üyeler çıkarıldı"); }
+  if (mr.dissolved) { SO.cv = "mine"; xMsg("Klanın hesap çiftliği şüphesiyle kapatıldı, üyeler çıkarıldı"); }
   if (m && SO.cv === "set" && m.mineOp) return xCSet(m);
   if (m && SO.cv !== "rank") {
-    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${xAv(m.pp, 24)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "var(--ac)" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">Para ${xMon(m.cash)} · Mülk ${xMon(m.prop)} · Diğer varlık ${xMon(m.other)} · Borç −$${fmt(m.debt)}</div><div class="xs">Kulüp puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
+    sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${xAv(m.pp, 24)} ${esc(m.name)}</b><span class="xs">Sıra #${m.rank || "-"} / ${m.of}</span></div>${m.desc ? `<div class="xs" style="color:#cbd5c0;margin:2px 0">${esc(m.desc)}</div>` : ""}<div class="xs">${xJL(m.join, m.min)}</div><div style="font-size:20px;font-weight:bold;color:${m.total >= 0 ? "var(--ac)" : "#f87171"};margin:4px 0">${xMon(m.total)}</div><div class="xs">Para ${xMon(m.cash)} · Mülk ${xMon(m.prop)} · Diğer varlık ${xMon(m.other)} · Borç −$${fmt(m.debt)}</div><div class="xs">Klan puanı = üyelerin (para + mülk − borç) toplamı</div><div style="margin-top:8px">` +
       m.members.map(x => { const n = esc(x.name), badge = x.owner ? "♛︎ " : x.op ? "⚒︎ " : x.sen ? "☆ " : "", role = x.owner ? "Kurucu" : x.op ? "Operatör" : x.sen ? "Kıdemli üye" : "Üye";
         const ctl = (m.mineOwner && !x.owner ? `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.op ? "member" : "op"}">${x.op ? "−operatör" : "+operatör"}</span>` + (x.op ? "" : `<span class="xl" style="margin:0 0 0 6px" data-x="s_role" data-v="${n}|${x.sen ? "member" : "sen"}">${x.sen ? "−kıdemli" : "+kıdemli"}</span>`) : "") + (m.mineOp && !x.owner && (m.mineOwner || !x.op) ? `<span class="xl" style="color:#f87171;margin:0 0 0 6px" data-x="s_ckick" data-v="${n}">at</span>` : "");
         return `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><b>${badge}${x.online ? DOT1 : DOT0} ${xAv(x.av)} ${xNm(x.name, x.nc)}</b><br><span class="xs">${role} · Para ${xMon(x.cash)} · Mülk ${xMon(x.prop)} · Borç −$${fmt(x.debt)}</span><br>${ctl}</span><span style="text-align:right;color:var(--ac)">${xMon(x.nw)}</span></div>`; }).join("") +
@@ -1899,10 +1912,10 @@ async function xClub(poll) {
   }
   if (poll && document.activeElement && document.activeElement.id === "x-cn") return; // yazarken yenileme
   const j = await xApi({ a: "clist", tok: TOK() }), typed = (document.getElementById("x-cn") || {}).value || "";
-  sb.innerHTML = (m ? `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Kulübüm</span>` : `<div class="xs" style="margin-bottom:4px">Henüz kulübün yok. Kulüp kurma ücreti $2,500 (bakiyenden düşer). Kendi kulübünü kur ya da aşağıdan birine katıl (en fazla 20 kişi).</div><div style="display:flex;gap:6px"><input id="x-cn" class="xi" placeholder="Yeni kulüp ismi (3-20)" maxlength="20" autocomplete="off" value="${esc(typed)}"><button class="btn-modal" data-x="s_cmk">Kur</button></div>`) +
+  sb.innerHTML = (m ? `<span class="xl" style="margin:0" data-x="s_cv" data-v="mine">← Klanım</span>` : `<div class="xs" style="margin-bottom:4px">Henüz klanın yok. Klan kurma ücreti $2,500 (bakiyenden düşer). Kendi klanınü kur ya da aşağıdan birine katıl (en fazla 20 kişi).</div><div style="display:flex;gap:6px"><input id="x-cn" class="xi" placeholder="Yeni klan ismi (3-20)" maxlength="20" autocomplete="off" value="${esc(typed)}"><button class="btn-modal" data-x="s_cmk">Kur</button></div>`) +
     (!m && j.invites.length ? `<div class="xs" style="margin:10px 0 4px;color:#facc15">✉︎ Davetlerin</div>` + j.invites.map(c => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><b>${xAv(c.pp)} ${esc(c.name)}</b><span class="xl" style="color:var(--ac)" data-x="s_cjoin" data-v="${c.id}">✓ katıl</span></div>`).join("") : "") +
-    `<div class="xs" style="margin:10px 0 4px">★ Kulüp Sıralaması · puan = üyelerin (para + mülk − borç) toplamı</div>` +
-    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:var(--bg5);" : ""}"><span><b>${(i + 1) + "."} ${xAv(c.pp)} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:var(--ac)">${xMon(c.total)}${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz kulüp yok. İlk kulübü sen kur!</div>`);
+    `<div class="xs" style="margin:10px 0 4px">★ Klan Sıralaması · sezonda kazanılan klan görevi puanı</div>` +
+    (j.clubs.length ? j.clubs.map((c, i) => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center;${c.id === j.mine ? "background:var(--bg5);" : ""}"><span><b>${(i + 1) + "."} ${xAv(c.pp)} ${esc(c.name)}</b><br><span class="xs">${c.n}/20 üye · ${xJL(c.join, c.min)}</span></span><span style="text-align:right;color:var(--ac)">${c.pts || 0} puan${!m && c.n < 20 && (c.join === "open" || c.join === "min") ? `<br><span class="xl" style="margin:0" data-x="s_cjoin" data-v="${c.id}">katıl</span>` : ""}</span></div>`).join("") : `<div class="xs">Henüz klan yok. İlk klanı sen kur!</div>`);
 }
 function xSoc(k, v) { // "s_" ile başlayan tüm sosyal butonlar
   if (k.slice(0, 2) !== "s_") return false;
@@ -1917,13 +1930,13 @@ function xSoc(k, v) { // "s_" ile başlayan tüm sosyal butonlar
   else if (k === "s_req") go(xApi({ a: "freq", tok, q: v }), 0, j => xFind(j.status === "friend" ? "✓ " + j.name + " ile arkadaş oldunuz" : "✉︎ " + j.name + " kişisine istek gönderildi"));
   else if (k === "s_send") { const i = document.getElementById("x-mi"), t = i && i.value.trim(); if (t) { i.value = ""; xApi({ a: "msend", tok, to: SO.chat, text: t }).then(xChatLoad).catch(e => xMsg(e.message)); } }
   else if (k === "s_cv") { SO.cv = v; xSoR(); }
-  else if (k === "s_cmk") { const n = document.getElementById("x-cn"); if (!gameStarted) return xMsg("Kulüp kurmak için önce oyunu başlat"); if (balance < 2500) return xMsg("Kulüp kurmak için $2,500 gerekir"); go(xApi({ a: "cmk", tok, name: n ? n.value.trim() : "", cash: balance }), 0, j => { balance -= j.cost; updateUI(); saveGame(); xMsg("Kulüp kuruldu (−$2,500)", 1); SO.cv = "mine"; xSoR(); }); }
-  else if (k === "s_cjoin") go(xApi({ a: "cjoin", tok, id: v }), "Kulübe katıldın", () => { SO.cv = "mine"; xSoR(); });
-  else if (k === "s_cleave") { if (confirm("Kulüpten ayrılmak istiyor musun?")) go(xApi({ a: "cleave", tok }), "Kulüpten ayrıldın", () => { SO.cv = "rank"; xSoR(); }); }
-  else if (k === "s_ckick") { if (confirm(v + " kulüpten atılsın?")) go(xApi({ a: "ckick", tok, name: v }), "Üye atıldı"); }
+  else if (k === "s_cmk") { const n = document.getElementById("x-cn"); if (!gameStarted) return xMsg("Klan kurmak için önce oyunu başlat"); if (balance < 2500) return xMsg("Klan kurmak için $2,500 gerekir"); go(xApi({ a: "cmk", tok, name: n ? n.value.trim() : "", cash: balance }), 0, j => { balance -= j.cost; updateUI(); saveGame(); xMsg("Klan kuruldu (−$2,500)", 1); SO.cv = "mine"; xSoR(); }); }
+  else if (k === "s_cjoin") go(xApi({ a: "cjoin", tok, id: v }), "Klana katıldın", () => { SO.cv = "mine"; xSoR(); });
+  else if (k === "s_cleave") { if (confirm("Klandan ayrılmak istiyor musun?")) go(xApi({ a: "cleave", tok }), "Klandan ayrıldın", () => { SO.cv = "rank"; xSoR(); }); }
+  else if (k === "s_ckick") { if (confirm(v + " klandan atılsın?")) go(xApi({ a: "ckick", tok, name: v }), "Üye atıldı"); }
   else if (k === "s_role") { const i = v.lastIndexOf("|"); go(xApi({ a: "crole", tok, name: v.slice(0, i), role: v.slice(i + 1) }), "Rol güncellendi"); }
   else if (k === "s_cpp") { SO.pp = v; document.querySelectorAll("[data-x=s_cpp]").forEach(b => b.style.outline = b.dataset.v === v ? "2px solid var(--ac)" : "none"); }
-  else if (k === "s_csave") go(xApi({ a: "cset", tok, name: $v("x-cs-n"), desc: $v("x-cs-d"), pp: SO.pp, join: document.getElementById("x-cs-j").value, min: $v("x-cs-m") }), "▤ Kulüp ayarları kaydedildi", () => { SO.cv = "mine"; xSoR(); setTimeout(() => xMsg("▤ Kulüp ayarları kaydedildi", 1), 400); });
+  else if (k === "s_csave") go(xApi({ a: "cset", tok, name: $v("x-cs-n"), desc: $v("x-cs-d"), pp: SO.pp, join: document.getElementById("x-cs-j").value, min: $v("x-cs-m") }), "▤ Klan ayarları kaydedildi", () => { SO.cv = "mine"; xSoR(); setTimeout(() => xMsg("▤ Klan ayarları kaydedildi", 1), 400); });
   else if (k === "s_cinv") go(xApi({ a: "cinv", tok, q: $v("x-cs-i") }), 0, j => { xMsg("✉︎ " + j.name + " davet edildi", 1); document.getElementById("x-cs-i").value = ""; });
   return true;
 }
@@ -1966,7 +1979,7 @@ function xAcct(msg, good) {
     <input id="x-po" class="xi" type="password" placeholder="Mevcut şifren" autocomplete="off" style="width:100%;margin-top:4px">
     <div style="display:flex;gap:6px;margin-top:4px"><input id="x-pn" class="xi" type="password" placeholder="Yeni şifren" autocomplete="new-password"><button class="btn-modal" data-x="a_pwreq">İstek At</button></div>
     <div class="modal-buttons" style="margin-top:14px"><button class="btn-modal finish" data-x="a_delshow">✕ Hesabı Kalıcı Sil</button></div>
-    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">! Hesabın, kayıtların, arkadaşlıkların ve kulüp üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
+    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">! Hesabın, kayıtların, arkadaşlıkların ve klan üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
   xAcMsg(msg, good);
 }
 const xAv = (v, z) => { v = v || ""; z = z || 20; return v.slice(0, 4) === "img:" ? `<img src="${API_BASE}/api/scores?ph=${esc(v.slice(4))}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">` : esc(v); };
@@ -1980,7 +1993,7 @@ function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılı
   r.onload = () => { const im = new Image(); im.onload = () => {
     const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(im.width, im.height); c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 128, 128);
     xApi({ a: kind === "club" ? "cph" : "setph", tok: TOK(), img: c.toDataURL("image/jpeg", .75) }).then(j => {
-      if (kind === "club") { SO.pp = j.pp; const e = document.getElementById("x-cpv"); if (e) e.innerHTML = xAv(j.pp, 28); xMsg("▣ Kulüp fotoğrafı güncellendi", 1); }
+      if (kind === "club") { SO.pp = j.pp; const e = document.getElementById("x-cpv"); if (e) e.innerHTML = xAv(j.pp, 28); xMsg("▣ Klan fotoğrafı güncellendi", 1); }
       else { ME.av = j.av; document.getElementById("x-avm").style.display = "none"; xAcct("▣ Profil fotoğrafı güncellendi", 1); }
     }).catch(e => kind === "club" ? xMsg(e.message) : xAcMsg(e.message)); }; im.onerror = () => xAcMsg("Fotoğraf okunamadı"); im.src = r.result; };
   r.readAsDataURL(file);
@@ -2030,7 +2043,7 @@ async function xInb() {
     document.getElementById("x-inl").innerHTML = j.items.length ? j.items.map(m => `<div class="xr ${m.k === "gift" ? "gift" + (m.claimed ? " done" : "") : ""}" style="${m.isNew ? "background:var(--bg5)" : ""}"><b>${m.k === "ann" ? "✉︎" : m.k === "gift" ? "✦" : "◆"} ${esc(m.title)}</b> ${m.isNew ? "🆕" : ""}<span class="xs" style="float:right">${xTm(m.t)}</span><div style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(m.body)}</div>${m.k === "gift" ? `<div class="gift-amt">+$${fmt(m.amt).replace(".00", "")}</div>` : ""}` + (m.k === "gift" ? (m.claimed ? `<span class="xs">✔ Alındı (+$${fmt(m.amt).replace(".00", "")})</span>` : m.camp && m.state === "exp" ? `<span class="xs" style="color:#f87171">Süresi doldu (+$${fmt(m.amt).replace(".00", "")} alınamaz)</span>` : m.camp && m.state === "soon" ? `<span class="xs">+$${fmt(m.amt).replace(".00", "")} · Başlangıç: ${xTm(m.start)}</span>` : `<span class="xl" style="color:var(--ac);margin:0" data-x="i_claim" data-v="${m.id}">+$${fmt(m.amt).replace(".00", "")} AL</span>` + (m.camp && m.until ? `<span class="xs"> · Son: ${xTm(m.until)}</span>` : "")) : "") + (m.k !== "ann" && !m.camp && !(m.k === "gift" && !m.claimed) ? `<span class="xl" style="color:#f87171" data-x="i_del" data-v="${m.id}">[sil]</span>` : "") + `</div>`).join("") : `<div class="xs">Henüz duyuru veya mesaj yok.</div>`;
   } catch (e) { xAcMsg(e.message); }
 }
-function xInbNote(n) { xBdg(document.getElementById("x-inbb"), n); }
+function xInbNote(n) { NT.inb = n; xAlerts(); xBdg(document.getElementById("x-inbb"), n); }
 function xAcc(k, v, t) {
   if (k.slice(0, 2) !== "a_" && k.slice(0, 2) !== "i_" && k !== "acct" && k !== "adm" && k !== "inb") return false;
   const tok = TOK(), clear = () => { [SAVE, XK, "bos_ts", "bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); };
@@ -2064,7 +2077,7 @@ function xAcc(k, v, t) {
     if (balance < c) return xAcMsg("Yetersiz bakiye");
     xApi({ a: "rename", tok, name: n, cash: balance }).then(j => { balance -= j.cost; localStorage.setItem("bos_user", j.name); updateUI(); saveGame(); xPing(); xAcct("✓ Kullanıcı adın " + j.name + " oldu", 1); }).catch(e => xAcMsg(e.message));
   }
-  else if (k === "a_out") { if (confirm("Çıkış yapılsın mı? Hesabın silinmez. Kulüptesin ise bu cihazdan başka bir hesapla AYNI kulübe katılamazsın.")) { xApi({ a: "logout", tok }).catch(() => { }).then(() => { ["bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); location.reload(); }); } }
+  else if (k === "a_out") { if (confirm("Çıkış yapılsın mı? Hesabın silinmez. Klandasin ise bu cihazdan başka bir hesapla AYNI klana katılamazsın.")) { xApi({ a: "logout", tok }).catch(() => { }).then(() => { ["bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); location.reload(); }); } }
   else if (k === "a_delshow") document.getElementById("x-dz").style.display = "block";
   else if (k === "a_del") { if (confirm("Hesabın KALICI olarak silinecek. Emin misin?")) xApi({ a: "delme", tok, pw: document.getElementById("x-dp").value }).then(() => { clear(); alert("Hesabın silindi."); location.reload(); }).catch(e => xAcMsg(e.message)); }
   else if (k === "a_pwreq") { const o = val("x-po"), n = val("x-pn"); if (!o || !n) return xAcMsg("Mevcut ve yeni şifreni yaz"); xApi({ a: "pwreq", user: localStorage.getItem("bos_user") || "", pw: o, npw: n }).then(() => { document.getElementById("x-po").value = document.getElementById("x-pn").value = ""; xAcMsg("✓ İsteğin yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
@@ -2101,7 +2114,7 @@ function xInit() {
   }
   document.addEventListener("click", e => { const t = e.target.closest("[data-x]"); if (t) xAct(t.dataset.x, t.dataset.v, t); });
   document.getElementById("btn-new-game").addEventListener("click", () => { X = fresh(); localStorage.removeItem(XK); updateUI(); drawChart(); });
-  const f = () => document.documentElement.style.setProperty("--vh", innerHeight + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
+  const f = () => document.documentElement.style.setProperty("--vh", innerHeight / (window.BOS_Z || 1) + "px"); f(); addEventListener("resize", f); addEventListener("orientationchange", f);
   document.addEventListener("visibilitychange", () => { if (document.hidden) xSync(1); });
   if (!TOK()) document.getElementById("x-auth").style.display = "flex";
   else if (MODE !== "m") xMe(), cloudLock(true), xApi({ a: "load", tok: TOK() }).finally(() => cloudLock(false)).then(j => { if (!gameStarted && j.state && j.state.main && +j.ts > +(localStorage.getItem("bos_ts") || 0)) { xApply(j.state, j.ts); location.reload(); } }).catch(e => { if (e.message === "Oturum süresi doldu") { localStorage.removeItem("bos_tok"); document.getElementById("x-auth").style.display = "flex"; } });
@@ -2157,12 +2170,12 @@ function mmStart(id) {
 function mmBar() {
   const b = document.getElementById("mm-bar"); if (!b || MODE !== "m") return;
   const nw = xNW(), p = Math.max(0, Math.min(1, (nw - MM.start) / (MM.target - MM.start)));
-  b.style.display = "block"; b.innerHTML = `<div class="mmf" style="width:${(p * 100).toFixed(1)}%"></div><div class="mmt">◎ ${esc(MM.name)} · Gün ${gameDay}/${MM.days} · Net $${fmt(nw)} / hedef ${mmM(MM.target)} (%${(p * 100).toFixed(0)})</div>`;
+  b.style.display = "block"; b.innerHTML = `<div class="mmf" style="width:${(p * 100).toFixed(1)}%"></div><div class="mmt">◎ ${esc(MM.name)} · ${MM.end ? "Kalan " + Math.max(0, Math.ceil((MM.end - Date.now()) / 6e4)) + " dk" : "Gün " + gameDay + "/" + MM.days} · Net $${fmt(nw)} / hedef ${mmM(MM.target)} (%${(p * 100).toFixed(0)})</div>`;
 }
 function mmDayCheck() { if (MM.over) return; if (xNW() >= MM.target) mmEnd(true); else if (gameDay >= MM.days) mmEnd(false, "Süre doldu."); }
 function mmEnd(win, why) {
   if (MODE !== "m" || MM.over) return; MM.over = 1; isPaused = true; gameStarted = false; clearInterval(clockInterval);
-  const nw = xNW(); localStorage.removeItem(MSK); localStorage.removeItem(MXK); localStorage.setItem("bos_mm", JSON.stringify(MM));
+  const nw = xNW(); if (win && MM.k) { localStorage.setItem("bos_kdone", JSON.stringify({ id: MM.k, nw })); klFinish(); } localStorage.removeItem(MSK); localStorage.removeItem(MXK); localStorage.setItem("bos_mm", JSON.stringify(MM));
   if (win) { let d = {}; try { d = JSON.parse(localStorage.getItem("bos_mdone") || "{}"); } catch (e) { } if (!d[MM.id] || gameDay < d[MM.id].day) d[MM.id] = { day: gameDay, nw: Math.round(nw), t: Date.now() }; localStorage.setItem("bos_mdone", JSON.stringify(d)); }
   document.getElementById("day-end-modal").style.display = "none";
   const o = document.createElement("div"); o.className = "modal-overlay xo"; o.style.cssText = "display:flex;z-index:650";
@@ -2253,7 +2266,7 @@ async function hmLive() {
 setTimeout(hmLive, 1500); setInterval(hmLive, 10000);
 /* ===== birden çok hesap ===== */
 const accts = () => { try { return JSON.parse(localStorage.getItem("bos_accts")) || {}; } catch (e) { return {}; } };
-const ACK = () => ["bos_tok", "bos_user", "bos_ts", SAVE, XK, MSK, MXK, "bos_mm"];
+const ACK = () => ["bos_tok", "bos_user", "bos_ts", SAVE, XK, MSK, MXK, "bos_mm", "bos_kdone", "bos_kseen"];
 const accBtns = () => Object.keys(accts()).map(n => '<button class="btn-modal secondary acc" data-x="acc" data-v="' + esc(n) + '">' + esc(n) + "</button>").join("");
 async function accSwitch(name) { // name boşsa: yeni hesap ekle
   if (MODE === "m") return alert("Önce görev modundan çık.");
@@ -2266,7 +2279,65 @@ async function accSwitch(name) { // name boşsa: yeni hesap ekle
   ACK().forEach((k, i) => next && next[i] != null ? localStorage.setItem(k, next[i]) : localStorage.removeItem(k));
   location.reload();
 }
+/* ===== klan sezonu ===== */
+const NT = { req: 0, msg: 0, inb: 0, kl: 0 }, AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+let KL = null, klTab = "g";
+function xAlerts() {
+  const el = document.getElementById("x-alerts"); if (!el) return;
+  el.innerHTML = [[NT.inb, "Adminden duyuru var (" + NT.inb + ")", "inb"], [NT.req, NT.req + " yeni arkadaşlık isteği", "fr"], [NT.msg, NT.msg + " yeni mesaj", "fr"], [NT.kl, "Klanda " + NT.kl + " yeni mesaj", "klan"]]
+    .filter(x => x[0] > 0).map(x => '<button data-x="' + x[2] + '">' + x[1] + "</button>").join("");
+}
+const klName = t => "$" + fmt(t.g).replace(".00", "") + " kazan · " + (t.h ? t.h + " gerçek saat" : t.d + " oyun günü");
+async function klLoad() {
+  KL = await xApi({ a: "kinfo", tok: TOK() });
+  const seen = +localStorage.getItem("bos_kseen") || 0, me = localStorage.getItem("bos_user");
+  NT.kl = KL.clan ? KL.chat.filter(m => m.t > seen && m.n !== me).length : 0;
+  xBdg(document.getElementById("x-klb"), NT.kl + (KL.clan ? KL.tasks.filter(t => !t.state).length : 0)); xAlerts();
+}
+function klDraw() {
+  const el = document.getElementById("kl-body"); if (!el || !KL) return;
+  document.querySelectorAll("#x-kl [data-x=kl_tab]").forEach(b => b.classList.toggle("secondary", b.dataset.v !== klTab));
+  document.getElementById("kl-send").style.display = KL.clan && klTab === "s" ? "flex" : "none";
+  const row = (a, b) => '<div class="kl-row"><span>' + a + "</span><b>" + b + "</b></div>";
+  const days = Math.max(0, Math.ceil((KL.end - Date.now()) / 864e5));
+  document.getElementById("kl-head").textContent = AY[+KL.season.slice(5) - 1] + " Sezonu · " + days + " gün kaldı" + (KL.clan ? " · " + KL.clan : "");
+  if (klTab === "l") el.innerHTML = "<p>İlk 3 klanda puan kazanan her üye: $20,000 · $15,000 · $10,000<br>Her klanın en çok puan kazanan 3 üyesi: +$10,000 · $5,000 · $3,000<br>0 puan yapan ödül alamaz.</p><h3>Klan sıralaması</h3>" + (KL.rank.map((c, i) => row(i + 1 + ". " + esc(c.name), c.pts + " puan")).join("") || "Henüz puan yok.") + (KL.clan ? "<h3>Klanının üyeleri</h3>" + KL.members.map((m, i) => row(i + 1 + ". " + esc(m.name), m.pts + " puan")).join("") : "");
+  else if (!KL.clan) el.innerHTML = 'Görev ve sohbet için bir klana katıl.<button class="btn-modal" data-x="klan_yonet">Klan kur / katıl</button>';
+  else if (klTab === "g") el.innerHTML = "<p>Günde 3 görev, her görev tek deneme. Ana oyundan ayrı, $10,000 ile başlar.</p>" + KL.tasks.map(t => row(klName(t) + "<small>" + t.p + " klan puanı</small>", t.state === "done" ? "Tamamlandı" : t.state ? "Başlatıldı" : '<button class="btn-modal" data-x="kl_go" data-v="' + t.i + '">Başlat</button>')).join("") + (localStorage.getItem(MSK) ? '<button class="btn-modal secondary" data-x="mm_cont">Devam eden göreve dön</button>' : "") + '<button class="btn-modal secondary" data-x="klan_yonet">Klan yönetimi</button>';
+  else { el.innerHTML = KL.chat.map(m => '<div class="kl-msg"><b>' + esc(m.n) + "</b> " + esc(m.m) + "</div>").join("") || "Henüz mesaj yok."; el.scrollTop = el.scrollHeight; localStorage.setItem("bos_kseen", Date.now()); NT.kl = 0; xAlerts(); }
+}
+async function xKlan() {
+  xTop("x-kl", '<h2>Klan</h2><div id="kl-head" class="xs"></div><div class="kl-tabs">' + [["g", "Görevler"], ["s", "Sohbet"], ["l", "Sezon"]].map(t => '<button class="btn-modal" data-x="kl_tab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + '</div><div id="kl-body">Yükleniyor…</div><div id="kl-send" style="display:none"><input id="kl-in" class="xi" maxlength="200" placeholder="Klana yaz"><button class="btn-modal" data-x="kl_say">Gönder</button></div>');
+  try { await klLoad(); klDraw(); } catch (e) { document.getElementById("kl-body").textContent = e.message; }
+}
+async function klAct(k, v) {
+  try {
+    if (k === "kl_tab") { klTab = v; return klDraw(); }
+    if (k === "kl_say") { const i = document.getElementById("kl-in"), m = i.value.trim(); if (!m) return; i.value = ""; await xApi({ a: "ksay", tok: TOK(), m }); await klLoad(); return klDraw(); }
+    if (localStorage.getItem(MSK) && !confirm("Devam eden görevin silinip bu klan görevi başlasın mı?")) return;
+    const t = (await xApi({ a: "kstart", tok: TOK(), i: +v })).task;
+    if (gameStarted) saveGame();
+    localStorage.setItem("bos_mm", JSON.stringify({ id: "k" + t.tid, k: t.tid, name: "Klan görevi: " + klName(t), start: 10000, target: 10000 + t.g, days: t.d || 1e6, end: t.h ? Date.now() + t.h * 36e5 : 0 }));
+    localStorage.removeItem(MSK); localStorage.removeItem(MXK); localStorage.setItem("bos_auto", "m-new"); location.reload();
+  } catch (e) { alert(e.message); }
+}
+async function klFinish() {
+  const p = localStorage.getItem("bos_kdone"); if (!p || !TOK()) return;
+  try { const r = await xApi(Object.assign({ a: "kfin", tok: TOK() }, JSON.parse(p))); localStorage.removeItem("bos_kdone"); alert("Klan görevi tamamlandı: +" + r.p + " klan puanı"); }
+  catch (e) { if (/Görev|klan|Süre/.test(e.message)) { localStorage.removeItem("bos_kdone"); alert(e.message); } }
+}
+async function klPoll() {
+  if (!TOK() || MODE === "m" || document.hidden) return;
+  try {
+    await klLoad();
+    const l = await xLoad(), r = l ? l.findIndex(x => x.name === localStorage.getItem("bos_user")) : -1;
+    if (r >= 0) { const old = localStorage.getItem("bos_lbr"); if (old == null) localStorage.setItem("bos_lbr", r); xBdg(document.querySelector('header [data-x="lb"]'), old == null ? 0 : r - old); }
+  } catch (e) { }
+}
 function init() { bindEvents();
+    setTimeout(klFinish, 2000); setTimeout(klPoll, 3000); setInterval(klPoll, 60000);
+    setInterval(() => { if (document.getElementById("x-kl")?.style.display === "flex" && klTab === "s") klLoad().then(klDraw).catch(() => { }); }, 6000);
+    if (MODE === "m" && MM.end) setInterval(() => { if (MM.over || !gameStarted) return; if (xNW() >= MM.target) mmEnd(true); else if (Date.now() > MM.end) mmEnd(false, "Süre doldu."); }, 2000);
     document.addEventListener("click", e => { if (e.target.closest("#btn-new-game") && localStorage.getItem(SK) && !confirm("Kayıtlı oyunun silinip yeni oyun başlasın mı?")) e.stopImmediatePropagation(); }, true);
     if (!TOK() && accBtns()) document.getElementById("x-af").insertAdjacentHTML("beforebegin", '<div id="acc-back"><small>Kayıtlı hesaplar</small>' + accBtns() + "</div>"); xInit();
     if (MODE === "m") document.body.classList.add("mm");

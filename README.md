@@ -1,6 +1,6 @@
 # Borsa OS v5.9
 
-Tarayıcıda oynanan Türkçe/İngilizce borsa oyunu: hisse, kripto, emtia, mülk, banka, görev modu, kulüp ve skor tablosu.
+Tarayıcıda oynanan Türkçe/İngilizce borsa oyunu: hisse, kripto, emtia, mülk, banka, görev modu, klan ve skor tablosu.
 
 ## Dosyalar
 - `index.html`: oyunun tamamı
@@ -20,3 +20,4 @@ Tarayıcıda oynanan Türkçe/İngilizce borsa oyunu: hisse, kripto, emtia, mül
 - Birden çok hesap (Ayarlar > Hesap Ayarları > Hesap seç)
 - Adminler skor tablosunda görünmez, isim sınırı yoktur
 - Yenilenen hediye kartı; Yeni Oyun onay sorar
+- Aylık klan sezonu (her ayın 12'sinde biter), günde 3 klan görevi, klan sohbeti, sezon ödülleri
