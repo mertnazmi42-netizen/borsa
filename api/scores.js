@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -332,14 +332,9 @@ module.exports = async (req, res) => {
     if (!s) return fail(401, "Oturum süresi doldu");
     if (s.banned) return banRes();
     const isAdmin = ADMINS.includes(s.email);
-    // admin modu skor tablosunda görünmez; "ana hesap" modu normal oyuncu gibidir
-    const hide = isAdmin && !b.main;
-    if (isAdmin && b.main) await redis([["SET", "mainp:" + s.email, "1"]]);
-    else if (hide && !(await redis([["GET", "mainp:" + s.email]]))[0]) await redis([["ZREM", LB, s.name]]);
-    if (a === "code") { // içerik üreticisi kodu = bir adminin kullanıcı adı
-      const us = ADMINS.length ? await mget(ADMINS.map((e) => "u:" + e)) : [], c = String(b.code || "").trim().toLocaleLowerCase("tr");
-      return us.some((u) => u && jp(u).name.toLocaleLowerCase("tr") === c) ? ok({}) : fail(400, "Geçersiz kod");
-    }
+    // admin hesapları skor tablosunda görünmez
+    const hide = isAdmin;
+    if (hide) await redis([["ZREM", LB, s.name]]);
     // son giriş zamanı
     if (a !== "seen") await redis([["HSET", "borsaos:seen", s.email, Date.now()]]);
     if (a === "seen") {
