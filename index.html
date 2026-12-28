@@ -2365,5 +2365,6 @@ window.alert = m => { let w = document.getElementById("ui-toasts"); if (!w) { w 
     b[1].onclick = () => { o.remove(); if (!el) return; ok = m; const gone = !el.isConnected; if (gone) { el.hidden = true; document.getElementById("main-screen").appendChild(el); } el.click(); if (gone) el.remove(); ok = null; }; return false; }; })();
 document.addEventListener("click", e => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && matchMedia("(pointer:coarse)").matches && !e.target.closest("input,select,textarea")) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }, true);
 </script>
+<script src="kar.js"></script>
 </body>
 </html>
