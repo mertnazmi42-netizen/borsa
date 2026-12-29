@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -72,12 +72,12 @@ async function session(tok) {
   const [v] = await redis([["GET", "t2:" + tok]]);
   if (!v) return null;
   const i = v.indexOf("|"), email = v.slice(0, i); // oturum kaydı "gmail|isim" biçiminde
-  const [uu, bn] = await redis([["GET", "u:" + email], ["GET", "bn:" + email]]), u = jp(uu); if (!u) return null; // hesap silinmişse oturum biter
+  const [uu, bn] = await redis([["GET", "u:" + email], ["GET", "bn:" + email]]), u = jp(uu); if (!u || (u.mv && !(+v.slice(v.lastIndexOf("|") + 1) >= u.mv))) return null; // hesap silinmişse oturum biter
   return { email, name: u.name, nc: u.nc || "", av: u.av || "", ct: u.ct || 0, banned: !!bn };
 }
 async function newToken(email, name) {
   const tok = crypto.randomBytes(32).toString("hex");
-  await redis([["SET", "t2:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün
+  await redis([["SET", "t2:" + tok, email + "|" + name + "|" + Date.now(), "EX", 5184000]]); // 60 gün
   return tok;
 }
 // Firebase kimlik belirtecini Google'a sorarak doğrular (ek paket gerekmez)
@@ -299,6 +299,37 @@ async function clubAudit(id) { // hesap çiftliği: son 7 günde katılıp 24 sa
   if (sus.length < 3) return false;
   await dissolveClub(id, "Klan kapatıldı", "Klanınde hiç oynamayan çok sayıda yeni hesap tespit edildi (hesap çiftliği). Klan silindi ve üyeler çıkarıldı."); return true;
 }
+// ---- Hesabı başka e-postaya taşı (admin onayıyla) ----
+async function moveAccount(from, to) {
+  if (await redis([["GET", "u:" + to]]).then((r) => r[0])) await deleteUser(to); // yeni Gmail'de açılmış boş hesap silinir
+  const u = jp((await redis([["GET", "u:" + from]]))[0]); if (!u) return false;
+  const old = u.name + "|" + from, nw = u.name + "|" + to;
+  const [mc, k, fl, rq, rs, psl, seen, gfl] = await redis([["GET", "mc:" + from], ["GET", "k:" + from], ["SMEMBERS", "fl:" + from], ["SMEMBERS", "rq:" + from], ["SMEMBERS", "rs:" + from], ["SISMEMBER", "psl", from], ["HGET", "borsaos:seen", from], ["LRANGE", "gfl", 0, 19]]);
+  const cmds = [];
+  const swap = (key) => cmds.push(["SREM", key, old], ["SADD", key, nw]);
+  for (const x of fl || []) {
+    const t = split(x).email; swap("fl:" + t);
+    cmds.push(["RENAME", dmKey(from, t), dmKey(to, t)]);
+    const [n] = await redis([["HGET", "unr:" + t, from]]); if (n != null) cmds.push(["HSET", "unr:" + t, to, n], ["HDEL", "unr:" + t, from]);
+  }
+  (rq || []).forEach((x) => swap("rs:" + split(x).email));
+  (rs || []).forEach((x) => swap("rq:" + split(x).email));
+  if (mc) {
+    swap("cm:" + mc);
+    const c = jp((await redis([["GET", "cl:" + mc]]))[0]);
+    if (c) { const ch = (e) => (e === from ? to : e); c.owner = ch(c.owner); c.ops = (c.ops || []).map(ch); c.sen = (c.sen || []).map(ch); cmds.push(["SET", "cl:" + mc, JSON.stringify(c)]); }
+  }
+  if (k) cmds.push(["SET", "c:" + k, nw]);
+  if (psl) cmds.push(["SREM", "psl", from], ["SADD", "psl", to]);
+  if (seen) cmds.push(["HSET", "borsaos:seen", to, seen], ["HDEL", "borsaos:seen", from]);
+  for (const g of (gfl || []).map(jp).filter(Boolean)) { const [m] = await redis([["SISMEMBER", "gfm:" + g.id, from]]); if (m) cmds.push(["SREM", "gfm:" + g.id, from], ["SADD", "gfm:" + g.id, to]); }
+  for (const key of [season().key, season(1).key]) (await points(key)).filter((x) => x.email === from).forEach((x) => cmds.push(["HSET", "kp:" + key, x.id + "|" + to, x.pts], ["HDEL", "kp:" + key, x.id + "|" + from]));
+  ["s", "p", "k", "fl", "rq", "rs", "unr", "ci", "ib", "annr", "ac", "bn", "gc", "jt", "mc", "ps", "kt"].forEach((p) => cmds.push(["RENAME", p + ":" + from, p + ":" + to])); // olmayan anahtar hata döner, zararsız
+  u.mv = Date.now();
+  cmds.push(["SET", "u:" + to, JSON.stringify(u)], ["SET", "n:" + norm(u.name), to], ["DEL", "u:" + from], ["DEL", "pwq:" + from], ["SREM", "pwql", from], ["DEL", "cache:clubs"]);
+  await redis(cmds); return true;
+}
+
 const campState = (x, ct, now) => (x.reg && ct && ct > x.reg ? "no" : now < x.start ? "soon" : x.until && now > x.until ? "exp" : "on");
 
 module.exports = async (req, res) => {
@@ -343,6 +374,16 @@ module.exports = async (req, res) => {
       if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Hesap zaten var, tekrar giriş yap"); }
       await redis([["SET", "annr:" + email, Date.now()]]); await acBase(email, START_NW, 1);
       return ok({ token: await newToken(email, name), name, state: null, ts: 0 });
+    }
+    if (a === "movereq") { // girişsiz: yeni Gmail Firebase ile doğrulanır
+      const f = await fbUser(b.idToken);
+      if (!f) return fail(401, "Yeni Gmail doğrulanamadı");
+      const oldEmail = norm(b.oldEmail).slice(0, 100), oldName = String(b.oldName || "").trim().slice(0, 30), note = String(b.note || "").trim().slice(0, 300);
+      if (!oldEmail || !oldName || oldEmail === f.email) return fail(400, "Eski e-posta ve oyuncu adı gerekli (yeni Gmail'den farklı olmalı)");
+      const [n] = await redis([["INCR", "rlmv:" + f.email], ["EXPIRE", "rlmv:" + f.email, 3600]]); if (n > 3) return fail(429, "Çok fazla istek, sonra tekrar dene");
+      await redis([["HSET", "mvq", f.email, JSON.stringify({ oldEmail, oldName, note, t: Date.now() })]]);
+      await push(ADMINS, { title: "Hesap taşıma isteği", body: oldName, tag: "mv" });
+      return ok();
     }
     if (a === "logout") { // çıkış: oturum kapanır; klandayse bu cihaz o klana başka hesapla giremez
       const s0 = await session(b.tok), dev = /^[a-f0-9]{16,40}$/.test(b.dev || "") ? b.dev : null;
@@ -484,6 +525,25 @@ module.exports = async (req, res) => {
       if (!f || f.email !== s.email) return fail(401, "Bu hesabın e-postasıyla doğrula");
       if (isAdmin) return fail(403, "Admin hesabı buradan silinemez");
       await deleteUser(s.email); return ok();
+    }
+    if (a === "amv" || a === "amvok" || a === "amvno") { // ADMIN: taşıma istekleri
+      if (!isAdmin) return fail(403, "Yetkin yok");
+      if (a === "amv") {
+        const [em] = await redis([["HKEYS", "mvq"]]), list = [];
+        for (const to of em || []) {
+          const [q] = await redis([["HGET", "mvq", to]]), r = jp(q); if (!r) continue;
+          const [o, n] = await redis([["GET", "u:" + r.oldEmail], ["GET", "u:" + to]]), ou = jp(o), nu = jp(n);
+          list.push(Object.assign(r, { to, found: ou ? ou.name : null, match: !!ou && norm(ou.name) === norm(r.oldName), newName: nu ? nu.name : null }));
+        }
+        return ok({ list: list.sort((x, y) => y.t - x.t) });
+      }
+      const to = norm(b.email), r = jp((await redis([["HGET", "mvq", to]]))[0]); if (!r) return fail(404, "İstek bulunamadı");
+      if (a === "amvok") {
+        if (ADMINS.includes(r.oldEmail) && !ADMINS.includes(to)) return fail(403, "Admin hesabı yalnızca ADMIN_EMAILS içindeki bir adrese taşınabilir");
+        if (!(await redis([["GET", "u:" + r.oldEmail]]))[0]) return fail(404, "Eski e-postayla hesap yok");
+        await moveAccount(r.oldEmail, to);
+      }
+      await redis([["HDEL", "mvq", to]]); return ok();
     }
     if (a === "agf" || a === "agfdel" || a === "abans" || a === "aunban") {
       if (!isAdmin) return fail(403, "Yetkin yok");
