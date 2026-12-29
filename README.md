@@ -90,7 +90,9 @@ E-posta aynı olduğu için kayıt, skor, arkadaş ve klan korunur.
 
 **Uyarı:** Gerçek olmayan bir e-postayla kayıt olmuş oyuncu doğrulama yapamaz. Eski hesabına bu yolla ulaşamaz.
 
-Daha önce giriş yapmış cihazlardaki oturumlar 60 güne kadar açık kalır. Herkesi hemen yeniden giriş yapmaya zorlamak istersen Upstash'te `t:*` anahtarlarını sil.
+Daha önce giriş yapmış cihazlardaki eski oturumlar geçersizdir (oturum anahtarı `t2:` oldu). Herkes bir kez e-postasını doğrulayarak yeniden giriş yapar.
+
+Google butonu ana dizindeki `GoogleG.png` dosyasını kullanır.
 
 ## Değişen özellikler
 
