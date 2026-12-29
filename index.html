@@ -296,29 +296,26 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
  <h1 style="color:var(--ac);font-size:22px">❖ BorsaOS Holding</h1>
  <div style="display:flex;flex-direction:column;gap:8px;width:min(320px,86%)">
   <div id="x-ah" style="color:var(--ac);font-weight:bold;font-size:16px">Giriş Yap</div>
-  <form id="x-af" class="xaf" novalidate autocomplete="on" method="post" action="#">
-   <input id="x-em" name="email" type="email" inputmode="email" placeholder="Gmail" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-   <input id="x-pw" name="password" type="password" placeholder="Şifre" autocomplete="current-password">
-   <button class="btn-modal" type="submit">Giriş Yap</button>
+  <form id="x-af" class="xaf" novalidate>
+   <button class="btn-modal secondary" type="button" id="fb-google">G  Google ile devam et</button>
+   <input id="fb-em" name="email" type="email" placeholder="E-posta" autocapitalize="none" autocomplete="username">
+   <input id="fb-pw" name="password" type="password" placeholder="Şifre" autocomplete="current-password">
+   <input id="fb-pw2" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password" style="display:none">
+   <button class="btn-modal" type="submit" id="fb-go">Giriş Yap</button>
+   <button class="btn-modal secondary" type="button" id="fb-swap">Kayıt ol</button>
+   <button class="btn-modal secondary" type="button" id="fb-forgot">Şifremi unuttum</button>
   </form>
-  <form id="x-rf" class="xaf" novalidate autocomplete="on" method="post" action="#" style="display:none">
-   <input id="x-em2" name="email" type="email" inputmode="email" placeholder="Gmail" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-   <input id="x-rpw" name="new-password" type="password" placeholder="Şifre" autocomplete="new-password">
-   <input id="x-rpw2" name="confirm-password" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password">
-   <input id="x-un" name="nickname" placeholder="Kullanıcı ismi" autocomplete="nickname">
-   <button class="btn-modal" type="submit">Kayıt Ol</button>
+  <div id="fb-verify" class="xaf" style="display:none">
+   <div style="font-size:13px;line-height:1.5"><b id="fb-to"></b> adresine doğrulama maili gönderdik. Bağlantıya tıkla, sonra buraya dön.</div>
+   <button class="btn-modal" id="fb-check">Doğruladım</button>
+   <button class="btn-modal secondary" id="fb-again">Maili tekrar gönder</button>
+   <button class="btn-modal secondary" id="fb-back">Geri dön</button>
+  </div>
+  <form id="fb-name" class="xaf" style="display:none">
+   <input id="fb-un" placeholder="Oyuncu adını seç (2-22)" autocomplete="nickname">
+   <button class="btn-modal" type="submit">Oyuna başla</button>
   </form>
-  <form id="x-qf" class="xaf" novalidate autocomplete="off" method="post" action="#" style="display:none">
-   <div style="font-size:11px;color:var(--mu);text-align:left;line-height:1.5">Kullanıcı adını ve mevcut şifreni yaz, yeni şifreni belirle. İsteğin yöneticiye gider; onaylayınca yeni şifren geçerli olur.</div>
-   <input id="x-qu" name="username" placeholder="Kullanıcı adın veya Gmail" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
-   <input id="x-qo" name="old-password" type="password" placeholder="Mevcut şifren" autocomplete="off">
-   <input id="x-qn" name="new-password" type="password" placeholder="Yeni şifren" autocomplete="new-password">
-   <input id="x-qn2" name="new-password2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password">
-   <button class="btn-modal" type="submit">İstek Gönder</button>
-  </form>
-  <div id="x-am" style="color:#f87171;font-size:12px;min-height:16px"></div>
-  <div style="font-size:12px;color:var(--mu)"><span id="x-at">Hesabın yok mu?</span> <span data-x="swap" data-v="reg" id="x-as" style="color:#38bdf8;cursor:pointer">Kayıt ol</span></div>
-  <div style="font-size:12px"><span data-x="swap" data-v="pwr" id="x-aq" style="color:#facc15;cursor:pointer">Şifremi değiştirmek istiyorum</span></div>
+  <div id="fb-msg" style="color:#f87171;font-size:12px;min-height:16px"></div>
   <div style="font-size:12px;color:var(--mu)" data-notr="1">🌐 <span data-x="setlang" data-v="tr" style="cursor:pointer;color:#38bdf8">Türkçe</span> · <span data-x="setlang" data-v="en" style="cursor:pointer;color:#38bdf8">English</span></div>
  </div>
 </div>
@@ -1420,9 +1417,6 @@ function _finishGame() {
 
 function bindEvents() {
     xMaxInit();
-  { [["x-em", "x-pw"], ["x-em2", "x-rpw"]].forEach(p => { const em = document.getElementById(p[0]), pw = document.getElementById(p[1]); // gmail kutusu şifreye geçince boşalmasın
-      em.addEventListener("input", () => { XEM = em.value; }); pw.addEventListener("focus", () => { if (!em.value && XEM) em.value = XEM; }); pw.addEventListener("input", () => { if (!em.value && XEM) em.value = XEM; }); });
-    ["x-af", "x-rf", "x-qf"].forEach(id => document.getElementById(id).addEventListener("submit", e => { e.preventDefault(); xAuth(); })); }
   document.addEventListener("input", e => { if (e.target.id === "x-adq") xAdR(); });
   document.addEventListener("change", e => { if (!e.target || e.target.type !== "file") return; const f = e.target.files && e.target.files[0]; if (e.target.id === "x-file-u") xPhoto(f, "user"); else if (e.target.id === "x-file-c") xPhoto(f, "club"); e.target.value = ""; });
   document.getElementById("btn-new-game").addEventListener("click", function () {
@@ -1748,7 +1742,7 @@ function xAct(k, v, t) {
   if (xSoc(k, v)) return;
   if (k === "fr") return xFr();
   if (k === "cp") { try { navigator.clipboard.writeText(t.textContent); } catch (e) { } t.style.color = "var(--ac)"; return; }
-  if (k === "bank") return xBank(); if (k === "port") return xPort(); if (k === "lb") return xLB(); if (k === "auth") return xAuth(); if (k === "swap") return xSwap(v); if (k === "out") { localStorage.removeItem("bos_tok"); localStorage.removeItem("bos_user"); return location.reload(); }
+  if (k === "bank") return xBank(); if (k === "port") return xPort(); if (k === "lb") return xLB(); if (k === "out") { localStorage.removeItem("bos_tok"); localStorage.removeItem("bos_user"); return location.reload(); }
   if (k === "up") {
     const l = X.up[a.id] || 0, c = xCost(a); if (a.category !== "mulk" || !a.owned || l >= 5 || balance < c) return err(); balance -= c; X.up[a.id] = l + 1; playSound("levelup");
   } else {
@@ -1763,42 +1757,19 @@ function xAct(k, v, t) {
 }
 /* ---- Hesap + bulut kayıt ---- */
 const SAVE = "borsaOS_save_v58", TOK = () => localStorage.getItem("bos_tok"), $v = id => document.getElementById(id).value.trim();
-let xAM = "login", st, XEM = "";
+let st;
 const DEV = (() => { let d = localStorage.getItem("bos_dev"); if (!/^[a-f0-9]{16,40}$/.test(d || "")) { d = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("bos_dev", d); } return d; })();
 async function xApi(b) { const r = await fetch(API_BASE + "/api/scores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ dev: DEV }, b)) }), j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.banned && b.tok && !window.__banned) { window.__banned = 1; ["bos_tok", "bos_user"].forEach(k => localStorage.removeItem(k)); alert(j.error); location.reload(); } throw new Error(j.error || "Hata"); } return j; }
 function xApply(s, ts) { s.main ? localStorage.setItem(SAVE, s.main) : localStorage.removeItem(SAVE); s.x ? localStorage.setItem(XK, s.x) : localStorage.removeItem(XK); localStorage.setItem("bos_ts", ts); }
-function xSwap(m) {
-  xAM = m === "reg" || m === "pwr" ? m : "login";
-  const f = { login: "x-af", reg: "x-rf", pwr: "x-qf" }; Object.keys(f).forEach(k => document.getElementById(f[k]).style.display = k === xAM ? "flex" : "none");
-  document.getElementById("x-ah").textContent = { login: "Giriş Yap", reg: "Kayıt Ol", pwr: "Şifre Değiştirme İsteği" }[xAM];
-  document.getElementById("x-at").textContent = xAM === "login" ? "Hesabın yok mu?" : xAM === "reg" ? "Hesabın var mı?" : "Vazgeçtin mi?";
-  const as = document.getElementById("x-as"); as.textContent = xAM === "login" ? "Kayıt ol" : "Giriş yap"; as.dataset.v = xAM === "login" ? "reg" : "login";
-  document.getElementById("x-aq").style.display = xAM === "pwr" ? "none" : "";
-  const am = document.getElementById("x-am"); am.textContent = ""; am.style.color = "#f87171";
-  if (XEM) ["x-em", "x-em2"].forEach(i => { const e = document.getElementById(i); if (!e.value) e.value = XEM; });
+function xSession(j) { // Firebase doğrulandıktan sonra oyun oturumunu aç
+  if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts");
+    const all = accts(), old = all[j.name]; if (old) { ACK().forEach((k, i) => i > 1 && old[i] != null && localStorage.setItem(k, old[i])); delete all[j.name]; localStorage.setItem("bos_accts", JSON.stringify(all)); } }
+  localStorage.setItem("bos_tok", j.token); localStorage.setItem("bos_user", j.name);
+  if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) xApply(j.state, j.ts);
+  location.reload();
 }
-async function xAuth() {
-  const m = document.getElementById("x-am"), g = id => document.getElementById(id).value; m.style.color = "#f87171"; m.textContent = "";
-  try {
-    if (xAM === "pwr") {
-      if (g("x-qn") !== g("x-qn2")) { m.textContent = "Yeni şifreler aynı değil."; return; }
-      await xApi({ a: "pwreq", user: $v("x-qu"), pw: g("x-qo"), npw: g("x-qn") });
-      ["x-qo", "x-qn", "x-qn2"].forEach(i => document.getElementById(i).value = "");
-      m.style.color = "var(--ac)"; m.textContent = "✓ İsteğin yöneticiye iletildi. Onaylanınca yeni şifrenle giriş yapabilirsin."; return;
-    }
-    const reg = xAM === "reg", em = (reg ? $v("x-em2") : $v("x-em")) || XEM, pw = g(reg ? "x-rpw" : "x-pw");
-    let j;
-    if (!reg) j = await xApi({ a: "login", email: em, pw });
-    else { if (pw !== g("x-rpw2")) { m.textContent = "Şifreler aynı değil."; return; } j = await xApi({ a: "register", email: em, pw, name: $v("x-un") }); }
-    if (localStorage.getItem("bos_user") !== j.name) { localStorage.removeItem(SAVE); localStorage.removeItem(XK); localStorage.removeItem("bos_ts");
-      const all = accts(), old = all[j.name]; if (old) { ACK().forEach((k, i) => i > 1 && old[i] != null && localStorage.setItem(k, old[i])); delete all[j.name]; localStorage.setItem("bos_accts", JSON.stringify(all)); } }
-    localStorage.setItem("bos_tok", j.token); localStorage.setItem("bos_user", j.name);
-    if (j.state && +j.ts > +(localStorage.getItem("bos_ts") || 0)) xApply(j.state, j.ts);
-    try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id: em, password: pw, name: j.name })); } catch (x) { } // Google/Chrome: şifreyi kaydet
-    setTimeout(() => location.reload(), 250);
-  } catch (e) { m.textContent = e.message === "Failed to fetch" ? "Sunucuya ulaşılamıyor." : e.message; }
-}
+window.BOS_API = xApi; window.BOS_SESSION = xSession;
 function xSync(now) { // bulut kayıt + canlı skor (varlık − borç)
   if (!TOK() || !gameStarted || MODE === "m") return; clearTimeout(st);
   st = setTimeout(async () => { const ts = Date.now(); try { await xApi({ a: "save", tok: TOK(), score: xNW(), ts, state: { main: localStorage.getItem(SAVE), x: localStorage.getItem(XK) } }); localStorage.setItem("bos_ts", ts); } catch (e) { } }, now ? 0 : 12000);
@@ -1975,11 +1946,10 @@ function xAcct(msg, good) {
     <div class="xs" style="margin-top:12px;text-align:left">Bildirimler (hediye, duyuru, kampanya)</div>
     <div id="x-pst" class="xs" style="text-align:left;margin-top:4px">Kontrol ediliyor…</div>
     <div class="modal-buttons" style="margin-top:6px"><button class="btn-modal" id="x-pon" data-x="p_on">Bildirimleri Aç</button><button class="btn-modal secondary" id="x-ptest" data-x="p_test">Test Gönder</button></div>
-    <div class="xs" style="margin-top:12px;text-align:left">Şifre değiştirme isteği (yönetici onaylar)</div>
-    <input id="x-po" class="xi" type="password" placeholder="Mevcut şifren" autocomplete="off" style="width:100%;margin-top:4px">
-    <div style="display:flex;gap:6px;margin-top:4px"><input id="x-pn" class="xi" type="password" placeholder="Yeni şifren" autocomplete="new-password"><button class="btn-modal" data-x="a_pwreq">İstek At</button></div>
+    <div class="xs" style="margin-top:12px;text-align:left">Şifre sıfırlama maili</div>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="x-re" class="xi" type="email" placeholder="E-postan"><button class="btn-modal" data-x="a_pwreset">Gönder</button></div>
     <div class="modal-buttons" style="margin-top:14px"><button class="btn-modal finish" data-x="a_delshow">✕ Hesabı Kalıcı Sil</button></div>
-    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">! Hesabın, kayıtların, arkadaşlıkların ve klan üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-dp" class="xi" type="password" placeholder="Şifreni yaz" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
+    <div id="x-dz" style="display:none;margin-top:6px;text-align:left"><div class="xs" style="color:#f87171">! Hesabın, kayıtların, arkadaşlıkların ve klan üyeliğin KALICI silinir. Geri alınamaz; tekrar oynamak için yeni hesap açman gerekir.</div><div style="display:flex;gap:6px;margin-top:4px"><input id="x-de" class="xi" type="email" placeholder="E-posta (Google ise boş)" style="min-width:0"><input id="x-dp" class="xi" type="password" placeholder="Şifre" autocomplete="off"><button class="btn-modal finish" data-x="a_del">Sil</button></div></div>`);
   xAcMsg(msg, good);
 }
 const xAv = (v, z) => { v = v || ""; z = z || 20; return v.slice(0, 4) === "img:" ? `<img src="${API_BASE}/api/scores?ph=${esc(v.slice(4))}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">` : esc(v); };
@@ -2001,11 +1971,11 @@ function xPhoto(file, kind) { // galeriden seçilen fotoğraf 128x128 kırpılı
 const xAdR = () => {
   const q = ((document.getElementById("x-adq") || {}).value || "").trim().toLowerCase(), el = document.getElementById("x-adl"); if (!el) return;
   const l = ADM.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q)); AD.list = l;
-  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? DOT1 : DOT0} ${xAv(u.av)} ${xNm(u.name, u.nc)}${u.admin ? " ♛︎" : ""}${u.banned ? " <span style=\"color:#f87171\">[BAN]</span>" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span><br><span class="xs">Kod: ${u.code ? `<b data-x="cp" style="color:#38bdf8;cursor:pointer">${esc(u.code)}</b>` : "-"} · Şifre: gizli (şifreli saklanır)${u.push ? " · bildirim açık" : ""}${u.req ? ` · <span style="color:#facc15">şifre isteği var</span>` : ""}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="xl" style="color:#facc15;margin:0" data-x="a_pwset" data-v="${esc(u.email)}">Şifre Ata</span>${u.admin ? "" : `<span class="xl" style="color:#f87171;margin:0" data-x="a_adel" data-v="${esc(u.email)}">✕ Sil</span>`}</span></div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
+  el.innerHTML = l.map(u => `<div class="xr" style="display:flex;justify-content:space-between;align-items:center"><span><input type="checkbox" data-x="a_sel" data-v="${esc(u.email)}" ${AD.sel.has(u.email) ? "checked" : ""}> <b>${u.online ? DOT1 : DOT0} ${xAv(u.av)} ${xNm(u.name, u.nc)}${u.admin ? " ♛︎" : ""}${u.banned ? " <span style=\"color:#f87171\">[BAN]</span>" : ""}</b><br><span class="xs">${esc(u.email)} · ${u.nw == null ? "-" : xMon(u.nw)}</span><br><span class="xs">Kod: ${u.code ? `<b data-x="cp" style="color:#38bdf8;cursor:pointer">${esc(u.code)}</b>` : "-"} · Şifre: gizli (şifreli saklanır)${u.push ? " · bildirim açık" : ""}${u.req ? ` · <span style="color:#facc15">şifre isteği var</span>` : ""}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">${u.admin ? "" : `<span class="xl" style="color:#f87171;margin:0" data-x="a_adel" data-v="${esc(u.email)}">✕ Sil</span>`}</span></div>`).join("") || `<div class="xs">Sonuç yok.</div>`;
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
-  document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"], ["pq", "Şifre" + (AD.pqn ? " (" + AD.pqn + ")" : "")]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   const el = document.getElementById("x-adb2"), n = AD.sel.size,
     sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — ☺︎ Oyuncular sekmesinde kutucukları işaretle.</div>`,
     ta = (id, ph) => `<textarea id="${id}" class="xi" rows="4" maxlength="500" style="width:100%" placeholder="${ph}"></textarea>`;
@@ -2079,8 +2049,8 @@ function xAcc(k, v, t) {
   }
   else if (k === "a_out") { if (confirm("Çıkış yapılsın mı? Hesabın silinmez. Klandasin ise bu cihazdan başka bir hesapla AYNI klana katılamazsın.")) { xApi({ a: "logout", tok }).catch(() => { }).then(() => { ["bos_tok", "bos_user"].forEach(x => localStorage.removeItem(x)); location.reload(); }); } }
   else if (k === "a_delshow") document.getElementById("x-dz").style.display = "block";
-  else if (k === "a_del") { if (confirm("Hesabın KALICI olarak silinecek. Emin misin?")) xApi({ a: "delme", tok, pw: document.getElementById("x-dp").value }).then(() => { clear(); alert("Hesabın silindi."); location.reload(); }).catch(e => xAcMsg(e.message)); }
-  else if (k === "a_pwreq") { const o = val("x-po"), n = val("x-pn"); if (!o || !n) return xAcMsg("Mevcut ve yeni şifreni yaz"); xApi({ a: "pwreq", user: localStorage.getItem("bos_user") || "", pw: o, npw: n }).then(() => { document.getElementById("x-po").value = document.getElementById("x-pn").value = ""; xAcMsg("✓ İsteğin yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_del") { if (confirm("Hesabın KALICI olarak silinecek. Emin misin?")) window.BOS_FB.reauth(val("x-de").trim(), val("x-dp")).then(async f => { await xApi({ a: "delme", tok, idToken: f.idToken }); await f.remove().catch(() => { }); clear(); alert("Hesabın silindi."); location.reload(); }).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_pwreset") { const em = val("x-re").trim(); if (em) window.BOS_FB.reset(em).then(() => xAcMsg("✓ Hesap varsa mail gönderildi", 1)).catch(e => xAcMsg(e.message)); }
   else if (k === "a_pwset") { const u = ADM.find(x => x.email === v); if (!u) return; const p = prompt(u.name + " (" + u.email + ") için YENİ şifre yaz (en az 4 karakter):"); if (p === null) return; if (p.length < 4) return xAcMsg("Şifre en az 4 karakter olmalı"); if (confirm(u.name + " hesabının şifresi değiştirilsin mi?")) xApi({ a: "apwset", tok, email: v, pw: p }).then(() => { u.req = false; xAdR(); xAcMsg("✓ " + u.name + " şifresi değiştirildi", 1); }).catch(e => xAcMsg(e.message)); }
   else if (k === "a_pwok" || k === "a_pwno") { const ok = k === "a_pwok"; if (confirm(ok ? "Şifre isteği onaylansın mı?" : "Şifre isteği reddedilsin mi?")) xApi({ a: ok ? "apwok" : "apwno", tok, email: v }).then(() => { const x = ADM.find(y => y.email === v); if (x) x.req = false; xAdT(); xAcMsg(ok ? "✓ Şifre değiştirildi" : "İstek reddedildi", 1); }).catch(e => xAcMsg(e.message)); }
   else if (k === "a_adel") { const u = ADM.find(x => x.email === v); if (u && confirm(u.name + " (" + u.email + ") hesabı KALICI silinsin mi?")) xApi({ a: "adel", tok, email: v }).then(() => { ADM = ADM.filter(x => x.email !== v); AD.sel.delete(v); xAdR(); xAcMsg("✕ Hesap silindi", 1); }).catch(e => xAcMsg(e.message)); }
@@ -2363,8 +2333,9 @@ window.alert = m => { let w = document.getElementById("ui-toasts"); if (!w) { w 
     o.innerHTML = '<div><p></p><button class="btn-modal secondary">Vazgeç</button><button class="btn-modal">Evet</button></div>'; o.querySelector("p").textContent = m; document.body.appendChild(o);
     const b = o.querySelectorAll("button"); b[0].onclick = () => o.remove();
     b[1].onclick = () => { o.remove(); if (!el) return; ok = m; const gone = !el.isConnected; if (gone) { el.hidden = true; document.getElementById("main-screen").appendChild(el); } el.click(); if (gone) el.remove(); ok = null; }; return false; }; })();
-document.addEventListener("click", e => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && matchMedia("(pointer:coarse)").matches && !e.target.closest("input,select,textarea")) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }, true);
+document.addEventListener("click", e => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && matchMedia("(pointer:coarse)").matches && !e.target.closest("input,select,textarea,#x-auth,#x-acm,#ui-ask")) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }, true);
 </script>
 <script src="kar.js"></script>
+<script type="module" src="firebase-giris.js"></script>
 </body>
 </html>
