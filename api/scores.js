@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -79,6 +79,14 @@ async function newToken(email, name) {
   const tok = crypto.randomBytes(32).toString("hex");
   await redis([["SET", "t:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün
   return tok;
+}
+// Firebase kimlik belirtecini Google'a sorarak doğrular (ek paket gerekmez)
+async function fbUser(idToken) {
+  const key = process.env.FIREBASE_API_KEY;
+  if (!key || !idToken) return null;
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + key, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: String(idToken) }) });
+  const u = r.ok && ((await r.json()).users || [])[0];
+  return u && u.emailVerified && !u.disabled ? { email: norm(u.email) } : null;
 }
 async function cloud(email) {
   const [s] = await redis([["GET", "s:" + email]]);
@@ -316,47 +324,30 @@ module.exports = async (req, res) => {
     }
     const b = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const a = b.a;
-    if (a === "register") {
-      const email = norm(b.email), pw = String(b.pw || ""), name = String(b.name || "").trim();
-      if (!/^[^\s|]{3,60}$/.test(email)) return fail(400, "Gmail en az 3 karakter olmalı");
-      if (pw.length < 4 || pw.length > 64) return fail(400, "Şifre en az 4 karakter olmalı");
-      if (!NAME.test(name) && !(ADMINS.includes(email) && /^[^|]{1,200}$/.test(name))) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
+    if (a === "fb") { // tek giriş kapısı: Firebase + doğrulanmış e-posta
+      const f = await fbUser(b.idToken);
+      if (!f) return fail(401, "Giriş doğrulanamadı. E-postanı doğruladığından emin ol.");
+      const email = f.email;
+      if ((await redis([["GET", "bn:" + email]]))[0]) return banRes();
+      const u = jp((await redis([["GET", "u:" + email]]))[0]);
+      if (u) { // eski oyuncu: aynı e-posta = aynı hesap
+        const c = await cloud(email); await acLoad(email, c.sc);
+        return ok({ token: await newToken(email, u.name), name: u.name, state: c.state, ts: c.ts });
+      }
+      const name = String(b.name || "").trim();
+      if (!name) return ok({ needName: 1 });
+      if (!NAME.test(name)) return fail(400, "Kullanıcı ismi 2-22 karakter (harf/rakam) olmalı");
       const [nr] = await redis([["SET", "n:" + norm(name), email, "NX"]]);
       if (!nr) return fail(409, "Bu kullanıcı ismi alınmış");
-      const salt = crypto.randomBytes(16).toString("hex");
-      const [ur] = await redis([["SET", "u:" + email, JSON.stringify({ name, salt, h: hash(pw, salt), ct: Date.now() }), "NX"]]);
-      if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Bu gmail zaten kayıtlı"); }
+      const [ur] = await redis([["SET", "u:" + email, JSON.stringify({ name, ct: Date.now() }), "NX"]]);
+      if (!ur) { await redis([["DEL", "n:" + norm(name)]]); return fail(409, "Hesap zaten var, tekrar giriş yap"); }
       await redis([["SET", "annr:" + email, Date.now()]]); await acBase(email, START_NW, 1);
       return ok({ token: await newToken(email, name), name, state: null, ts: 0 });
-    }
-    if (a === "login") {
-      const email = norm(b.email), u = jp((await redis([["GET", "u:" + email]]))[0]);
-      if (!u) return fail(401, "Gmail veya şifre hatalı");
-      const good = crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h));
-      if (!good) return fail(401, "Gmail veya şifre hatalı");
-      if ((await redis([["GET", "bn:" + email]]))[0]) return banRes();
-      const c = await cloud(email); await acLoad(email, c.sc);
-      return ok({ token: await newToken(email, u.name), name: u.name, state: c.state, ts: c.ts });
     }
     if (a === "logout") { // çıkış: oturum kapanır; klandayse bu cihaz o klana başka hesapla giremez
       const s0 = await session(b.tok), dev = /^[a-f0-9]{16,40}$/.test(b.dev || "") ? b.dev : null;
       if (s0 && dev) { const [mc] = await redis([["GET", "mc:" + s0.email]]); if (mc) await redis([["SADD", "dbl:" + dev, mc + "|" + s0.email], ["EXPIRE", "dbl:" + dev, 7776000]]); }
       if (/^[a-f0-9]{64}$/.test(b.tok || "")) await redis([["DEL", "t:" + b.tok]]);
-      return ok();
-    }
-    if (a === "pwreq") { // şifre değiştirme isteği: giriş yapmadan da atılabilir; mevcut şifre doğrulanır, yeni şifre şifreli (hash) saklanır
-      const q = String(b.user || "").trim().slice(0, 60), npw = String(b.npw || "");
-      if (!q) return fail(400, "Kullanıcı adı veya Gmail yaz");
-      if (npw.length < 4 || npw.length > 64) return fail(400, "Yeni şifre en az 4 karakter olmalı");
-      const [n] = await redis([["INCR", "rlq:" + norm(q)], ["EXPIRE", "rlq:" + norm(q), 600]]);
-      if (n > 5) return fail(429, "Çok fazla deneme. 10 dakika sonra tekrar dene");
-      let email = norm(q), u = jp((await redis([["GET", "u:" + email]]))[0]);
-      if (!u) { const [em] = await redis([["GET", "n:" + norm(q)]]); if (em) { email = em; u = jp((await redis([["GET", "u:" + em]]))[0]); } }
-      if (!u || !crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h))) return fail(401, "Kullanıcı adı veya mevcut şifre hatalı");
-      const salt = crypto.randomBytes(16).toString("hex"), t = Date.now();
-      await redis([["SET", "pwq:" + email, JSON.stringify({ name: u.name, email, t, salt, h: hash(npw, salt) })], ["SADD", "pwql", email],
-        ["LPUSH", "ainb", JSON.stringify({ id: newId(), t, name: u.name, email, body: "Şifre değiştirme isteği gönderdi (Admin Paneli > Şifre sekmesinden onaylayabilirsin)." })], ["LTRIM", "ainb", 0, 199]]);
-      await push(ADMINS, { title: "Şifre değiştirme isteği", body: u.name + " şifre değiştirmek istiyor.", tag: "pwq" });
       return ok();
     }
     const s = await session(b.tok);
@@ -488,9 +479,9 @@ module.exports = async (req, res) => {
       if (norm(nn) === norm(s.name)) await redis([["SET", "n:" + norm(nn), s.email]]);
       await renameUser(s, nn); return ok({ name: nn, cost: RENAME_COST });
     }
-    if (a === "delme") { // kalıcı hesap silme: şifre ister
-      const u = jp((await redis([["GET", "u:" + s.email]]))[0]);
-      if (!u || !crypto.timingSafeEqual(Buffer.from(hash(String(b.pw || ""), u.salt)), Buffer.from(u.h))) return fail(401, "Şifre hatalı");
+    if (a === "delme") { // kalıcı hesap silme: Firebase ile yeniden doğrulama ister
+      const f = await fbUser(b.idToken);
+      if (!f || f.email !== s.email) return fail(401, "Bu hesabın e-postasıyla doğrula");
       if (isAdmin) return fail(403, "Admin hesabı buradan silinemez");
       await deleteUser(s.email); return ok();
     }
