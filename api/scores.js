@@ -10,7 +10,7 @@
 const crypto = require("crypto");
 const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const ADMINS = (process.env.ADMIN_EMAILS || "mertnazmi42@gmail.com").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const ADMINS = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 const LB = "borsaos:lb2";
 const VPUB = process.env.VAPID_PUBLIC_KEY || "", VPRIV = process.env.VAPID_PRIVATE_KEY || "", VSUBJ = process.env.VAPID_SUBJECT || "mailto:" + (ADMINS[0] || "admin@example.com");
 const NAME = /^[\p{L}\p{N} _.-]{2,22}$/u;
@@ -69,7 +69,7 @@ async function scanKeys(match, cap) { // küçük/orta ölçek için yeterli
 }
 async function session(tok) {
   if (!/^[a-f0-9]{64}$/.test(tok || "")) return null;
-  const [v] = await redis([["GET", "t:" + tok]]);
+  const [v] = await redis([["GET", "t2:" + tok]]);
   if (!v) return null;
   const i = v.indexOf("|"), email = v.slice(0, i); // oturum kaydı "gmail|isim" biçiminde
   const [uu, bn] = await redis([["GET", "u:" + email], ["GET", "bn:" + email]]), u = jp(uu); if (!u) return null; // hesap silinmişse oturum biter
@@ -77,7 +77,7 @@ async function session(tok) {
 }
 async function newToken(email, name) {
   const tok = crypto.randomBytes(32).toString("hex");
-  await redis([["SET", "t:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün
+  await redis([["SET", "t2:" + tok, email + "|" + name, "EX", 5184000]]); // 60 gün
   return tok;
 }
 // Firebase kimlik belirtecini Google'a sorarak doğrular (ek paket gerekmez)
@@ -347,7 +347,7 @@ module.exports = async (req, res) => {
     if (a === "logout") { // çıkış: oturum kapanır; klandayse bu cihaz o klana başka hesapla giremez
       const s0 = await session(b.tok), dev = /^[a-f0-9]{16,40}$/.test(b.dev || "") ? b.dev : null;
       if (s0 && dev) { const [mc] = await redis([["GET", "mc:" + s0.email]]); if (mc) await redis([["SADD", "dbl:" + dev, mc + "|" + s0.email], ["EXPIRE", "dbl:" + dev, 7776000]]); }
-      if (/^[a-f0-9]{64}$/.test(b.tok || "")) await redis([["DEL", "t:" + b.tok]]);
+      if (/^[a-f0-9]{64}$/.test(b.tok || "")) await redis([["DEL", "t2:" + b.tok]]);
       return ok();
     }
     const s = await session(b.tok);
