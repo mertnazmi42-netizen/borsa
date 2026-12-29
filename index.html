@@ -305,6 +305,15 @@ v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;var q
    <button class="btn-modal secondary" type="button" id="fb-swap">Kayıt ol</button>
    <button class="btn-modal secondary" type="button" id="fb-forgot">Şifremi unuttum</button>
   </form>
+  <button type="button" class="btn-modal secondary" id="mv-open">Eski hesabıma giremiyorum</button>
+  <form id="mv-form" class="xaf" style="display:none" novalidate>
+   <div style="font-size:12px;color:var(--mu)">Admine hesap taşıma isteği gönder.</div>
+   <input id="mv-em" type="email" placeholder="Eski e-postan" autocapitalize="none">
+   <input id="mv-un" placeholder="Eski oyuncu adın" autocapitalize="none">
+   <input id="mv-note" placeholder="Admine mesaj (ör. neden giremiyorsun)" maxlength="300">
+   <button class="btn-modal" type="submit">Yeni Gmail'imi seç ve gönder</button>
+   <button class="btn-modal secondary" type="button" id="mv-back">Geri dön</button>
+  </form>
   <div id="fb-verify" class="xaf" style="display:none">
    <div style="font-size:13px;line-height:1.5"><b id="fb-to"></b> adresine doğrulama maili gönderdik. Bağlantıya tıkla, sonra buraya dön.</div>
    <button class="btn-modal" id="fb-check">Doğruladım</button>
@@ -1975,7 +1984,7 @@ const xAdR = () => {
   const c = document.getElementById("x-adc"); if (c) c.textContent = ADM.length + " kullanıcı · " + ADM.filter(u => u.online).length + " çevrimiçi · seçili: " + AD.sel.size;
 };
 function xAdT() {
-  document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  document.getElementById("x-adt").innerHTML = [["u", "Oyuncular"], ["an", "Duyuru"], ["dm", "Mesaj"], ["gf", "Hediye"], ["cp", "Kampanya"], ["in", "Gelen"], ["bn", "Banlar"], ["mv", "Taşıma"]].map(t => `<button class="${AD.tab === t[0] ? "on" : ""}" data-x="a_tab" data-v="${t[0]}">${t[1]}</button>`).join("");
   const el = document.getElementById("x-adb2"), n = AD.sel.size,
     sel = n ? `<div class="xs" style="color:#facc15;margin-bottom:6px">Seçili oyuncu: ${n} <span class="xl" data-x="a_selnone">temizle</span></div>` : `<div class="xs" style="color:#f87171;margin-bottom:6px">Oyuncu seçmedin — ☺︎ Oyuncular sekmesinde kutucukları işaretle.</div>`,
     ta = (id, ph) => `<textarea id="${id}" class="xi" rows="4" maxlength="500" style="width:100%" placeholder="${ph}"></textarea>`;
@@ -1990,6 +1999,7 @@ function xAdT() {
       `<div class="modal-buttons"><button class="btn-modal" data-x="a_cpsend">Kampanyayı Başlat</button></div><div class="xs" style="margin:10px 0 4px">Kampanyalar</div><div id="x-cpl" class="modal-list" style="max-height:200px">Yükleniyor…</div>`;
     xApi({ a: "agf", tok: TOK() }).then(j => { const e = document.getElementById("x-cpl"); if (e) e.innerHTML = j.camps.length ? j.camps.map(c => `<div class="xr"><b>+$${fmt(c.amt).replace(".00", "")}</b> <span class="xs">${c.n} kişi aldı</span><br><span class="xs">Başlangıç: ${xTd(c.start)} · Bitiş: ${xTd(c.until)} · Kayıt sınırı: ${xTd(c.reg)}</span>${c.note ? `<div class="xs">${esc(c.note)}</div>` : ""}<span class="xl" style="color:#f87171;margin:0" data-x="a_cpdel" data-v="${c.id}">Sil</span></div>`).join("") : `<div class="xs">Kampanya yok.</div>`; }).catch(() => { });
   }
+  else if (AD.tab === "mv") { el.innerHTML = `<div class="xs">Yükleniyor…</div>`; xApi({ a: "amv", tok: TOK() }).then(j => el.innerHTML = j.list.length ? j.list.map(m => `<div class="xr"><b>${esc(m.oldName)}</b><div class="xs">Eski: ${esc(m.oldEmail)}<br>Yeni: ${esc(m.to)}<br>${m.found ? (m.match ? "✓ Ad e-postayla eşleşiyor" : "! Bu e-postanın oyuncu adı: " + esc(m.found)) : "✕ Eski e-postayla hesap yok"}${m.newName ? "<br>! Yeni Gmail'deki \"" + esc(m.newName) + "\" hesabı SİLİNECEK" : ""}<br>${esc(m.note)}</div><span class="xl" data-x="a_mvok" data-v="${esc(m.to)}">✓ Onayla</span> <span class="xl" data-x="a_mvno" data-v="${esc(m.to)}">✕ Reddet</span></div>`).join("") : `<div class="xs">Bekleyen istek yok.</div>`).catch(e => xAcMsg(e.message)); }
   else if (AD.tab === "bn") {
     el.innerHTML = `<div class="xs">Yükleniyor…</div>`;
     xApi({ a: "abans", tok: TOK() }).then(j => el.innerHTML = `<div class="xs" style="margin-bottom:6px">Otomatik hile koruması: ${j.bans.length} yasaklı hesap. Yanlış alarm ise banı kaldırabilirsin.</div>` + (j.bans.map(m => `<div class="xr"><b>${esc(m.name)}</b> <span class="xs">${esc(m.email)} · ${xTm(m.t)}</span><div class="xs" style="color:#f87171;margin:2px 0">${esc(m.reason)}</div><span class="xl" style="color:var(--ac);margin:0" data-x="a_unban" data-v="${esc(m.email)}">Banı Kaldır</span></div>`).join("") || `<div class="xs">Yasaklı hesap yok.</div>`)).catch(e => el.innerHTML = esc(e.message));
@@ -2035,6 +2045,7 @@ function xAcc(k, v, t) {
     if (confirm("Herkes için hediye kampanyası başlatılsın mı?\n" + sm)) sent(xApi({ a: "asend", tok, mode: "giftall", amt, start, until, reg, body: val("x-mb") }), j => "Kampanya başlatıldı (" + (j.pushed || 0) + " cihaza bildirim)"); setTimeout(xAdT, 600);
   }
   else if (k === "a_cpdel") { if (confirm("Kampanya silinsin mi?")) xApi({ a: "agfdel", tok, id: v }).then(() => xAdT()).catch(e => xAcMsg(e.message)); }
+  else if (k === "a_mvok" || k === "a_mvno") { const yes = k === "a_mvok"; if (confirm(yes ? "Hesap yeni Gmail'e taşınsın mı? Geri alınamaz." : "İstek reddedilsin mi?")) xApi({ a: yes ? "amvok" : "amvno", tok, email: v }).then(() => { xAdT(); xAcMsg(yes ? "Hesap taşındı" : "İstek reddedildi", 1); }).catch(e => xAcMsg(e.message)); }
   else if (k === "a_unban") { if (confirm("Bu hesabın banı kaldırılsın mı?")) xApi({ a: "aunban", tok, email: v }).then(() => { xAdT(); xAcMsg("Ban kaldırıldı", 1); }).catch(e => xAcMsg(e.message)); }
   else if (k === "i_send") { const b = val("x-tm").trim(); if (b) xApi({ a: "tomsg", tok, body: b }).then(() => { document.getElementById("x-tm").value = ""; xAcMsg("✓ Mesajın yöneticiye iletildi", 1); }).catch(e => xAcMsg(e.message)); }
   else if (k === "i_claim") { if (!gameStarted) return xAcMsg("Hediyeyi almak için önce oyunu başlat"); xApi({ a: "gclaim", tok, id: v }).then(j => { balance += j.amt; playSound("levelup"); updateUI(); saveGame(); xInb().then(() => xAcMsg("✦ +$" + fmt(j.amt).replace(".00", "") + " bakiyene eklendi", 1)); }).catch(e => xAcMsg(e.message)); }
@@ -2337,5 +2348,6 @@ document.addEventListener("click", e => { const d = document.documentElement; if
 </script>
 <script src="kar.js"></script>
 <script type="module" src="firebase-giris.js"></script>
+<script type="module" src="tasima.js"></script>
 </body>
 </html>

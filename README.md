@@ -100,6 +100,14 @@ Google butonu ana dizindeki `GoogleG.png` dosyasını kullanır.
 - Minimum şifre 4 yerine 6 karakter.
 - Hesap silerken e-posta + şifre yazılır; Google kullanıcısı iki alanı da boş bırakır.
 
+## Hesap taşıma
+
+Eski e-postasına ulaşamayan oyuncu giriş ekranında **Eski hesabıma giremiyorum**'a basar, eski e-posta + oyuncu adını yazar ve yeni Gmail'ini seçer. Admin, **Admin Paneli → Taşıma** sekmesinde onaylar ya da reddeder. Dosya: `tasima.js`.
+
+Onaylamadan önce isteğin gerçek sahibinden geldiğinden emin ol. Yeni Gmail'de açılmış bir hesap varsa silinir.
+
+Kendi admin hesabını taşımak için eski ve yeni adresi birlikte `ADMIN_EMAILS`'e yazıp Redeploy yap.
+
 ## Sık hatalar
 
 | Belirti | Çözüm |
