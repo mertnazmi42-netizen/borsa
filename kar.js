@@ -201,11 +201,11 @@ function frame(t){
   raf=requestAnimationFrame(frame);
   const dt=Math.min(.033,(t-last)/1000||.016);last=t;
   if(t-measured>100){measured=t;measure();}g.clearRect(0,0,W,H);
-  if(flakes.length<Math.min(80,W/8)&&Math.random()<.2)flakes.push({x:rnd(0,W),y:-5,r:rnd(1,2.8),vy:rnd(12,26),vx:0,q:rnd(0,6)});
+  if(flakes.length<Math.min(80,W/8)&&Math.random()<.2)flakes.push({x:rnd(0,W),y:-5,r:rnd(1,2.8),vy:rnd(22,42),vx:0,q:rnd(0,6)});
   g.fillStyle="rgba(255,255,255,.85)";
   for(let i=flakes.length-1;i>=0;i--){
     const f=flakes[i],py=f.y;
-    f.vy+=(8+f.r*7-f.vy)*dt*1.6;f.vx*=1-dt;f.q+=dt*2;
+    f.vy+=(20+f.r*12-f.vy)*dt*1.6;f.vx*=1-dt;f.q+=dt*2;
     f.x+=(f.vx+Math.sin(f.q)*8)*dt;f.y+=f.vy*dt;
     let gone=f.y>H+5;
     if(f.vy>0)for(const s of surf)if(py<s.y&&f.y>=s.y-4&&f.x>s.x&&f.x<s.x+s.w&&Math.random()<s.p){deposit(s,f.x,f.r*1.5);gone=true;break;}
